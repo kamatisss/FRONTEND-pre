@@ -2,6 +2,7 @@
 // above with every item labelled, and the tape measurements for each one — straight out from the house
 // side, then across from the nearer side boundary. Tap a row to find the item on the plan (and back).
 // Drawn in lot metres: SVG y = lot z, so the back of the garden is at the top and the house at the bottom.
+// A pool or pool pump already on site (item.area) is drawn to scale under its E label: deck, water, pump pad.
 import { useState } from 'react';
 
 const FILL = { plant: '#16a34a', hardscape: '#78716c', furniture: '#b45309', existing: '#334155' };
@@ -24,6 +25,7 @@ export default function SettingOutPlan({ data, gardenPlan }) {
   const yardShape = [data?.outline, gardenPlan?.outline].find(o => Array.isArray(o) && o.length >= 3) || null;
   const items = data.items.filter(it => !it.outside);
   const outside = data.items.filter(it => it.outside);
+  const areas = data.items.map(it => it.area).filter(a => a && typeof a === 'object');
 
   return (
     <div className="flex flex-col">
@@ -54,6 +56,22 @@ export default function SettingOutPlan({ data, gardenPlan }) {
           {/* Paths from the customer's gates and doors */}
           {(gardenPlan?.paths || []).map((g, i) => (
             <rect key={`p${i}`} x={g.x0} y={g.z0} width={g.x1 - g.x0} height={g.z1 - g.z0} fill="#d6cfc2" />))}
+          {/* A pool (deck, then water) and a pool pump's pad already on site */}
+          {areas.map((a, i) => {
+            const w = a.x1 - a.x0, h = a.z1 - a.z0, k = Number(a.deck) || 0;
+            if (a.kind === 'pump') return <rect key={`a${i}`} x={a.x0} y={a.z0} width={w} height={h} fill="#cbd5e1" stroke="#475569" strokeWidth={0.04} />;
+            return (
+              <g key={`a${i}`}>
+                {k > 0 && (
+                  <rect x={Math.max(0, a.x0 - k)} y={Math.max(0, a.z0 - k)} width={Math.min(W, a.x1 + k) - Math.max(0, a.x0 - k)}
+                    height={Math.min(L, a.z1 + k) - Math.max(0, a.z0 - k)} fill="#e7e2d8" stroke="#a8a29e" strokeWidth={0.03} />
+                )}
+                {a.shape === 'round'
+                  ? <ellipse cx={(a.x0 + a.x1) / 2} cy={(a.z0 + a.z1) / 2} rx={w / 2} ry={h / 2} fill="#7dd3fc" stroke="#0284c7" strokeWidth={0.05} />
+                  : <rect x={a.x0} y={a.z0} width={w} height={h} fill="#7dd3fc" stroke="#0284c7" strokeWidth={0.05} />}
+              </g>
+            );
+          })}
           {Array.from({ length: Math.ceil(W) - 1 }, (_, i) => (
             <line key={`x${i}`} x1={i + 1} y1={0} x2={i + 1} y2={L} stroke="#94a3b8" strokeWidth={0.015} opacity={0.6} />))}
           {Array.from({ length: Math.ceil(L) - 1 }, (_, i) => (

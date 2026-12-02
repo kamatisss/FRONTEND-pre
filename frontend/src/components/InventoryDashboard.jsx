@@ -427,7 +427,13 @@ const ROLE_OPTIONS = [
   { value: 'edging', label: 'Edging', hint: 'along the front border' },
   { value: 'accent', label: 'Accent', hint: 'a spot of colour' },
 ];
-const LOOK_FIELDS = ['flower_color', 'foliage_color', 'plant_form', 'design_role'];
+// Beside a swimming pool the customer has (models.NEAR_POOL_CHOICES; layout_engine.pool_setback)
+const NEAR_POOL_OPTIONS = [
+  { value: 'ok', label: 'Fine beside a pool', hint: 'clean and safe at the deck\'s edge' },
+  { value: 'keep_away', label: 'Keep away', hint: 'drops leaves or flowers, thorns or spines, roots that lift paving: kept 3 m from the water' },
+];
+// Optional plant fields sent as '' for anything that isn't a plant
+const LOOK_FIELDS = ['flower_color', 'foliage_color', 'plant_form', 'design_role', 'near_pool'];
 
 // What a furniture / hardscape item is in a design (models.FEATURE_TYPE_CHOICES; layout_engine.place_features).
 // Empty = by category: furniture is seating, hardscape an accent rock.
@@ -673,7 +679,7 @@ const FIELD_IDS = {
   years_to_mature: 'inv-years', specimen_price: 'inv-spec-price', specimen_height: 'inv-spec-height',
   sunlight: 'inv-sun', water_need: 'inv-water', model_file: 'inv-model', thumbnail: 'inv-photo', spacing_cm: 'inv-spacing',
   flower_color: 'inv-flower', foliage_color: 'inv-foliage', plant_form: 'inv-form', design_role: 'inv-role',
-  feature_type: 'inv-feature',
+  near_pool: 'inv-pool', feature_type: 'inv-feature',
 };
 const FIELD_NAMES = { unit_price: 'Price', real_world_size: 'Size', reorder_level: 'Low-stock alert', stock_quantity: 'Units on hand' };
 
@@ -739,7 +745,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
     mature_spread: item?.mature_spread ?? '', years_to_mature: item?.years_to_mature ?? '', spacing_cm: item?.spacing_cm ?? '',
     specimen_price: item?.specimen_price ?? '', specimen_height: item?.specimen_height ?? '',
     flower_color: item?.flower_color || '', foliage_color: item?.foliage_color || '',
-    plant_form: item?.plant_form || '', design_role: item?.design_role || '',
+    plant_form: item?.plant_form || '', design_role: item?.design_role || '', near_pool: item?.near_pool || '',
     feature_type: item?.feature_type || '',
   }), [item]);
   const [form, setForm] = useState(initial);
@@ -1111,6 +1117,8 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 <span><b className="font-semibold text-slate-800">Aggressive roots</b> (e.g. bamboo)
                   <span className="block text-xs text-slate-500">Other plants are kept clear of it.</span></span>
               </label>
+              <LookChips id="inv-pool" label="Beside a swimming pool" options={NEAR_POOL_OPTIONS} value={form.near_pool} onChange={(v) => change('near_pool', v)}
+                hint="For customers who have a pool. Empty: by its height (trees kept 3 m from the water, palms closer). Tap a chosen chip again to clear it." />
             </Section>
           )}
 

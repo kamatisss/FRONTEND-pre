@@ -52,7 +52,7 @@ export function objectsToMarks(objects, pose, photoW, photoH, W, L, inYard = () 
   const clearOk = (box) => {
     const area = (box.x1 - box.x0) * (box.z1 - box.z0);
     if (area < MIN_AREA || area > MAX_SHARE * W * L) return false;
-    return !existing.some(it => (it.kind === 'clear' || it.kind === 'view') && overlap(box, it) > 0.5 * area);
+    return !existing.some(it => (it.kind === 'clear' || it.kind === 'view' || it.kind === 'pool') && overlap(box, it) > 0.5 * area);
   };
 
   objects.forEach((o, i) => {

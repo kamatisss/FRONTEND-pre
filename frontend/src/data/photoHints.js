@@ -123,7 +123,7 @@ export function findPaving(px, pose, W, L, photoW, photoH, existing = []) {
     const box = { x0: gx0 * cw, x1: (gx1 + 1) * cw, z0: gz0 * cl, z1: (gz1 + 1) * cl };
     const area = (box.x1 - box.x0) * (box.z1 - box.z0);
     if (n * cw * cl < MIN_AREA || (n * cw * cl) / area < MIN_FILL || n > MAX_SHARE * seen) continue;
-    const marked = existing.some(it => (it.kind === 'clear' || it.kind === 'view') && overlap(box, it) > 0.5 * area);
+    const marked = existing.some(it => (it.kind === 'clear' || it.kind === 'view' || it.kind === 'pool' || it.kind === 'pump') && overlap(box, it) > 0.5 * area);
     if (marked) continue;
     const w = box.x1 - box.x0, d = box.z1 - box.z0;
     const label = Math.min(w, d) <= 1.6 && Math.max(w, d) >= 3 * Math.min(w, d) ? 'Path' : 'Patio';

@@ -9,6 +9,7 @@
  *  - Trees and plants they're keeping, as trees of the size they picked (not catalog models: they're
  *    already there and aren't bought).
  *  - Driveways, patios, paths, tanks and meters they marked as paving (painted by data/gardenGround.js).
+ *  - A pool they have: its deck as paving here, its water and coping by data/poolScene.js.
  *
  * The sizes are the ones the sun & shade map uses (backend sun_map.py: 1.8 m walls, house 3.5 / 6.5 m,
  * a kept tree's crown from 1.5 m up), so the 3D view and the shade calculation describe the same yard.
@@ -19,6 +20,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { poolDeck, pumpPad } from './yardSurvey';
 
 export const WALL_HEIGHT = 1.8;                               // sun_map.WALL_HEIGHT
 export const HOUSE_HEIGHTS = { none: 0, one: 3.5, two: 6.5 };  // sun_map.HOUSE_HEIGHTS (to the ridge)
@@ -96,10 +98,28 @@ export function yardOpenings(survey, sides) {
   }).filter(Boolean);
 }
 
-/** Areas to draw as paving: the keep-clear boxes they marked ([{ x0, z0, x1, z1, label }]) */
-export function pavedAreas(survey) {
-  return (survey?.items || []).filter((i) => i.kind === 'clear' && i.x1 - i.x0 >= 0.1 && i.z1 - i.z0 >= 0.1)
-    .map((i) => ({ x0: +i.x0, z0: +i.z0, x1: +i.x1, z1: +i.z1, label: i.label || '' }));
+/** Areas to draw as paving: the keep-clear boxes they marked and each pool with its deck ([{ x0, z0, x1, z1, label }];
+ *  the water is drawn over the pool's part). With the lot's size, kept inside the lot (areas measured off the lawn). */
+export function pavedAreas(survey, w = 0, l = 0) {
+  const items = survey?.items || [];
+  return [
+    ...items.filter((i) => i.kind === 'clear' && i.x1 - i.x0 >= 0.1 && i.z1 - i.z0 >= 0.1)
+      .map((i) => ({ x0: +i.x0, z0: +i.z0, x1: +i.x1, z1: +i.z1, label: i.label || '' })),
+    ...poolsOf(survey).map((p) => ({ ...poolDeck(p, w, l), label: 'Pool deck' })),
+    ...pumpsOf(survey).map((p) => ({ ...pumpPad(p), label: 'Pump pad' })),
+  ];
+}
+
+/** The pool pumps they marked: [{ x, z }] (the middle of each pad) */
+export function pumpsOf(survey) {
+  return (survey?.items || []).filter((i) => i.kind === 'pump' && Number.isFinite(+i.x) && Number.isFinite(+i.z))
+    .map((i) => ({ x: +i.x, z: +i.z }));
+}
+
+/** The pools they marked: [{ x0, z0, x1, z1, shape: 'rect' | 'round', deck }] (the water's box) */
+export function poolsOf(survey) {
+  return (survey?.items || []).filter((i) => i.kind === 'pool' && i.x1 - i.x0 >= 0.5 && i.z1 - i.z0 >= 0.5)
+    .map((i) => ({ x0: +i.x0, z0: +i.z0, x1: +i.x1, z1: +i.z1, shape: i.shape === 'round' ? 'round' : 'rect', deck: Math.max(0, +i.deck || 0) }));
 }
 
 /**
@@ -115,8 +135,12 @@ export function yardSummary(survey, keptCount = 0) {
   if (keptCount) parts.push(keptCount === 1 ? 'the plant you\'re keeping' : `the ${keptCount} plants you're keeping`);
   const gates = (survey.items || []).filter((i) => i.kind === 'entry').length;
   if (gates) parts.push(gates === 1 ? 'your gate or door' : `${gates} gates or doors`);
+  const pools = poolsOf(survey).length;
+  if (pools) parts.push(pools === 1 ? 'your pool' : `your ${pools} pools`);
   const named = { 'septic / tank': 'septic tank', other: 'paved area', '': 'paved area' };
-  const paved = [...new Set(pavedAreas(survey).map((p) => named[p.label.toLowerCase()] ?? p.label.toLowerCase()))];
+  if (pumpsOf(survey).length) parts.push('your pool pump');
+  const paved = [...new Set(pavedAreas(survey).filter((p) => p.label !== 'Pool deck' && p.label !== 'Pump pad')
+    .map((p) => named[p.label.toLowerCase()] ?? p.label.toLowerCase()))];
   paved.slice(0, 3).forEach((p) => parts.push(`your ${p}`));
   return `Built from what you marked: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}.`;
 }

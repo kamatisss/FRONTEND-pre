@@ -6,6 +6,11 @@
 //   screen {edge, a, b}             stretch of fence / wall to hide (a..b metres along that edge of the box), or
 //          {edge, x0, z0, x1, z1}   on a shaped yard, that stretch of its outline (edge = the side it faces)
 //   view   {x0, z0, x1, z1}         keep the view open (low plants only)
+//   pool   {x0, z0, x1, z1, shape, deck}  a swimming pool they already have (we landscape round it, never build one):
+//          the water's box, shape 'rect' | 'round' (the oval in that box), and the paved deck round it (m). The pool
+//          and its deck are hard ground (data/yardScene.pavedAreas); trees keep back from the water (layout_engine).
+//   pump   {x, z}                   the pool's pump and filter: a PUMP_PAD pad there, screened with shrubs except on the
+//          side towards the pool (kept open to service it: backend site_survey.pump_sides)
 // and survey.sun = { facing, house } (or null): which way the back of the yard faces (compass degrees, seen
 // from the house) and how tall the house is — the engine works out sun and shade spot by spot (sun_map.py).
 
@@ -15,6 +20,8 @@ export const SURVEY_TOOLS = [
   { kind: 'entry',  label: 'Gate / door', hint: 'Tap where people come into the garden: a gate, or the door from the house.', color: '#2563eb' },
   { kind: 'screen', label: 'Hide this',   hint: 'Drag along a fence or wall you want hidden behind tall plants.', color: '#9333ea' },
   { kind: 'view',   label: 'Keep a view', hint: 'Drag a box where only low plants should grow, e.g. in front of a window.', color: '#0891b2' },
+  { kind: 'pool',   label: 'Pool',        hint: 'Drag a box over the water of your pool (not the paving round it). Tap for a 3 × 6 m pool.', color: '#0ea5e9' },
+  { kind: 'pump',   label: 'Pool pump',   hint: "Tap where your pool's pump and filter stand. We hide it behind shrubs and keep the side towards the pool open to service it.", color: '#475569' },
 ];
 export const toolOf = (kind) => SURVEY_TOOLS.find(t => t.kind === kind);
 
@@ -25,6 +32,22 @@ export const KEEP_SIZES = [
 ];
 export const CLEAR_LABELS = ['Path', 'Driveway', 'Patio', 'Septic / tank', 'Water meter', 'Other'];
 export const MAX_SURVEY_ITEMS = 40;
+
+// A pool they have (backend site_survey.POOL_*): the deck keeps grass, mulch and plants off its edge
+export const POOL_MIN = 1;               // m: the shortest side of a pool (a plunge pool)
+export const POOL_TAP = { w: 3, d: 6 };  // m: a tap marks a common home pool, then they drag or resize it
+export const POOL_DECK_DEFAULT = 1.2;    // m: room to walk round it wet and barefoot
+export const POOL_DECKS = [0, 0.6, 1, 1.2, 1.5, 2, 3];
+export const PUMP_PAD = 1;              // m: the square pad under a pool's pump and filter (backend layout_engine.PUMP_PAD)
+/** A pump's pad {x0, z0, x1, z1} */
+export const pumpPad = (item) => ({ x0: item.x - PUMP_PAD / 2, z0: item.z - PUMP_PAD / 2, x1: item.x + PUMP_PAD / 2, z1: item.z + PUMP_PAD / 2 });
+export const POOL_SHAPES = [{ key: 'rect', label: 'Rectangle' }, { key: 'round', label: 'Round / oval' }];
+/** A pool and its deck as one box {x0, z0, x1, z1}, inside the lot when its size is given. */
+export function poolDeck(item, W, L) {
+  const d = Number(item.deck) || 0;
+  const box = { x0: item.x0 - d, z0: item.z0 - d, x1: item.x1 + d, z1: item.z1 + d };
+  return W > 0 && L > 0 ? { x0: Math.max(0, box.x0), z0: Math.max(0, box.z0), x1: Math.min(W, box.x1), z1: Math.min(L, box.z1) } : box;
+}
 
 export const emptySurvey = () => ({ items: [], sun: null });
 
@@ -78,13 +101,25 @@ const EDGE_NAMES = { back: 'back', front: 'front (house side)', left: 'left side
 /** Ground outline of an item, densely sampled so it projects onto a photo correctly. */
 export function outline(item, W, L) {
   const pts = [];
-  if (item.kind === 'clear' || item.kind === 'view') {
+  if (item.kind === 'pool' && item.shape === 'round') {
+    const cx = (item.x0 + item.x1) / 2, cz = (item.z0 + item.z1) / 2, rx = (item.x1 - item.x0) / 2, rz = (item.z1 - item.z0) / 2;
+    for (let k = 0; k < 36; k++) {
+      const a = (k / 36) * Math.PI * 2;
+      pts.push({ x: cx + Math.cos(a) * rx, z: cz + Math.sin(a) * rz });
+    }
+    return { closed: true, pts };
+  }
+  if (item.kind === 'clear' || item.kind === 'view' || item.kind === 'pool') {
     const c = [[item.x0, item.z0], [item.x1, item.z0], [item.x1, item.z1], [item.x0, item.z1]];
     for (let i = 0; i < 4; i++) {
       const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4];
       for (let k = 0; k < 8; k++) pts.push({ x: ax + ((bx - ax) * k) / 8, z: az + ((bz - az) * k) / 8 });
     }
     return { closed: true, pts };
+  }
+  if (item.kind === 'pump') {
+    const p = pumpPad(item);
+    return outline({ kind: 'clear', ...p }, W, L);
   }
   if (item.kind === 'keep') {
     for (let k = 0; k < 28; k++) {
@@ -106,7 +141,7 @@ export function outline(item, W, L) {
 
 /** Where to put an item's label (ground point). */
 export function labelPoint(item, W, L) {
-  if (item.kind === 'clear' || item.kind === 'view') return { x: (item.x0 + item.x1) / 2, z: (item.z0 + item.z1) / 2 };
+  if (item.kind === 'clear' || item.kind === 'view' || item.kind === 'pool') return { x: (item.x0 + item.x1) / 2, z: (item.z0 + item.z1) / 2 };
   if (item.kind === 'screen' && item.x0 !== undefined) return { x: (item.x0 + item.x1) / 2, z: (item.z0 + item.z1) / 2 };
   if (item.kind === 'screen') return edgePoint(item.edge, (item.a + item.b) / 2, W, L, 0.6);
   return { x: item.x, z: item.z };
@@ -116,9 +151,14 @@ const m = (v) => `${Number(v).toFixed(1)} m`;
 /** One line for the list under the map. */
 export function describe(item) {
   if (item.kind === 'clear') return `${item.label || 'Keep clear'} · ${m(item.x1 - item.x0)} × ${m(item.z1 - item.z0)}`;
+  if (item.kind === 'pool') {
+    const deck = Number(item.deck) > 0 ? `${m(item.deck)} deck` : 'no deck';
+    return `${item.shape === 'round' ? 'Round pool' : 'Pool'} · ${m(item.x1 - item.x0)} × ${m(item.z1 - item.z0)} · ${deck}`;
+  }
   if (item.kind === 'view') return `Keep a view · ${m(item.x1 - item.x0)} × ${m(item.z1 - item.z0)}`;
   if (item.kind === 'keep') return `${item.label || 'Tree or plant to keep'} · about ${m(item.r * 2)} wide`;
   if (item.kind === 'entry') return `Gate / door on the ${EDGE_NAMES[item.edge]}`;
+  if (item.kind === 'pump') return 'Pool pump & filter · screened with shrubs, open towards the pool';
   const len = item.x0 !== undefined ? Math.hypot(item.x1 - item.x0, item.z1 - item.z0) : item.b - item.a;
   return `Hide the ${EDGE_NAMES[item.edge]} · ${m(len)} of it`;
 }

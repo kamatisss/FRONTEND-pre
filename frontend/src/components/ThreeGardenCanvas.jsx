@@ -17,7 +17,8 @@ import { plantOut } from '../data/plantedModel';
 import { rigGrowth, rigBounds, growsByParts, growthNote } from '../data/plantGrowth';
 import { RotateCw, Trash2, Replace, Maximize2, X, Move } from 'lucide-react';
 import { buildGround, buildBackdrop, buildDimensions, buildMetreGrid, metres, SKY_DAY, DIM_OFFSET } from '../data/gardenGround';
-import { buildYard, hasSurvey, pavedAreas, keptTree, WALL_HEIGHT } from '../data/yardScene';
+import { buildYard, hasSurvey, pavedAreas, poolsOf, pumpsOf, keptTree, WALL_HEIGHT } from '../data/yardScene';
+import { buildPools } from '../data/poolScene';
 import { photoPixels, photoGroundCanvas } from '../data/photoGround';
 import { buildGrass, DEFAULT_LAWN_LOOK } from '../data/grassField';
 import { swayObject, setSway } from '../data/plantSway';
@@ -1330,7 +1331,7 @@ function placeOverview(camera, w, l, margin = 0) {
 
 /* ── The 3D view's ground and surroundings as one unit ─────────────────────────
    The painted lot (data/gardenGround.js), the customer's yard rebuilt from their survey (house, walls,
-   gates: data/yardScene.js) and the dimension lines — lifted to the top of the walls when there are
+   gates: data/yardScene.js; a pool they have: data/poolScene.js) and the dimension lines — lifted to the top of the walls when there are
    walls, so the walls don't hide them. → { group, dims, update(camera, instant), dispose } */
 function buildSurroundings(plan, survey, w, l, { lite = false, exporting = false, anisotropy = 4, labels = false, photo = null, beds = null, look } = {}) {
   const walled = hasSurvey(survey);
@@ -1346,16 +1347,21 @@ function buildSurroundings(plan, survey, w, l, { lite = false, exporting = false
     ? buildGrass(plan?.lawn ? plan : null, w, l, { outline: survey?.outline || plan?.outline, paved: walled ? pavedAreas(survey) : [], lite, still,
       beds: plan?.lawn ? null : beds, look })
     : null;
+  // A pool they have: its deck, coping and water (on their photo, their pool is already there)
+  const pools = walled && !photo ? poolsOf(survey) : [];
+  const pumps = walled && !photo ? pumpsOf(survey) : [];
+  const pool = pools.length || pumps.length ? buildPools(pools, w, l, { lite, still: still || exporting, pumps }) : null;
   const group = new THREE.Group();
   group.name = 'Garden and yard';
   group.add(ground.group, yard.group);
+  if (pool) group.add(pool.group);
   if (grass?.mesh) group.add(grass.mesh);
   if (dims) group.add(dims.group);
   return {
     group, dims,
     update: (camera, instant) => yard.update(camera, instant),
-    tick: (t) => grass?.tick(t),
-    dispose: () => { ground.dispose(); yard.dispose(); dims?.dispose(); grass?.dispose(); },
+    tick: (t) => { grass?.tick(t); pool?.tick(t); },
+    dispose: () => { ground.dispose(); yard.dispose(); pool?.dispose(); dims?.dispose(); grass?.dispose(); },
   };
 }
 

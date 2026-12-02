@@ -1026,7 +1026,7 @@ export default function AIGardenDesigner() {
     // A lawn garden's lawn and bed edge follow its plants (the yard less their beds): measured again after every edit
     const beds = ctx.install && isLawnGarden(layout.garden_plan)
       ? lawnGardenMeasure(layout.plants, catalog, ctx.lot[0], ctx.lot[1], {
-        area, outline: ctx.survey?.outline || layout.garden_plan?.outline, paved: pavedAreas(ctx.survey), layoutSpacing })
+        area, outline: ctx.survey?.outline || layout.garden_plan?.outline, paved: pavedAreas(ctx.survey, ctx.lot[0], ctx.lot[1]), layoutSpacing })
       : null;
     return {
       items: Object.entries(counts).map(([key, quantity]) => {

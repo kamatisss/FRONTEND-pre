@@ -22,9 +22,9 @@ import { findPaving, loadPixels } from '../data/photoHints';
 import { objectsToMarks } from '../data/photoObjects';
 import { FENCE_LABELS, FENCE_OUTLINE, MAX_POINT_PINS, VANTAGES, defaultFencePins, defaultPins, fitSizeToCamera, imageToGround, pinLabels, projectGroundPoint, solvePhotoPose, vantageOf } from '../data/photoPose';
 import {
-  CLEAR_LABELS, KEEP_SIZES, MAX_SURVEY_ITEMS, SUN_LEGEND, SURVEY_TOOLS, alongEdge, clampPoint, describe, edgeLength,
-  facingOf, fitOutline, insidePolygon, labelPoint, nearestEdge, nearestSide, newId, onSide, outline, sidesOf, sunColor,
-  toolOf, yardPolygon,
+  CLEAR_LABELS, KEEP_SIZES, MAX_SURVEY_ITEMS, POOL_DECKS, POOL_DECK_DEFAULT, POOL_MIN, POOL_SHAPES, POOL_TAP, PUMP_PAD, SUN_LEGEND,
+  SURVEY_TOOLS, alongEdge, clampPoint, describe, edgeLength, facingOf, fitOutline, insidePolygon, labelPoint, nearestEdge,
+  nearestSide, newId, onSide, outline, poolDeck, sidesOf, sunColor, toolOf, yardPolygon,
 } from '../data/yardSurvey';
 
 const REACH = 30;            // px of dark border round the photo where a pin may go (a fence that runs out of the picture)
@@ -171,6 +171,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
 
   const [tool, setTool] = useState('clear');
   const [keepR, setKeepR] = useState(1.5);
+  const [poolShape, setPoolShape] = useState('rect');
   const [drag, setDrag] = useState(null);       // { start, now } ground points while drawing
   const [hint, setHint] = useState('');
   const frameRef = useRef(null);
@@ -349,6 +350,11 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
       }
     }
     if (tool === 'keep') { add({ kind: 'keep', x: p.x, z: p.z, r: keepR, label: '' }); return; }
+    if (tool === 'pump') {   // a tap: its pad kept inside the lot
+      const h = PUMP_PAD / 2, r = (v) => Math.round(v * 100) / 100;
+      add({ kind: 'pump', x: r(Math.min(Math.max(p.x, h), W - h)), z: r(Math.min(Math.max(p.z, h), L - h)), label: '' });
+      return;
+    }
     if (tool === 'entry') { const e2 = nearestEdge(p, W, L); add({ kind: 'entry', x: e2.x, z: e2.z, edge: e2.edge }); return; }
     e.currentTarget.setPointerCapture?.(e.pointerId);
     setDrag({ start: p, now: p });
@@ -379,6 +385,20 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
       return { kind: 'screen', edge: e2.edge, a: Math.max(0, Math.min(s, t)), b: Math.min(n, Math.max(s, t)) };
     }
     let x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
+    if (tool === 'pool') {
+      // A tap: a common home pool, long side front to back, centred on the tap and kept inside the lot
+      if (x1 - x0 < 0.3 && z1 - z0 < 0.3) {
+        const w = Math.min(POOL_TAP.w, W), d = Math.min(POOL_TAP.d, L);
+        x0 = Math.min(Math.max(0, a.x - w / 2), W - w); z0 = Math.min(Math.max(0, a.z - d / 2), L - d);
+        x1 = x0 + w; z1 = z0 + d;
+      }
+      // At least POOL_MIN on each side (backend refuses smaller), still inside the lot
+      const fit = (lo, hi, n) => { const s = Math.max(hi - lo, Math.min(POOL_MIN, n)); const l0 = Math.min(Math.max(0, lo), n - s); return [l0, l0 + s]; };
+      [x0, x1] = fit(x0, x1, W);
+      [z0, z1] = fit(z0, z1, L);
+      const r = (v) => Math.round(v * 100) / 100;
+      return { kind: 'pool', x0: r(x0), z0: r(z0), x1: r(x1), z1: r(z1), shape: poolShape, deck: POOL_DECK_DEFAULT, label: '' };
+    }
     if (x1 - x0 < 0.3 && z1 - z0 < 0.3) { x0 = a.x - 0.5; x1 = a.x + 0.5; z0 = a.z - 0.5; z1 = a.z + 0.5; }   // a tap: 1 m spot
     const c0 = clampPoint({ x: x0, z: z0 }, W, L), c1 = clampPoint({ x: x1, z: z1 }, W, L);
     return { kind: tool, x0: c0.x, z0: c0.z, x1: Math.max(c1.x, c0.x + 0.3), z1: Math.max(c1.z, c0.z + 0.3),
@@ -601,6 +621,16 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               ))}
             </div>
           )}
+          {tool === 'pool' && (
+            <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Pool shape">
+              {POOL_SHAPES.map(s => (
+                <button key={s.key} type="button" role="radio" aria-checked={poolShape === s.key} onClick={() => setPoolShape(s.key)}
+                  className={`min-h-[32px] px-2.5 rounded-lg border text-xs cursor-pointer ${poolShape === s.key ? 'border-sky-500 bg-sky-50 text-sky-900 font-bold' : 'border-slate-200 bg-white text-slate-600'}`}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
           <p className="m-0 mt-1.5 text-xs text-slate-500">{toolOf(tool).hint}</p>
         </>
       )}
@@ -648,6 +678,14 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               <path key={`h${h.id}`} d={toPath([{ x: h.x0, z: h.z0 }, { x: h.x1, z: h.z0 }, { x: h.x1, z: h.z1 }, { x: h.x0, z: h.z1 }], true)}
                 fill="rgba(255,255,255,0.18)" stroke="#fff" strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />
             ))}
+            {step === 'mark' && shapes.map(({ it }) => {
+              if (!it || it.kind !== 'pool' || !(Number(it.deck) > 0)) return null;
+              const d = poolDeck(it, W, L);   // the paved deck round the pool, under it
+              return (
+                <path key={`deck${it.id || 'draft'}`} d={toPath([{ x: d.x0, z: d.z0 }, { x: d.x1, z: d.z0 }, { x: d.x1, z: d.z1 }, { x: d.x0, z: d.z1 }], true)}
+                  fill="rgba(214,208,196,0.55)" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+              );
+            })}
             {step === 'mark' && shapes.map(({ it, n }) => {
               if (!it || it.kind === 'entry') return null;
               const o = outline(it, W, L);
@@ -958,6 +996,22 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                       className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
                       {(it.label && !CLEAR_LABELS.includes(it.label) ? [it.label, ...CLEAR_LABELS] : CLEAR_LABELS).map(l => <option key={l}>{l}</option>)}
                     </select>
+                  )}
+                  {it.kind === 'pool' && (
+                    <>
+                      <select value={it.shape === 'round' ? 'round' : 'rect'} aria-label={`Shape of pool ${i + 1}`}
+                        onChange={e => put(items.map(x => (x.id === it.id ? { ...x, shape: e.target.value } : x)))}
+                        className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                        {POOL_SHAPES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+                      </select>
+                      <select value={String(Number(it.deck) || 0)} aria-label={`Paved deck round pool ${i + 1}`}
+                        onChange={e => put(items.map(x => (x.id === it.id ? { ...x, deck: Number(e.target.value) } : x)))}
+                        className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                        {(POOL_DECKS.includes(Number(it.deck) || 0) ? POOL_DECKS : [Number(it.deck), ...POOL_DECKS]).map(d => (
+                          <option key={d} value={String(d)}>{d ? `${d} m deck` : 'No deck'}</option>
+                        ))}
+                      </select>
+                    </>
                   )}
                   {it.kind === 'keep' && (
                     <input value={it.label || ''} maxLength={40} placeholder="e.g. Mango tree" aria-label={`Name of plant ${i + 1}`}
