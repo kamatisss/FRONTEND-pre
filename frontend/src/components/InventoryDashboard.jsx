@@ -1615,7 +1615,11 @@ export default function InventoryDashboard() {
   // What the list shows: tab → stock filter (tiles) → category → search → sort
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState('all');
-  const [stockFilter, setStockFilter] = useState(null);   // 'low' | 'out' | null
+  // 'low' | 'out' | null; the bell's low-stock alerts open the page on them (/inventory?stock=low)
+  const [stockFilter, setStockFilter] = useState(() => {
+    const s = new URLSearchParams(window.location.search).get('stock');
+    return s === 'low' || s === 'out' ? s : null;
+  });
   const [sort, setSort] = useState('name');
   const base = showArchived ? archivedItems : active;
   const catCounts = countBy(base);

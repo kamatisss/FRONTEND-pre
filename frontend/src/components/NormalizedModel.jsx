@@ -1,4 +1,4 @@
-import { plantOut, hasPot } from '../data/plantedModel';
+import { bakeSkinned, clumpOut, isClump, loadSimplifier, plantOut, hasPot } from '../data/plantedModel';
 import { rigGrowth, growsByParts } from '../data/plantGrowth';
 import { useMemo, useEffect } from 'react';
 import { useGLTF } from '@react-three/drei';
@@ -40,11 +40,14 @@ const DEFAULT_CATEGORY_SCALE = 1.5; // fallback for unknown categories
 // stage + establishedSize: plants that grow part by part (data/plantGrowth.js) are reshaped for the stage
 // sway: moves in the wind (data/plantSway.js) — placed plants in the Studio; the placement ghost stays still
 export default function NormalizedModel({ url, scale = 1, category = 'plant', realWorldSize, targetWidth, stage, establishedSize, sway = false }) {
+  if (isClump(url)) loadSimplifier();   // started before the model arrives: a cutting drawn as a shrub, lighter
   const { scene } = useGLTF(url);
 
   const normalizedScene = useMemo(() => {
     // ── 1. Deep-clone so multiple placed instances are independent ─────────────
-    const clone = scene.clone(true);
+    // (a rigged model is baked into plain meshes first, once: a clone would follow the cached model's bones)
+    // (and a cutting drawn as a shrub, once, on the cached model: data/plantedModel.clumpOut)
+    const clone = clumpOut(bakeSkinned(scene), url).clone(true);
 
     // ── 2. Enable shadows on every mesh in the hierarchy ──────────────────────
     //    scene.clone() shares materials with the cached GLTF, so clone those too —

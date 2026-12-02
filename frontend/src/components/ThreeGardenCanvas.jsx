@@ -13,7 +13,7 @@ import { getInventoryItems } from '../services/api';
 import { resolveModelUrl } from '../data/modelCatalog';
 import { FENCE_OUTLINE, defaultPins, normalizePins, pinLabels, solvePhotoPose, suggestLength, vantageOf } from '../data/photoPose';
 import { exactBounds } from '../services/modelBounds';
-import { plantOut } from '../data/plantedModel';
+import { bakeSkinned, clumpOut, isClump, loadSimplifier, plantOut } from '../data/plantedModel';
 import { rigGrowth, rigBounds, growsByParts, growthNote } from '../data/plantGrowth';
 import { RotateCw, Trash2, Replace, Maximize2, X, Move } from 'lucide-react';
 import { buildGround, buildBackdrop, buildDimensions, buildMetreGrid, metres, SKY_DAY, DIM_OFFSET } from '../data/gardenGround';
@@ -1534,9 +1534,12 @@ const modelCache = new Map();   // url → Promise<THREE.Object3D> (the template
 function loadTemplate(url) {
   if (!modelCache.has(url)) {
     modelCache.set(url, new Promise((resolve, reject) => {
-      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url, (gltf) => {
-        // Planted, not potted: the pot and soil go before the model is measured (data/plantedModel.js)
-        const template = plantOut(gltf.scene, url);
+      const simplify = isClump(url) ? loadSimplifier() : null;   // a cutting drawn as a shrub: lighter detail
+      new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(url, async (gltf) => {
+        if (simplify) await simplify;
+        // Rigged models drawn as plain meshes (a clone would follow the original's bones), then planted, not
+        // potted: the pot and soil go before the model is measured, and a cutting becomes a shrub (data/plantedModel.js)
+        const template = clumpOut(plantOut(bakeSkinned(gltf.scene), url), url);
         template.traverse((child) => {
           if (!child.isMesh) return;
           child.castShadow = true;

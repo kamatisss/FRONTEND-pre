@@ -9,6 +9,8 @@ import LiveBanner from './ui/LiveBanner';
 import { useLiveCounts } from './ui/useLiveCounts';
 import { downloadWithAuth } from './ui/download';
 import { esc, openPrintWindow, printedAt } from './ui/printWindow';
+import { SectionHeader } from './ui/QueueSections';
+import { queueTotal, sectionItems, toggledShow } from '../data/queueSections';
 
 /* Staff order fulfilment, organised as work queues (rules live in BACKEND work_queues.py).
    Lists come from the server one page at a time, so this stays fast however many orders arrive. */
@@ -122,6 +124,7 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
   const from    = params.get('from') || '';
   const to      = params.get('to') || '';
   const page    = Math.max(1, Number(params.get('page')) || 1);
+  const showSec = params.get('show');   // which time sections are open (null = the server's default)
 
   const [data, setData]         = useState(null);   // { count, page, pages, page_size, results }
   const [loading, setLoading]   = useState(true);
@@ -176,7 +179,8 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
 
   useEffect(() => {
     let cancelled = false;
-    const qs = new URLSearchParams({ queue, page, page_size: PAGE_SIZE });
+    const qs = new URLSearchParams({ queue, page, page_size: PAGE_SIZE, grouped: 1 });
+    if (showSec !== null) qs.set('show', showSec);
     if (q) qs.set('q', q);
     if (payment) qs.set('payment', payment);
     if (from) qs.set('from', from);
@@ -194,13 +198,16 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
       .catch(() => { if (!cancelled) setError('Could not load orders. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [api, authHeaders, queue, q, payment, from, to, page, stamp]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [api, authHeaders, queue, q, payment, from, to, page, showSec, stamp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Selection belongs to what's on screen
   useEffect(() => { setSelected(new Set()); }, [queue, q, payment, from, to, page]);
 
   const reload = () => setStamp(s => s + 1);
   const rows = data?.results || [];
+  // Under time headers (Waiting 2+ days · Yesterday · Today, or the history's): ui/QueueSections
+  const items = sectionItems(rows, data?.sections, { page: data?.page || 1, pages: data?.pages || 1 });
+  const toggleSection = (key) => update({ show: toggledShow(data?.sections, key) });
   const openOrder = rows.find(o => o.id === openId) || null;
   const meta = QUEUES.find(x => x.key === queue);
 
@@ -310,7 +317,7 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
   const filtersOn = q || payment || from || to;
   const filterParams = () => new URLSearchParams({ queue, ...(q && { q }), ...(payment && { payment }), ...(from && { from }), ...(to && { to }) });
   // Someone else moved orders in or out of this queue since it loaded
-  const stale = !filtersOn && data && counts && counts[queue] != null && counts[queue] !== data.count;
+  const stale = !filtersOn && data && counts && counts[queue] != null && counts[queue] !== queueTotal(data);
 
   const exportCsv = async () => {
     setBusy(true);
@@ -329,7 +336,7 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
           const on = queue === key;
           const red = alert && n > 0;
           return (
-            <button key={key} role="tab" aria-selected={on} onClick={() => update({ queue: key })}
+            <button key={key} role="tab" aria-selected={on} onClick={() => update({ queue: key, show: '' })}
               className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer transition-colors
                 ${on ? 'bg-slate-900 border-slate-900 text-white' : red ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
               <Icon size={15} />
@@ -449,7 +456,7 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
                 </div>
               ))}
             </div>
-          ) : rows.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="py-14 px-6 text-center">
               <Inbox size={34} strokeWidth={1.5} className="mx-auto text-slate-300 mb-3" />
               <p className="font-bold text-slate-700">{filtersOn ? 'No orders match these filters' : queue === 'needs_refund' ? 'No refunds owed' : queue === 'to_pack' ? 'Nothing to pack' : 'Nothing here right now'}</p>
@@ -479,7 +486,11 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map(o => {
+                  {items.map(it => it.type === 'header' ? (
+                    <tr key={`h-${it.section.key}`}><td colSpan={canSelect ? 8 : 7} className="p-0">
+                      <SectionHeader section={it.section} continued={it.continued} onToggle={() => toggleSection(it.section.key)} />
+                    </td></tr>
+                  ) : (o => {
                     const next = primaryAction(o);
                     return (
                       <tr key={o.id} onClick={() => setOpenId(o.id)}
@@ -521,14 +532,18 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
                         </td>
                       </tr>
                     );
-                  })}
+                  })(it.row))}
                 </tbody>
               </table>
               </div>
 
               {/* Narrow cards (phones, tablets, small laptops): compact cards */}
               <ul className="@min-[860px]:hidden divide-y divide-slate-100">
-                {rows.map(o => {
+                {items.map(it => it.type === 'header' ? (
+                  <li key={`h-${it.section.key}`} className="sticky top-0 z-[1]">
+                    <SectionHeader section={it.section} continued={it.continued} onToggle={() => toggleSection(it.section.key)} />
+                  </li>
+                ) : (o => {
                   const next = primaryAction(o);
                   return (
                     <li key={o.id} className={`p-3 ${selected.has(o.id) ? 'bg-emerald-50/50' : ''}`}>
@@ -561,7 +576,7 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
                       </div>
                     </li>
                   );
-                })}
+                })(it.row))}
               </ul>
             </div>
           )}

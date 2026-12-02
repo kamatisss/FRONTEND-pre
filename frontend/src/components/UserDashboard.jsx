@@ -1,5 +1,6 @@
 // Customer home (/user-dashboard). Top to bottom, in the order a customer needs it:
-// greeting + 3 shortcuts → what needs you → your projects and deliveries → your designs → recent activity.
+// greeting → coming up (next visit, balance, in progress) → 3 shortcuts → what needs you → aftercare for a newly
+// finished garden (or a maintenance nudge) → your projects and deliveries → your designs → recent activity.
 // The logic (what needs attention, project phase, activity lines) lives in data/customerDashboard.js.
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -13,11 +14,12 @@ import api, { listDesigns, loadDesign } from '../services/api';
 import { previewIsCurrent, previewScene, queuePreview } from '../data/designPreview';
 import { loadDesignForStudio } from '../data/studioDesign';
 import {
-    ORDER_STEPS, activeProjects, attentionItems, crewToday, fmtDate, greeting, isActiveOrder,
+    ORDER_STEPS, activeProjects, aftercare, attentionItems, comingUp, crewToday, fmtDate, greeting, isActiveOrder,
     orderStep, paymentSummary, peso, projectProgress, recentActivity, serviceName,
 } from '../data/customerDashboard';
 import InstallAppCard from './InstallAppCard';
 import ProfileNudge from './ProfileNudge';
+import { Aftercare, ComingUp } from './dashboard/CustomerCards';
 
 const CARD = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
 const H2 = 'm-0 text-lg font-extrabold text-slate-900';
@@ -48,14 +50,18 @@ const SHORTCUTS = [
     { to: '/shop', icon: ShoppingBag, title: 'Shop plants', text: 'Plants, stones and garden items' },
 ];
 
-function Header({ user }) {
+// Same header as the owner's and the office's dashboards; `children` (Coming up) sits between it and the shortcuts
+function Header({ user, children }) {
     const name = user?.first_name || user?.username || '';
     return (
         <header className="flex flex-col gap-4">
             <div>
-                <h1 className="m-0 text-2xl font-extrabold tracking-tight text-slate-900">{greeting()}{name ? `, ${name}` : ''}</h1>
-                <p className="m-0 mt-1 text-sm text-slate-600">Your garden projects, designs and orders in one place.</p>
+                <h1 className="m-0 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">{greeting()}{name ? `, ${name}` : ''}</h1>
+                <p className="m-0 mt-0.5 text-sm text-slate-500">
+                    {new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })} · your garden projects, designs and orders in one place
+                </p>
             </div>
+            {children}
             <nav aria-label="Shortcuts" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {SHORTCUTS.map(({ to, icon: Icon, title, text, primary }) => (
                     <Link key={to} to={to}
@@ -393,10 +399,13 @@ const UserDashboard = () => {
 
     return (
         <div className="mx-auto flex max-w-6xl flex-col gap-8 px-0 py-2 sm:px-2 md:py-4">
-            <Header user={user} />
+            <Header user={user}>
+                {!loadingWork && <ComingUp data={comingUp({ bookings: bookings || [], orders: orders || [] })} />}
+            </Header>
 
             {(failed.bookings || failed.orders) && <SectionError what={failed.bookings && failed.orders ? 'bookings and orders' : failed.bookings ? 'bookings' : 'orders'} onRetry={retry} />}
             <Attention items={attention} />
+            {bookings && <Aftercare care={aftercare({ bookings })} />}
             <ProfileNudge />
 
             {loadingWork ? (

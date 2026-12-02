@@ -13,7 +13,8 @@
 // photo_objects: trees, sheds, paving… as boxes on the picture), and data/photoObjects.js turns each box into a
 // spot in the yard with the same line-up; those join the suggestions. Without the AI the colour reading still works.
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Camera, Check, ChevronDown, Crosshair, Map as MapIcon, Sparkles, Sun, Trash2, X } from 'lucide-react';
+import { Camera, Check, ChevronDown, Crosshair, DoorOpen, Eye, EyeOff, Fan, Map as MapIcon, Sparkles, SquareDashed, Sun, Trash2,
+  TreeDeciduous, Waves, X } from 'lucide-react';
 import CornerPins from './PhotoPins';
 import PhotoPlanCheck from './PhotoPlanCheck';
 import SunSetup from './SunSetup';
@@ -23,8 +24,9 @@ import { objectsToMarks } from '../data/photoObjects';
 import { FENCE_LABELS, FENCE_OUTLINE, MAX_POINT_PINS, VANTAGES, defaultFencePins, defaultPins, fitSizeToCamera, imageToGround, pinLabels, projectGroundPoint, solvePhotoPose, vantageOf } from '../data/photoPose';
 import {
   CLEAR_LABELS, KEEP_SIZES, MAX_SURVEY_ITEMS, POOL_DECKS, POOL_DECK_DEFAULT, POOL_MIN, POOL_SHAPES, POOL_TAP, PUMP_PAD, SUN_LEGEND,
-  SURVEY_TOOLS, alongEdge, clampPoint, describe, edgeLength, facingOf, fitOutline, insidePolygon, labelPoint, nearestEdge,
-  nearestSide, newId, onSide, outline, poolDeck, sidesOf, sunColor, toolOf, yardPolygon,
+  SURVEY_TOOLS, alongEdge, clampPoint, cornerAt, describe, edgeLength, facingOf, fitOutline, insidePolygon, isBox, labelPoint,
+  markAt, moveMark, nearestEdge, nearestSide, newId, onSide, outline, poolAt, poolDeck, resizeMark, sidesOf, sunColor, toolOf,
+  yardPolygon,
 } from '../data/yardSurvey';
 
 const REACH = 30;            // px of dark border round the photo where a pin may go (a fence that runs out of the picture)
@@ -74,6 +76,8 @@ const guessPin = (W, L) => (a) => ({ u: 0.1 + 0.8 * (W ? a.x / W : 0.5), v: 0.38
 // ('both' | 'left' | 'right'); with six fence pins it measures a yard that narrows or widens (photoPose.solveFromFences).
 // lawn / onLawn / lawnApplies: the "open lawn" answer ('new' | 'keep'), offered from the photo when most of the
 // yard is grass (lawnApplies: only when we lay the lawn at all, i.e. an installed makeover).
+// The tool cards' pictures (data/yardSurvey.SURVEY_TOOLS)
+const TOOL_ICONS = { clear: SquareDashed, keep: TreeDeciduous, entry: DoorOpen, screen: EyeOff, view: Eye, pool: Waves, pump: Fan };
 const LAWN_GRASS = 0.5;      // this much of the seen yard green = an existing lawn (backend site_survey.GRASS_LAWN)
 const LAWN_SEEN = 0.25;      // and the photo must show at least this much of the yard to say so
 
@@ -172,6 +176,10 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
   const [tool, setTool] = useState('clear');
   const [keepR, setKeepR] = useState(1.5);
   const [poolShape, setPoolShape] = useState('rect');
+  const [poolSize, setPoolSize] = useState({ w: POOL_TAP.w, d: POOL_TAP.d, deck: POOL_DECK_DEFAULT });   // a new pool's size
+  // Editing a mark: the selected one, and while it's being dragged { id, mode: 'move' | 'resize', corner, start, item, now }
+  const [selId, setSelId] = useState(null);
+  const [edit, setEdit] = useState(null);
   const [drag, setDrag] = useState(null);       // { start, now } ground points while drawing
   const [hint, setHint] = useState('');
   const frameRef = useRef(null);
@@ -332,11 +340,32 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
     put([...items, { id: newId(), ...(usePhoto && { src: 'photo' }), ...item }]);
     setHint('');
   };
+  // How near (m) a tap must be to a mark or a corner to pick it: about a fingertip on the plan
+  const tol = Math.max(0.3, Math.max(W, L) * 0.03);
+  const selected = items.find(i => i.id === selId) || null;
   const down = (e) => {
     const g = groundAt(e);
     if (!g) { setHint('That spot is above the ground (sky or a roof). Tap on the yard itself.'); return; }
     const far = g.x < -1.5 || g.z < -1.5 || g.x > W + 1.5 || g.z > L + 1.5;
     if (far) { setHint('That spot is outside your yard. Mark things inside the grid.'); return; }
+    // A selected box's corner: resize it; any mark: select it and drag to move; empty ground with one selected: done.
+    // A gate, tree or pump tapped inside an area (the gate at the driveway, a tree in a patio planter) is placed there:
+    // only another gate, tree or pump, or the selected area itself, is picked by such a tap.
+    const corner = selected && cornerAt(selected, g, tol);
+    let hit = corner ? selected : markAt(items, g, W, L, tol);
+    const placing = !!hit && !corner && isBox(hit) && hit.id !== selId && ['entry', 'keep', 'pump'].includes(tool);
+    if (placing) hit = null;
+    if (hit) {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      setSelId(hit.id);
+      setEdit({ id: hit.id, mode: corner ? 'resize' : 'move', corner, start: g, item: hit, now: hit });
+      setHint('');
+      return;
+    }
+    if (selected) {
+      setSelId(null);
+      if (!placing) return;
+    }
     const p = clampPoint(g, W, L);
     if (shape) {
       const off = nearestSide(yard, p);
@@ -360,6 +389,14 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
     setDrag({ start: p, now: p });
   };
   const move = (e) => {
+    if (edit) {
+      const g = groundAt(e);
+      if (!g) return;
+      const now = edit.mode === 'resize' ? resizeMark(edit.item, edit.corner, g, W, L)
+        : moveMark(edit.item, g.x - edit.start.x, g.z - edit.start.z, W, L, shape ? yard : null);
+      setEdit(ed => ed && { ...ed, now });
+      return;
+    }
     if (!drag) return;
     const g = groundAt(e);
     if (g) setDrag(d => d && { ...d, now: clampPoint(g, W, L) });
@@ -386,18 +423,14 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
     }
     let x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), z0 = Math.min(a.z, b.z), z1 = Math.max(a.z, b.z);
     if (tool === 'pool') {
-      // A tap: a common home pool, long side front to back, centred on the tap and kept inside the lot
-      if (x1 - x0 < 0.3 && z1 - z0 < 0.3) {
-        const w = Math.min(POOL_TAP.w, W), d = Math.min(POOL_TAP.d, L);
-        x0 = Math.min(Math.max(0, a.x - w / 2), W - w); z0 = Math.min(Math.max(0, a.z - d / 2), L - d);
-        x1 = x0 + w; z1 = z0 + d;
-      }
+      // A tap: a pool of the size they typed, centred on the tap and kept inside the lot
+      if (x1 - x0 < 0.3 && z1 - z0 < 0.3) ({ x0, z0, x1, z1 } = poolAt(a.x, a.z, poolSize.w, poolSize.d, W, L));
       // At least POOL_MIN on each side (backend refuses smaller), still inside the lot
       const fit = (lo, hi, n) => { const s = Math.max(hi - lo, Math.min(POOL_MIN, n)); const l0 = Math.min(Math.max(0, lo), n - s); return [l0, l0 + s]; };
       [x0, x1] = fit(x0, x1, W);
       [z0, z1] = fit(z0, z1, L);
       const r = (v) => Math.round(v * 100) / 100;
-      return { kind: 'pool', x0: r(x0), z0: r(z0), x1: r(x1), z1: r(z1), shape: poolShape, deck: POOL_DECK_DEFAULT, label: '' };
+      return { kind: 'pool', x0: r(x0), z0: r(z0), x1: r(x1), z1: r(z1), shape: poolShape, deck: poolSize.deck, label: '' };
     }
     if (x1 - x0 < 0.3 && z1 - z0 < 0.3) { x0 = a.x - 0.5; x1 = a.x + 0.5; z0 = a.z - 0.5; z1 = a.z + 0.5; }   // a tap: 1 m spot
     const c0 = clampPoint({ x: x0, z: z0 }, W, L), c1 = clampPoint({ x: x1, z: z1 }, W, L);
@@ -405,13 +438,47 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
       label: tool === 'clear' ? 'Path' : '' };
   };
   const up = () => {
+    if (edit) {
+      const { id, now, item } = edit;
+      setEdit(null);
+      if (now !== item) put(items.map(x => (x.id === id ? now : x)));
+      return;
+    }
     const item = draft(drag);
     setDrag(null);
-    if (item) add(item);
+    if (item) {
+      add(item);
+      if (item.kind === 'pool') setHint('Pool marked. Tap it to move it or drag a corner to resize; its size is in the list below.');
+    }
+  };
+  // The keyboard, once a mark is selected: arrows nudge it 10 cm, Delete removes it, Escape is done
+  const keyDown = (e) => {
+    if (step !== 'mark' || !selected) return;
+    const step_ = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (step_) {
+      e.preventDefault();
+      put(items.map(x => (x.id === selected.id ? moveMark(x, step_[0], step_[1], W, L, shape ? yard : null) : x)));
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      put(items.filter(x => x.id !== selected.id));
+      setSelId(null);
+    } else if (e.key === 'Escape') {
+      setSelId(null);
+    }
+  };
+  // A pool's size typed in the list: kept centred where it is
+  const setPoolDims = (it, w, d) => {
+    const cx = (it.x0 + it.x1) / 2, cz = (it.z0 + it.z1) / 2;
+    put(items.map(x => (x.id === it.id ? { ...x, ...poolAt(cx, cz, w, d, W, L) } : x)));
   };
 
 
-  const shapes = [...items.map((it, i) => ({ it, n: i + 1 })), ...(drag ? [{ it: draft(drag), n: null }] : [])];
+  const shapes = [...items.map((it, i) => ({ it: edit && edit.id === it.id ? edit.now : it, n: i + 1 })),
+    ...(drag ? [{ it: draft(drag), n: null }] : [])];
+  const selShape = selected ? shapes.find(s => s.it?.id === selected.id)?.it : null;   // as it is drawn (mid-drag)
+  // A box's size, for its tag on the picture: while it's drawn or selected
+  const sizeOf = (it) => `${(it.x1 - it.x0).toFixed(1)} × ${(it.z1 - it.z0).toFixed(1)} m`;
+  const sized = [...(drag ? [draft(drag)] : []), ...(selShape && isBox(selShape) ? [selShape] : [])].filter(it => it && isBox(it));
   const tone = (kind) => toolOf(kind)?.color || '#64748b';
 
   if (!(W > 0 && L > 0)) {
@@ -602,14 +669,23 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           <p className="m-0 mt-1 text-xs text-slate-500">
             Pick what to mark, then tap or drag on the {usePhoto ? 'photo' : 'plan'} below. Skip this if your yard is empty.
           </p>
-          <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="What to mark">
-            {SURVEY_TOOLS.map(t => (
-              <button key={t.kind} type="button" role="radio" aria-checked={tool === t.kind} onClick={() => { setTool(t.kind); setHint(''); }}
-                className={`min-h-[36px] px-3 rounded-full border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 ${tool === t.kind ? 'text-white border-transparent' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'}`}
-                style={tool === t.kind ? { background: t.color } : undefined}>
-                <span className="w-2.5 h-2.5 rounded-full" style={{ background: tool === t.kind ? '#fff' : t.color }} /> {t.label}
-              </button>
-            ))}
+          <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="What to mark">
+            {SURVEY_TOOLS.map(t => {
+              const on = tool === t.kind, Icon = TOOL_ICONS[t.kind];
+              return (
+                <button key={t.kind} type="button" role="radio" aria-checked={on} onClick={() => { setTool(t.kind); setSelId(null); setHint(''); }}
+                  className={`min-h-[56px] p-2 rounded-xl border text-left cursor-pointer flex items-start gap-2 transition-colors ${on ? 'border-transparent text-white shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'}`}
+                  style={on ? { background: t.color } : undefined}>
+                  <span className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: on ? 'rgba(255,255,255,0.22)' : `${t.color}1a`, color: on ? '#fff' : t.color }}>
+                    {Icon && <Icon size={17} aria-hidden="true" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-bold leading-tight">{t.label}</span>
+                    <span className={`block text-[11px] leading-snug mt-0.5 ${on ? 'text-white/85' : 'text-slate-500'}`}>{t.sub}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
           {tool === 'keep' && (
             <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tree size">
@@ -622,16 +698,31 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             </div>
           )}
           {tool === 'pool' && (
-            <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Pool shape">
-              {POOL_SHAPES.map(s => (
-                <button key={s.key} type="button" role="radio" aria-checked={poolShape === s.key} onClick={() => setPoolShape(s.key)}
-                  className={`min-h-[32px] px-2.5 rounded-lg border text-xs cursor-pointer ${poolShape === s.key ? 'border-sky-500 bg-sky-50 text-sky-900 font-bold' : 'border-slate-200 bg-white text-slate-600'}`}>
-                  {s.label}
-                </button>
-              ))}
+            <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2 rounded-xl border border-sky-100 bg-sky-50/60 p-2.5">
+              <div className="flex gap-1.5" role="radiogroup" aria-label="Pool shape">
+                {POOL_SHAPES.map(s => (
+                  <button key={s.key} type="button" role="radio" aria-checked={poolShape === s.key} onClick={() => setPoolShape(s.key)}
+                    className={`min-h-[34px] px-2.5 rounded-lg border text-xs cursor-pointer ${poolShape === s.key ? 'border-sky-500 bg-white text-sky-900 font-bold' : 'border-slate-200 bg-white text-slate-600'}`}>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <PoolSize w={poolSize.w} d={poolSize.d} onChange={(w, d) => setPoolSize(s => ({ ...s, w, d }))} label="New pool" />
+              <label className="flex flex-col text-[11px] font-semibold text-slate-600">
+                Deck round it
+                <select value={String(poolSize.deck)} onChange={e => setPoolSize(s => ({ ...s, deck: Number(e.target.value) }))}
+                  className="h-[34px] px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-normal">
+                  {POOL_DECKS.map(d => <option key={d} value={String(d)}>{d ? `${d} m` : 'None'}</option>)}
+                </select>
+              </label>
             </div>
           )}
-          <p className="m-0 mt-1.5 text-xs text-slate-500">{toolOf(tool).hint}</p>
+          {/* Two lines tall whatever it says: selecting a mark must not move the plan under the finger */}
+          <p className="m-0 mt-1.5 text-xs text-slate-500 leading-[1.35] min-h-[2.7em]" role="status">
+            {selected
+              ? <><b className="text-slate-700">{describe(selected)}</b> selected: drag it to move{isBox(selected) ? ', drag a white corner to resize' : ''}; arrow keys nudge it, Delete removes it. Tap empty ground when you're done.</>
+              : <>{toolOf(tool).hint} <span className="text-slate-400">Tap a mark you've made to move or resize it.</span></>}
+          </p>
         </>
       )}
 
@@ -641,12 +732,13 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           style={lineView ? { padding: REACH, background: '#1e293b', width: `min(100%, ${maxH * aspect + 2 * REACH}px)`, boxSizing: 'border-box' } : undefined}>
         {lineView && <span className="absolute left-2.5 top-1.5 text-[10px] font-bold text-slate-400 pointer-events-none">Beyond your photo</span>}
         <div ref={frameRef} className={`relative ${lineView ? '' : 'overflow-hidden'} rounded-xl select-none`}
-          role="img" aria-label={step === 'line' ? 'Your photo with the yard grid: drag the yellow pins'
-            : `${usePhoto ? 'Your photo' : 'Plan of your yard'}: tap or drag to mark ${toolOf(tool).label.toLowerCase()}`}
+          role={step === 'mark' ? 'application' : 'img'} tabIndex={step === 'mark' ? 0 : undefined} onKeyDown={keyDown}
+          aria-label={step === 'line' ? 'Your photo with the yard grid: drag the yellow pins'
+            : `${usePhoto ? 'Your photo' : 'Plan of your yard'}: tap or drag to mark ${toolOf(tool).label.toLowerCase()}; tap a mark to select it, then drag to move it`}
           style={{ width: lineView ? '100%' : `min(100%, ${maxH * aspect}px)`, aspectRatio: `${aspect}`, touchAction: 'none',
             background: (step === 'line' || usePhoto) && imageUrl ? `#0f172a url("${imageUrl}") center / 100% 100% no-repeat` : '#f8fafc' }}
           onPointerDown={step === 'mark' ? down : undefined} onPointerMove={step === 'mark' ? move : undefined}
-          onPointerUp={step === 'mark' ? up : undefined} onPointerCancel={() => setDrag(null)}>
+          onPointerUp={step === 'mark' ? up : undefined} onPointerCancel={() => { setDrag(null); setEdit(null); }}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none"
             style={lineView ? { overflow: 'visible' } : undefined}>
             {!(step === 'line' || usePhoto) && <path d={toPath(lotOutline, true)} fill={shape ? '#f1f5f9' : '#ecfdf5'} />}
@@ -696,13 +788,52 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                   strokeDasharray={n == null ? '6 4' : undefined} />
               );
             })}
+            {step === 'mark' && selShape && selShape.kind !== 'entry' && (() => {
+              const o = outline(selShape, W, L);
+              return <path d={toPath(o.pts, o.closed)} fill="none" stroke="#0f172a" strokeWidth={selShape.kind === 'screen' ? 9 : 3}
+                strokeOpacity={selShape.kind === 'screen' ? 0.35 : 0.9} strokeDasharray={selShape.kind === 'screen' ? undefined : '5 3'}
+                strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
+            })()}
           </svg>
-          {step === 'mark' && !usePhoto && (
-            <>
-              <span className="absolute left-1/2 -translate-x-1/2 top-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 pointer-events-none">Back of the yard</span>
-              <span className="absolute left-1/2 -translate-x-1/2 bottom-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 pointer-events-none">House side (front)</span>
-            </>
-          )}
+          {/* The yard's side lengths on the plan (as in "Shape your yard"), just outside each side; the back and the
+              house named on theirs */}
+          {step === 'mark' && !usePhoto && (() => {
+            const cx = yard.reduce((s, p) => s + p.x, 0) / yard.length, cz = yard.reduce((s, p) => s + p.z, 0) / yard.length;
+            return sidesOf(yard).map(sd => {
+              const len = Math.hypot(sd.b.x - sd.a.x, sd.b.z - sd.a.z);
+              const mx = (sd.a.x + sd.b.x) / 2, mz = (sd.a.z + sd.b.z) / 2;
+              // Out from the yard on its top and bottom sides (the plan's margin is there), just inside it on the left and
+              // right ones (a phone's plan has little margin at the sides, and the tag would be cut off)
+              const dx = sd.b.x - sd.a.x, dz = sd.b.z - sd.a.z, across = Math.abs(dz) > Math.abs(dx);
+              const ox = mx - cx, oz = mz - cz, n = Math.hypot(ox, oz) || 1, k = (across ? -0.75 : 0.55) * pad;
+              const q = pos({ x: mx + (ox / n) * k, z: mz + (oz / n) * k });
+              const back = !sd.house && Math.abs(sd.a.z - sd.b.z) < 0.01 && mz < 0.01;
+              return q && len >= 0.5 && (
+                <span key={`len${sd.i}`} className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 h-[18px] rounded-md text-[10px] font-bold flex items-center shadow-sm whitespace-nowrap ${sd.house ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-300'}`}
+                  style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }}>
+                  {sd.house ? 'House · ' : back ? 'Back · ' : ''}{len.toFixed(1)} m
+                </span>
+              );
+            });
+          })()}
+          {/* A box's size while it's drawn or selected, above its top edge */}
+          {step === 'mark' && sized.map((it, i) => {
+            const q = pos({ x: (it.x0 + it.x1) / 2, z: it.z0 });
+            return q && (
+              <span key={`sz${i}`} className="absolute -translate-x-1/2 -translate-y-[130%] pointer-events-none px-1.5 h-5 rounded-md text-[11px] font-extrabold text-white bg-slate-900/85 flex items-center whitespace-nowrap"
+                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }}>
+                {sizeOf(it)}
+              </span>
+            );
+          })}
+          {/* The selected box's corners: drag one to resize */}
+          {step === 'mark' && selShape && isBox(selShape) && [['x0', 'z0'], ['x1', 'z0'], ['x0', 'z1'], ['x1', 'z1']].map(([cx, cz]) => {
+            const q = pos({ x: selShape[cx], z: selShape[cz] });
+            return q && (
+              <span key={cx + cz} aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 rounded-[4px] bg-white border-2 border-slate-900 shadow"
+                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }} />
+            );
+          })}
           {aiMarks.map((m, i) => {
             const q = pos(labelPoint(m, W, L));
             return q && (
@@ -987,9 +1118,12 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           {items.length > 0 ? (
             <ul className="m-0 mt-3 pl-0 list-none flex flex-col gap-1.5">
               {items.map((it, i) => (
-                <li key={it.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700">
+                <li key={it.id} className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700 rounded-lg px-1.5 py-1 -mx-1.5 ${it.id === selId ? 'bg-amber-50 ring-1 ring-amber-300' : ''}`}>
                   <span className="w-5 h-5 rounded-full text-[11px] font-extrabold text-white flex items-center justify-center shrink-0" style={{ background: tone(it.kind) }}>{i + 1}</span>
-                  <span className="flex-1 min-w-[11rem]">{describe(it)}</span>
+                  <button type="button" onClick={() => setSelId(it.id === selId ? null : it.id)} aria-pressed={it.id === selId}
+                    className="flex-1 min-w-[11rem] text-left bg-transparent border-none p-0 text-sm text-slate-700 cursor-pointer hover:text-slate-900">
+                    {describe(it)}
+                  </button>
                   {it.kind === 'clear' && (
                     <select value={it.label || 'Path'} aria-label={`What area ${i + 1} is`}
                       onChange={e => put(items.map(x => (x.id === it.id ? { ...x, label: e.target.value } : x)))}
@@ -999,6 +1133,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                   )}
                   {it.kind === 'pool' && (
                     <>
+                      <PoolSize w={it.x1 - it.x0} d={it.z1 - it.z0} onChange={(w, d) => setPoolDims(it, w, d)} label={`Pool ${i + 1}`} compact />
                       <select value={it.shape === 'round' ? 'round' : 'rect'} aria-label={`Shape of pool ${i + 1}`}
                         onChange={e => put(items.map(x => (x.id === it.id ? { ...x, shape: e.target.value } : x)))}
                         className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
@@ -1018,7 +1153,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                       onChange={e => put(items.map(x => (x.id === it.id ? { ...x, label: e.target.value } : x)))}
                       className="h-8 w-32 px-2 rounded-lg border border-slate-200 text-xs" />
                   )}
-                  <button type="button" onClick={() => put(items.filter(x => x.id !== it.id))} aria-label={`Remove mark ${i + 1}`}
+                  <button type="button" onClick={() => { put(items.filter(x => x.id !== it.id)); if (it.id === selId) setSelId(null); }} aria-label={`Remove mark ${i + 1}`}
                     className="w-8 h-8 rounded-lg border-none bg-transparent text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer inline-flex items-center justify-center">
                     <Trash2 size={15} />
                   </button>
@@ -1032,5 +1167,36 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
         </>
       )}
     </div>
+  );
+}
+
+/** A pool's size as two number boxes: width (left to right) × length (back to front), in metres. Typed values are
+ *  kept while typing and sent once they are a real size (at least POOL_MIN), so "1" on the way to "12" isn't applied. */
+function PoolSize({ w, d, onChange, label, compact = false }) {
+  const [text, setText] = useState({ w: '', d: '', for: '' });
+  const key = `${w}|${d}`;
+  const shown = text.for === key ? text : { w: String(Math.round(w * 10) / 10), d: String(Math.round(d * 10) / 10), for: key };
+  const set = (k, v) => {
+    const next = { ...shown, [k]: v };
+    setText(next);
+    const nw = Number(next.w), nd = Number(next.d);
+    if (nw >= POOL_MIN && nd >= POOL_MIN && nw <= 50 && nd <= 50) {
+      onChange(nw, nd);
+      setText({ ...next, for: `${nw}|${nd}` });
+    }
+  };
+  const box = `${compact ? 'h-8 w-14' : 'h-[34px] w-16'} px-1.5 rounded-lg border border-slate-200 bg-white text-xs text-right`;
+  return (
+    <span className={`flex ${compact ? 'items-center' : 'flex-col'} gap-0.5 text-[11px] font-semibold text-slate-600`}>
+      {!compact && <span>Size (width × length)</span>}
+      <span className="inline-flex items-center gap-1">
+        <input type="number" inputMode="decimal" min={POOL_MIN} max={50} step={0.1} value={shown.w} aria-label={`${label} width in metres`}
+          onChange={e => set('w', e.target.value)} className={box} />
+        <span className="text-slate-400">×</span>
+        <input type="number" inputMode="decimal" min={POOL_MIN} max={50} step={0.1} value={shown.d} aria-label={`${label} length in metres`}
+          onChange={e => set('d', e.target.value)} className={box} />
+        <span className="text-slate-500 font-normal">m</span>
+      </span>
+    </span>
   );
 }

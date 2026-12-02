@@ -15,13 +15,13 @@
 // from the house) and how tall the house is — the engine works out sun and shade spot by spot (sun_map.py).
 
 export const SURVEY_TOOLS = [
-  { kind: 'clear',  label: 'Keep clear',  hint: 'Drag a box over a path, driveway, patio, septic tank or meter. Tap for a small 1 m spot.', color: '#64748b' },
-  { kind: 'keep',   label: 'Keep a tree', hint: 'Tap the trunk of a tree or a plant that stays. Pick its size first.', color: '#16a34a' },
-  { kind: 'entry',  label: 'Gate / door', hint: 'Tap where people come into the garden: a gate, or the door from the house.', color: '#2563eb' },
-  { kind: 'screen', label: 'Hide this',   hint: 'Drag along a fence or wall you want hidden behind tall plants.', color: '#9333ea' },
-  { kind: 'view',   label: 'Keep a view', hint: 'Drag a box where only low plants should grow, e.g. in front of a window.', color: '#0891b2' },
-  { kind: 'pool',   label: 'Pool',        hint: 'Drag a box over the water of your pool (not the paving round it). Tap for a 3 × 6 m pool.', color: '#0ea5e9' },
-  { kind: 'pump',   label: 'Pool pump',   hint: "Tap where your pool's pump and filter stand. We hide it behind shrubs and keep the side towards the pool open to service it.", color: '#475569' },
+  { kind: 'clear',  label: 'Keep clear',  sub: 'Path, driveway, patio: nothing planted', hint: 'Drag a box over a path, driveway, patio, septic tank or meter. Tap for a small 1 m spot.', color: '#64748b' },
+  { kind: 'keep',   label: 'Keep a tree', sub: 'A tree or plant that stays', hint: 'Tap the trunk of a tree or a plant that stays. Pick its size first.', color: '#16a34a' },
+  { kind: 'entry',  label: 'Gate / door', sub: 'Where people come in: a clear path', hint: 'Tap where people come into the garden: a gate, or the door from the house.', color: '#2563eb' },
+  { kind: 'screen', label: 'Hide this',   sub: 'A wall or view to hide behind plants', hint: 'Drag along a fence or wall you want hidden behind tall plants.', color: '#9333ea' },
+  { kind: 'view',   label: 'Keep a view', sub: 'Only low plants, e.g. at a window', hint: 'Drag a box where only low plants should grow, e.g. in front of a window.', color: '#0891b2' },
+  { kind: 'pool',   label: 'Pool',        sub: 'Your pool: we plant round it', hint: 'Set its size and tap its middle, or drag a box over the water (not the paving round it).', color: '#0ea5e9' },
+  { kind: 'pump',   label: 'Pool pump',   sub: 'We hide it and keep it reachable', hint: "Tap where your pool's pump and filter stand. We hide it behind shrubs and keep the side towards the pool open to service it.", color: '#475569' },
 ];
 export const toolOf = (kind) => SURVEY_TOOLS.find(t => t.kind === kind);
 
@@ -35,7 +35,7 @@ export const MAX_SURVEY_ITEMS = 40;
 
 // A pool they have (backend site_survey.POOL_*): the deck keeps grass, mulch and plants off its edge
 export const POOL_MIN = 1;               // m: the shortest side of a pool (a plunge pool)
-export const POOL_TAP = { w: 3, d: 6 };  // m: a tap marks a common home pool, then they drag or resize it
+export const POOL_TAP = { w: 3, d: 6 };  // m: the size a new pool starts at (a common home pool); they type theirs
 export const POOL_DECK_DEFAULT = 1.2;    // m: room to walk round it wet and barefoot
 export const POOL_DECKS = [0, 0.6, 1, 1.2, 1.5, 2, 3];
 export const PUMP_PAD = 1;              // m: the square pad under a pool's pump and filter (backend layout_engine.PUMP_PAD)
@@ -258,3 +258,78 @@ export const SHAPE_PRESETS = [
 ];
 /** Keep corners inside the box when the lot size changes (null stays null). */
 export const fitOutline = (outline, W, L) => (outline ? outline.map(p => ({ ...p, x: clamp(p.x, 0, W), z: clamp(p.z, 0, L) })) : null);
+
+
+// ── Editing marks (YardSurvey: tap one to select it, drag it to move, drag a box's corner to resize) ──
+const BOXES = ['clear', 'view', 'pool'];
+/** A mark drawn as a box (resizable by its corners) */
+export const isBox = (item) => BOXES.includes(item?.kind);
+const r2 = (v) => Math.round(v * 100) / 100;
+const minSide = (item) => (item.kind === 'pool' ? POOL_MIN : 0.3);
+
+/** The topmost mark at ground point p (within `tol` m for points and lines), or null. Screens are picked by their line. */
+export function markAt(items, p, W, L, tol) {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i];
+    if (isBox(it) && p.x >= it.x0 - tol * 0.3 && p.x <= it.x1 + tol * 0.3 && p.z >= it.z0 - tol * 0.3 && p.z <= it.z1 + tol * 0.3) return it;
+    if (it.kind === 'pump') { const b = pumpPad(it); if (p.x >= b.x0 - tol && p.x <= b.x1 + tol && p.z >= b.z0 - tol && p.z <= b.z1 + tol) return it; }
+    if (it.kind === 'keep' && Math.hypot(p.x - it.x, p.z - it.z) <= Math.max(it.r, tol)) return it;
+    if (it.kind === 'entry' && Math.hypot(p.x - it.x, p.z - it.z) <= Math.max(0.6, tol)) return it;
+    if (it.kind === 'screen' && outline(it, W, L).pts.some(q => Math.hypot(p.x - q.x, p.z - q.z) <= tol)) return it;
+  }
+  return null;
+}
+
+/** The corner of a box mark at ground point p ('x0z0', 'x1z0', 'x0z1', 'x1z1'), or null */
+export function cornerAt(item, p, tol) {
+  if (!isBox(item)) return null;
+  let best = null;
+  for (const cx of ['x0', 'x1']) for (const cz of ['z0', 'z1']) {
+    const d = Math.hypot(p.x - item[cx], p.z - item[cz]);
+    if (d <= tol && (!best || d < best.d)) best = { key: cx + cz, d };
+  }
+  return best?.key || null;
+}
+
+/** The mark moved by (dx, dz), kept inside the lot. A gate or door slides along the yard's edge (yard: its corners);
+ *  a screen stays on its fence. */
+export function moveMark(item, dx, dz, W, L, yard = null) {
+  const cl = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+  if (isBox(item)) {
+    const w = item.x1 - item.x0, d = item.z1 - item.z0;
+    const x0 = cl(item.x0 + dx, 0, W - w), z0 = cl(item.z0 + dz, 0, L - d);
+    return { ...item, x0: r2(x0), z0: r2(z0), x1: r2(x0 + w), z1: r2(z0 + d) };
+  }
+  if (item.kind === 'pump') {
+    const h = PUMP_PAD / 2;
+    return { ...item, x: r2(cl(item.x + dx, h, W - h)), z: r2(cl(item.z + dz, h, L - h)) };
+  }
+  if (item.kind === 'keep') return { ...item, x: r2(cl(item.x + dx, 0, W)), z: r2(cl(item.z + dz, 0, L)) };
+  if (item.kind === 'entry') {
+    const p = clampPoint({ x: item.x + dx, z: item.z + dz }, W, L);
+    if (yard) {
+      const off = nearestSide(yard, p);
+      return { ...item, x: r2(off.x), z: r2(off.z), edge: facingOf(yard, off.side.a, off.side.b) };
+    }
+    const e = nearestEdge(p, W, L);
+    return { ...item, x: r2(e.x), z: r2(e.z), edge: e.edge };
+  }
+  return item;
+}
+
+/** A box mark with one corner dragged to p; the opposite corner stays put, never smaller than its least size */
+export function resizeMark(item, corner, p, W, L) {
+  if (!isBox(item)) return item;
+  const q = clampPoint(p, W, L), m = minSide(item);
+  const out = { ...item };
+  if (corner[1] === '0') out.x0 = r2(Math.min(q.x, item.x1 - m)); else out.x1 = r2(Math.max(q.x, item.x0 + m));
+  if (corner[3] === '0') out.z0 = r2(Math.min(q.z, item.z1 - m)); else out.z1 = r2(Math.max(q.z, item.z0 + m));
+  return out;
+}
+
+/** A pool of w × d m centred on (cx, cz), kept inside the lot (the size typed in, at least POOL_MIN) */
+export function poolAt(cx, cz, w, d, W, L) {
+  const ww = Math.min(Math.max(POOL_MIN, w), W), dd = Math.min(Math.max(POOL_MIN, d), L);
+  const x0 = Math.min(Math.max(0, cx - ww / 2), W - ww), z0 = Math.min(Math.max(0, cz - dd / 2), L - dd);
+  return { x0: r2(x0), z0: r2(z0), x1: r2(x0 + ww), z1: r2(z0 + dd) };
+}

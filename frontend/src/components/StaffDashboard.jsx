@@ -12,9 +12,7 @@ import {
 } from 'lucide-react';
 import ThreeGardenCanvas from './ThreeGardenCanvas';
 import { toCanvasPlants } from '../data/projectHub';
-import OfficeWorkMap from './OfficeWorkMap';
-import CrewSyncPanel from './CrewSyncPanel';
-import TodayAttention from './TodayAttention';
+import OfficeOverview from './dashboard/OfficeOverview';
 import ProjectBillingModal from './ProjectBillingModal';
 import OrderQueue from './OrderQueue';
 import BookingQueue from './BookingQueue';
@@ -345,16 +343,14 @@ const StaffDashboard = () => {
 
         {/* ── Page Header ── */}
         <div className="flex items-start justify-between mb-6 md:mb-8 gap-4 relative">
-          <div className="flex items-center gap-3 md:gap-4 min-w-0">
-            <div className="p-2.5 md:p-3 rounded-2xl shadow-sm shrink-0 bg-emerald-600">
-              <Shield size={22} className="text-white" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1 truncate">
-                Staff Portal
-              </h1>
-              <p className="text-slate-500 text-xs md:text-sm truncate">{greeting}, <span className="font-semibold text-slate-700">{user?.first_name || user?.username || 'Staff'}</span><span className="hidden sm:inline"> · {dateStr}</span></p>
-            </div>
+          {/* Same header as the owner's Business overview */}
+          <div className="min-w-0">
+            <h1 className="m-0 text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight truncate">
+              {greeting}, {user?.first_name || user?.username || 'Staff'}
+            </h1>
+            <p className="m-0 mt-0.5 text-sm text-slate-500 truncate">
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700"><Shield size={13} aria-hidden="true" /> Staff Portal</span> · {dateStr}
+            </p>
           </div>
 
         </div>
@@ -391,17 +387,8 @@ const StaffDashboard = () => {
 
         {/* ── Overview Tab ── */}
         {!loading && activeTab === 'overview' && (
-          <div className="flex flex-col gap-6">
-            {/* Today + every queue with something waiting, each a link to it — the same panel and the
-                same numbers as the owner's Business overview (TodayAttention / overview.py) */}
-            <TodayAttention />
-
-            {/* Today's job sites, deliveries and crew on one map (from the customers' pins) */}
-            <OfficeWorkMap api={API} headers={headers} />
-
-            {/* Has every crew phone sent its work? (unsent = no signal, not "not done") */}
-            <CrewSyncPanel />
-          </div>
+          // Today's work cards, today's visits beside their map, the full Needs attention list, crew phones
+          <OfficeOverview api={API} headers={headers} />
         )}
 
         {/* ── Designs Tab ── */}

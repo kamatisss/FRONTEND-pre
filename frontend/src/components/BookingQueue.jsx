@@ -18,6 +18,8 @@ import AddressPicker from './AddressPicker';
 import { addressReady, toPayload, firstError } from '../data/address';
 
 import { OfficeDesignApproval } from './DesignApproval';
+import { SectionHeader } from './ui/QueueSections';
+import { queueTotal, sectionItems, toggledShow } from '../data/queueSections';
 /* Staff bookings, organised as work queues plus a weekly dispatch calendar.
    Lists are paged by the server (BACKEND work_queues.py), so this stays fast at any volume.
    Flow: Pending → (office confirms) Preparing → (crew checks in on site) Installing
@@ -145,6 +147,7 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
   const from    = params.get('from') || '';
   const to      = params.get('to') || '';
   const page    = Math.max(1, Number(params.get('page')) || 1);
+  const showSec = params.get('show');   // which time sections are open (null = the server's default)
 
   const token = headers?.Authorization;
   const authHeaders = useMemo(() => ({ Authorization: token }), [token]);
@@ -192,8 +195,9 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
   useEffect(() => {
     if (view !== 'list') return undefined;
     let cancelled = false;
-    const qs = new URLSearchParams({ page, page_size: PAGE_SIZE });
+    const qs = new URLSearchParams({ page, page_size: PAGE_SIZE, grouped: 1 });
     if (queue !== 'all') qs.set('queue', queue);
+    if (showSec !== null) qs.set('show', showSec);
     if (q) qs.set('q', q);
     if (service) qs.set('service', service);
     if (from) qs.set('from', from);
@@ -210,7 +214,7 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
       .catch(() => { if (!cancelled) setError('Could not load bookings. Check your connection and try again.'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [api, authHeaders, view, queue, q, service, from, to, page, allStamp]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [api, authHeaders, view, queue, q, service, from, to, page, showSec, allStamp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Actions (shared by rows and the side panel) ── */
   // Every status change asks first (StatusDialog): confirm, cancel (reason required), approve & close
@@ -255,11 +259,14 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
   };
 
   const rows = data?.results || [];
+  // Under time headers (Overdue · Today · Tomorrow · This week · Later …): ui/QueueSections
+  const items = sectionItems(rows, data?.sections, { page: data?.page || 1, pages: data?.pages || 1 });
+  const toggleSection = (key) => update({ show: toggledShow(data?.sections, key) });
   const meta = QUEUES.find(x => x.key === queue);
   const filtersOn = q || service || from || to;
   const queueCount = counts?.[queue];
   // Someone else moved bookings in or out of this queue since it loaded
-  const stale = !filtersOn && data && queueCount != null && queueCount !== data.count;
+  const stale = !filtersOn && data && queueCount != null && queueCount !== queueTotal(data);
 
   const exportCsv = async () => {
     const qs = new URLSearchParams({ ...(queue !== 'all' && { queue }), ...(q && { q }), ...(service && { service }), ...(from && { from }), ...(to && { to }) });
@@ -280,7 +287,7 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
               const on = queue === key;
               const hot = alert && n > 0;
               return (
-                <button key={key} role="tab" aria-selected={on} onClick={() => update({ queue: key })}
+                <button key={key} role="tab" aria-selected={on} onClick={() => update({ queue: key, show: '' })}
                   className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border cursor-pointer transition-colors
                     ${on ? 'bg-slate-900 border-slate-900 text-white' : hot ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                   <Icon size={15} />
@@ -376,7 +383,7 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
                   </div>
                 ))}
               </div>
-            ) : rows.length === 0 ? (
+            ) : items.length === 0 ? (
               <div className="py-14 px-6 text-center">
                 <Inbox size={34} strokeWidth={1.5} className="mx-auto text-slate-300 mb-3" />
                 <p className="font-bold text-slate-700">{filtersOn ? 'No bookings match these filters' : {
@@ -402,7 +409,11 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                      {rows.map(b => {
+                      {items.map(it => it.type === 'header' ? (
+                        <tr key={`h-${it.section.key}`}><td colSpan={7} className="p-0">
+                          <SectionHeader section={it.section} continued={it.continued} onToggle={() => toggleSection(it.section.key)} />
+                        </td></tr>
+                      ) : (b => {
                         const step = nextStep(b);
                         return (
                           <tr key={b.id} onClick={() => setOpen({ id: b.id, initial: b })} className="cursor-pointer hover:bg-slate-50">
@@ -432,14 +443,18 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
                             </td>
                           </tr>
                         );
-                      })}
+                      })(it.row))}
                     </tbody>
                   </table>
                 </div>
 
                 {/* Phones and tablets: compact cards */}
                 <ul className="lg:hidden divide-y divide-slate-100">
-                  {rows.map(b => {
+                  {items.map(it => it.type === 'header' ? (
+                    <li key={`h-${it.section.key}`} className="sticky top-0 z-[1]">
+                      <SectionHeader section={it.section} continued={it.continued} onToggle={() => toggleSection(it.section.key)} />
+                    </li>
+                  ) : (b => {
                     const step = nextStep(b);
                     return (
                       <li key={b.id} className="p-3 flex items-start gap-3">
@@ -463,7 +478,7 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
                         )}
                       </li>
                     );
-                  })}
+                  })(it.row))}
                 </ul>
               </>
             )}

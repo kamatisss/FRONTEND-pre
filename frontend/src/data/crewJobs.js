@@ -58,6 +58,39 @@ export function groupJobs(bookings, today, clockedJobId) {
   };
 }
 
+/*
+ * Hand-over: what a good crew goes through with the customer before leaving a finished job (CrewJobCard,
+ * above "Submit for sign-off"). A reminder ticked on the phone, never a lock: the customer may not be home.
+ * Planting and hardscape point the customer to the care tips their app shows for the next 2 months
+ * (data/customerDashboard.js aftercare); a maintenance visit only reports what was done.
+ */
+const HAND_OVER = {
+  water: 'Showed the customer how and when to water: every morning for the first 2 weeks, a slow deep soak',
+  paving: 'Told them: no cars or heavy loads on the new paving for 2 weeks',
+  app: 'Told them the care tips are in their account on our app for the next 2 months',
+  report: 'Told the customer what was done and anything to watch',
+  clean: 'Site swept, cuttings, empty pots and bags taken away',
+  tools: 'Tools and leftover materials loaded on the truck',
+};
+export function handOverItems(serviceType) {
+  const type = String(serviceType || '').toLowerCase();
+  const keys = type === 'consultation' ? []
+    : type === 'maintenance' ? ['report', 'clean', 'tools']
+      : type === 'hardscaping' ? ['paving', 'water', 'app', 'clean', 'tools']
+        : ['water', 'app', 'clean', 'tools'];
+  return keys.map(key => ({ key, label: HAND_OVER[key] }));
+}
+
+/*
+ * "Your day" (the strip under the crew greeting): jobs today and how many are done, deliveries to make,
+ * cash on delivery to collect. Done today = handed over (For Review) or finished, dated today.
+ */
+export function dayCounts({ bookings = [], groups, deliveries = [], cash = 0, today }) {
+  const done = bookings.filter(b => ['For Review', 'Finished'].includes(b.status) && b.scheduled_date === today).length;
+  return { jobs: groups.today.length + done, done, underWay: groups.today.filter(b => b.status === 'Installing').length,
+           deliveries: deliveries.length, cash };
+}
+
 // Navigate to a job: its site pin when known, else the written address; Google Maps or Waze (data/navApps.js)
 export const navUrl = (b) => navLink({ lat: b.site_lat ?? NaN, lng: b.site_lng ?? NaN, address: b.service_address });
 export const telOf = (b) => (b.contact_number || '').replace(/[^\d+]/g, '');

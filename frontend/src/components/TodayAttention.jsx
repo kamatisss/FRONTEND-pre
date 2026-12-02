@@ -37,7 +37,9 @@ function Tile({ icon, label, value, sub }) {
   );
 }
 
-export default function TodayAttention({ reloadKey = 0, onLoaded }) {
+// compact (the owner's Business overview, under its key numbers): one card — today's four numbers in a row and
+// every waiting queue as a chip with its count, each a link to that queue. The office's Overview keeps the full view.
+export default function TodayAttention({ reloadKey = 0, onLoaded, compact = false }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -54,6 +56,52 @@ export default function TodayAttention({ reloadKey = 0, onLoaded }) {
   }, [load, reloadKey]);
 
   const t = data?.today;
+  if (compact) {
+    const stats = t ? [
+      ['Money received', peso(t.money_received)], ['Orders placed', t.orders], ['Visits today', t.visits], ['Crew on shift', t.crew_on_shift],
+    ] : [];
+    return (
+      <section aria-labelledby="ov-today" className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
+        {error && <p role="alert" className="m-0 mb-3 text-sm font-semibold text-red-700">{error}</p>}
+        <div className="flex flex-col lg:flex-row lg:items-center gap-4 lg:gap-6">
+          <div className="shrink-0">
+            <h2 id="ov-today" className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">Today</h2>
+            <dl className="m-0 grid grid-cols-4 gap-x-5 gap-y-1">
+              {(t ? stats : [['', ''], ['', ''], ['', ''], ['', '']]).map(([label, value], i) => (
+                <div key={label || i} className="min-w-0">
+                  <dt className="text-[11px] text-slate-500 whitespace-nowrap">{label || ' '}</dt>
+                  <dd className={`m-0 text-lg font-extrabold text-slate-900 tabular-nums ${t ? '' : 'h-6 w-12 rounded bg-slate-100 animate-pulse'}`}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="flex-1 min-w-0 lg:border-l lg:border-slate-100 lg:pl-6">
+            <h2 className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">Needs attention</h2>
+            {!data ? <div className="h-9 rounded-xl bg-slate-50 animate-pulse" />
+              : !data.attention.length ? (
+                <p className="m-0 text-sm text-slate-700 inline-flex items-center gap-2"><CheckCircle2 size={18} className="text-emerald-600" /> <b>All clear.</b> Nothing is waiting right now.</p>
+              ) : (
+                <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
+                  {data.attention.map(a => {
+                    const Icon = ICON[a.key] || Package;
+                    return (
+                      <li key={a.key}>
+                        <Link to={a.link} title={a.hint}
+                          className="inline-flex items-center gap-2 h-9 pl-1.5 pr-2.5 rounded-xl border border-slate-200 bg-white no-underline text-slate-800 hover:border-slate-300 hover:bg-slate-50">
+                          <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${TONE[a.tone] || TONE.blue}`}><Icon size={14} /></span>
+                          <span className="text-[13px] font-semibold whitespace-nowrap">{a.label}</span>
+                          <span className="text-[13px] font-extrabold tabular-nums">{a.count}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <>
       {error && <p role="alert" className="m-0 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}

@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Navigation, Phone, StickyNote, Play, LogOut, Camera, Check, Lock, Layers, Eye, FileText, Loader2, AlertTriangle,
   Car, MessageSquare, PackageCheck, ChevronDown, ChevronUp, RotateCcw, Flag, Crosshair, Ruler, CheckCircle2, CloudDownload, CloudOff,
+  Handshake,
 } from 'lucide-react';
 import ProgressPhotos from './ProgressPhotos';
 import ProblemSheet from './ui/ProblemSheet';
-import { SERVICE, TIME, statusOf, dayLabel, clockTime, navUrl as mapsUrl, telOf, onMyWayText, smsLink } from '../data/crewJobs';
+import { SERVICE, TIME, statusOf, dayLabel, clockTime, navUrl as mapsUrl, telOf, onMyWayText, smsLink, handOverItems } from '../data/crewJobs';
 import { BUSINESS } from '../data/business';
 import { useAuth } from '../context/AuthContext';
 import { productImage } from '../data/productImage';
@@ -368,6 +369,55 @@ export function OnMyWay({ booking, todayIso, api, headers, toast, onChanged }) {
   );
 }
 
+/* ── Hand-over: what to go through with the customer before leaving (remembered on this phone) ── */
+// Ticks for one job, kept on this phone (like What to bring): { key: true }
+function useHandOverTicks(bookingId) {
+  const key = `crew-handover-${bookingId}`;
+  const [ticks, setTicks] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+  });
+  const toggle = (id) => setTicks(prev => {
+    const next = { ...prev, [id]: !prev[id] };
+    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage full or blocked: ticks just aren't kept */ }
+    return next;
+  });
+  return [ticks, toggle];
+}
+
+// Folded until every stage is done (it's for the end of the job), then open until all are ticked
+function HandOver({ items, ticks, onToggle, ready }) {
+  const count = items.filter(i => ticks[i.key]).length;
+  const all = count === items.length;
+  const [opened, setOpen] = useState(null);   // null: follow `ready`; true/false once the crew taps it
+  const open = opened ?? (ready && !all);
+  return (
+    <div className={`border rounded-xl overflow-hidden ${all ? 'border-emerald-200' : 'border-slate-200'}`}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+        className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 bg-white border-none cursor-pointer text-left">
+        <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
+          <Handshake size={16} className="text-emerald-600" /> Hand-over with the customer
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${all ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+            {count} of {items.length}
+          </span>
+        </span>
+        {open ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
+      </button>
+      {open && (
+        <ul className="m-0 p-0 list-none border-t border-slate-100 divide-y divide-slate-100">
+          {items.map(i => (
+            <li key={i.key}>
+              <label className="flex items-center gap-3 px-3 py-2 min-h-[56px] cursor-pointer">
+                <input type="checkbox" checked={!!ticks[i.key]} onChange={() => onToggle(i.key)} className="w-5 h-5 accent-emerald-600 shrink-0" />
+                <span className={`flex-1 text-[15px] leading-snug ${ticks[i.key] ? 'text-slate-400 line-through' : 'text-slate-900 font-semibold'}`}>{i.label}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /* ── What to bring: tick items off while loading the truck (remembered on this phone) ── */
 function WhatToBring({ booking }) {
   const items = booking.materials || [];
@@ -477,10 +527,16 @@ export default function CrewJobCard({
   const doneOnServer = Object.fromEntries((booking.project_milestones || []).map(m => [m.phase, m.completion_pct === 100]));
   const missingHere = STAGES.filter(st => !(stageChanges[st.key] ? stageChanges[st.key] === 'done' : doneOnServer[st.key]));
   const stagesHere = !missingHere.length;
+  const handOver = handOverItems(booking.service_type);
+  const [handOverTicks, toggleHandOver] = useHandOverTicks(booking.id);
+  const handOverLeft = handOver.filter(i => !handOverTicks[i.key]).length;
   const submitButton = (note) => (
     <div className="flex flex-col gap-1.5">
       <button type="button" disabled={submitting}
-        onClick={() => window.confirm(`Submit booking #${booking.id} as finished? The office will check it and sign it off.`) && onSubmit(booking.id)}
+        onClick={() => window.confirm(`Submit booking #${booking.id} as finished? The office will check it and sign it off.${handOverLeft
+          ? `
+
+Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them with the customer if you still can.` : ''}`) && onSubmit(booking.id)}
         className="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
         <Check size={18} strokeWidth={3} /> {submitting ? 'Submitting…' : 'Submit for sign-off'}
       </button>
@@ -556,6 +612,11 @@ export default function CrewJobCard({
 
         {booking.status !== 'Cancelled' && (
           <ProgressPhotos booking={booking} user={user} toast={toast} canUpload={booking.status !== 'Finished'} onUploaded={onChanged} />
+        )}
+
+        {/* Before leaving: go through the hand-over with the customer (a reminder, never a lock) */}
+        {booking.status === 'Installing' && !signOffWaiting && handOver.length > 0 && (
+          <HandOver items={handOver} ticks={handOverTicks} onToggle={toggleHandOver} ready={stagesHere} />
         )}
 
         {booking.status === 'Installing' && (

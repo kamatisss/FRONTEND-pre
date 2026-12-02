@@ -123,6 +123,18 @@ const Badge = ({ children, color = "gray" }) => {
 };
 
 /* ─── Periods: one at a time, so the screen never downloads every shift ever recorded ─── */
+// Shifts under a header per day, newest first ("Today · 3 shifts"), as the Activity Log reads
+const dayKey = (iso) => new Date(iso).toDateString();
+const dayHeading = (iso) => {
+  const d = new Date(iso), today = new Date(), yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return "Today";
+  if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+  return d.toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric" });
+};
+const dayHeaderStyle = { padding: "8px 14px", background: "#f8fafc", borderTop: "0.5px solid #e5e7eb", fontSize: 11.5,
+  fontWeight: 800, color: "#334155", textTransform: "uppercase", letterSpacing: "0.05em" };
+
 const PERIODS = [["week", "This week"], ["last_week", "Last week"], ["month", "This month"], ["last_month", "Last month"]];
 
 const isoDay = (d) =>
@@ -194,6 +206,14 @@ const AdminAttendance = () => {
     if (filterProject === "assigned") matchesProject = !!log.booking;
     return matchesName && matchesProject;
   });
+
+  // The first shift of each day starts a header; how many shifts that day has (after the filters)
+  const perDay = filteredLogs.reduce((m, l) => m.set(dayKey(l.clock_in_time), (m.get(dayKey(l.clock_in_time)) || 0) + 1), new Map());
+  const startsDay = (idx) => idx === 0 || dayKey(filteredLogs[idx - 1].clock_in_time) !== dayKey(filteredLogs[idx].clock_in_time);
+  const dayLine = (log) => {
+    const n = perDay.get(dayKey(log.clock_in_time)) || 0;
+    return <>{dayHeading(log.clock_in_time)} <span style={{ fontWeight: 600, color: "#64748b", textTransform: "none", letterSpacing: 0 }}>· {n} shift{n === 1 ? "" : "s"}</span></>;
+  };
 
   const totalShifts      = logs.length;
   const activeShifts     = logs.filter((l) => !l.clock_out_time).length;
@@ -474,8 +494,10 @@ const AdminAttendance = () => {
               /* Phones: one card per shift, everything visible without sideways scrolling */
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {filteredLogs.map((log, idx) => (
-                  <li key={log.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px",
-                    borderTop: idx ? "0.5px solid #f3f4f6" : "none" }}>
+                  <React.Fragment key={log.id}>
+                  {startsDay(idx) && <li style={dayHeaderStyle}>{dayLine(log)}</li>}
+                  <li style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 14px",
+                    borderTop: idx && !startsDay(idx) ? "0.5px solid #f3f4f6" : "none" }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <span style={{ fontWeight: 700, color: "#111827" }}>{log.staff_name}</span>
@@ -497,6 +519,7 @@ const AdminAttendance = () => {
                       Proof
                     </button>
                   </li>
+                  </React.Fragment>
                 ))}
               </ul>
             ) : (
@@ -533,8 +556,9 @@ const AdminAttendance = () => {
                   </thead>
                   <tbody>
                     {filteredLogs.map((log, idx) => (
+                      <React.Fragment key={log.id}>
+                      {startsDay(idx) && <tr><td colSpan={7} style={dayHeaderStyle}>{dayLine(log)}</td></tr>}
                       <tr
-                        key={log.id}
                         style={{
                           borderBottom:
                             idx < filteredLogs.length - 1
@@ -643,6 +667,7 @@ const AdminAttendance = () => {
                           </button>
                         </td>
                       </tr>
+                      </React.Fragment>
                     ))}
                   </tbody>
                 </table>

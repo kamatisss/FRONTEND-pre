@@ -192,3 +192,111 @@ export function greeting(now = new Date()) {
 const ORDER_STATUS = ['Pending', 'Paid', 'Shipped', 'Out for Delivery', 'Delivered'];
 export const ORDER_STEPS = ['Ordered', 'Confirmed', 'Shipped', 'On the way', 'Delivered'];
 export const orderStep = (o) => Math.max(0, ORDER_STATUS.indexOf(o.status));
+
+/*
+ * "Coming up" (the strip at the top of the customer home): the answers customers ask for most.
+ *   nextVisit  the soonest open booking dated today or later (a job handed over for the final check is done
+ *              on site, so it doesn't count), with today's crew status
+ *   balance    what's still owed across their projects; the link goes straight to a payment the office has
+ *              requested, else to their bookings
+ *   projects / orders  how many are open
+ */
+const dayStart = (v) => { const d = new Date(v); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const localDay = (iso) => time(`${iso}T00:00:00`);
+
+// Booked time slots as customers read them ('3:00 PM - 5:00 PM' → '3–5 PM')
+export function visitTime(t) {
+  const slot = { morning: 'Morning', afternoon: 'Afternoon', anytime: 'Any time' }[t];
+  if (slot) return slot;
+  const m = /^(\d{1,2}):(\d{2})\s*([AP]M)\s*-\s*(\d{1,2}):(\d{2})\s*([AP]M)$/i.exec(t || '');
+  if (!m) return t || '';
+  const part = (h, mm) => (mm === '00' ? h : `${h}:${mm}`);
+  const a = m[3].toUpperCase(), b = m[6].toUpperCase();
+  return a === b ? `${part(m[1], m[2])}–${part(m[4], m[5])} ${b}` : `${part(m[1], m[2])} ${a}–${part(m[4], m[5])} ${b}`;
+}
+
+export function comingUp({ bookings = [], orders = [], now = Date.now() }) {
+  const start = dayStart(now);
+  const open = bookings.filter(isActiveBooking);
+  const next = open
+    .filter(b => b.status !== 'For Review' && localDay(b.scheduled_date) >= start)
+    .sort((a, b) => localDay(a.scheduled_date) - localDay(b.scheduled_date) || a.id - b.id)[0] || null;
+  let nextVisit = null;
+  if (next) {
+    const day = localDay(next.scheduled_date);
+    const when = day === start ? 'Today' : day === dayStart(start + DAY + 3600000) ? 'Tomorrow'
+      : fmtDate(day, { weekday: 'short', month: 'short', day: 'numeric' });
+    nextVisit = { booking: next, when, time: visitTime(next.preferred_time), service: serviceName(next.service_type), crew: crewToday(next, now) };
+  }
+  const owing = bookings.filter(b => b.status !== 'Cancelled' && Number(b.tracker?.remaining_balance || 0) > 0);
+  const requested = owing.flatMap(b => b.tracker?.pending_payments || [])[0];
+  return {
+    nextVisit,
+    balance: {
+      amount: owing.reduce((s, b) => s + Number(b.tracker.remaining_balance || 0), 0),
+      projects: owing.length,
+      to: requested ? `/pay/${requested.token}` : '/my-bookings',
+      requested: !!requested,
+    },
+    projects: open.length,
+    orders: orders.filter(isActiveOrder).length,
+  };
+}
+
+/*
+ * Aftercare: what a landscaper tells a customer at hand-over, kept on their home for the first weeks, then a
+ * nudge to book maintenance. From the latest finished job (finished_at, set when the office signs it off).
+ *   Planting / hardscape, first AFTERCARE_DAYS days: watering for the stage the new plants are at (new
+ *   plantings are mostly lost to too little water in the first weeks) and what to watch for. Philippine rainy
+ *   season (June–November): skip watering while the soil is still wet.
+ *   After that, or MAINTENANCE_EVERY_DAYS after a maintenance visit: "Time for maintenance?", unless something
+ *   is already booked. Quiet after a year.
+ */
+export const AFTERCARE_DAYS = 60;
+export const MAINTENANCE_EVERY_DAYS = 90;
+const NUDGE_UNTIL_DAYS = 365;
+
+function careTips(type, days, rainy) {
+  const water = days < 14
+    ? { title: 'Water every day', text: "Early morning, a slow deep soak at the base of each plant until the soil is moist a hand deep. New roots haven't reached the soil around them yet." }
+    : days < 35
+      ? { title: 'Water every 2–3 days', text: 'A deep soak, less often, so the roots grow down. Check first: if the soil a finger deep is still damp, wait a day.' }
+      : { title: 'Water when the top soil is dry', text: 'About twice a week in dry weather. Your plants are settling in and need less help now.' };
+  return [
+    water,
+    rainy && { title: 'Rainy season', text: 'Skip watering on days it rained and while the soil is still wet: too much water rots new roots.' },
+    // What else matters changes as the garden settles in
+    type === 'hardscaping'
+      ? (days < 14
+        ? { title: 'Go easy on the new paving', text: 'No cars or heavy loads on new pavers or concrete for the first 2 weeks. Sweep sand back into the joints if rain washes it out.' }
+        : { title: 'Keep the joints clean', text: 'Pull weeds from between the pavers while they are small and sweep up fallen leaves before they stain the stone.' })
+      : (days < 30
+        ? { title: 'Leave the mulch, skip the fertiliser', text: 'Keep the mulch around the plants but away from the stems. No fertiliser in the first month: it burns new roots.' }
+        : { title: 'Start feeding lightly', text: 'From the second month, a little slow-release fertiliser once a month, scattered around each plant (not against the stem), then watered in.' }),
+    { title: 'Tell us early', text: "Wilting that doesn't recover by evening, yellowing leaves or a plant leaning over: send us a photo and we'll check it." },
+  ].filter(Boolean);
+}
+
+export function aftercare({ bookings = [], now = Date.now() }) {
+  const last = bookings
+    .filter(b => ['Finished', 'Completed'].includes(b.status) && Number.isFinite(time(b.finished_at))
+      && String(b.service_type).toLowerCase() !== 'consultation')
+    .sort((a, b) => time(b.finished_at) - time(a.finished_at))[0];
+  if (!last) return null;
+  const days = Math.round((dayStart(now) - dayStart(last.finished_at)) / DAY);
+  if (days < 0 || days > NUDGE_UNTIL_DAYS) return null;
+  const type = String(last.service_type).toLowerCase();
+  const name = serviceName(last.service_type);
+  const month = new Date(now).getMonth();
+
+  if (type !== 'maintenance' && days <= AFTERCARE_DAYS) {
+    return { kind: 'care', booking: last, name, days, week: Math.floor(days / 7) + 1, tips: careTips(type, days, month >= 5 && month <= 10) };
+  }
+  if (days < (type === 'maintenance' ? MAINTENANCE_EVERY_DAYS : AFTERCARE_DAYS) || bookings.some(isActiveBooking)) return null;
+  return {
+    kind: 'maintenance', booking: last, name, days,
+    text: type === 'maintenance'
+      ? `Your last maintenance visit was on ${fmtDate(last.finished_at, { month: 'long', day: 'numeric' })}. Gardens here grow fast: most need trimming, weeding and feeding every 3 months.`
+      : `It's been ${Math.max(2, Math.round(days / 30))} months since we finished your ${name.toLowerCase()}. A maintenance visit keeps it looking like the day we handed it over: trimming, weeding, feeding and a health check of every plant.`,
+  };
+}

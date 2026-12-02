@@ -14,7 +14,7 @@ import CrewArrival from './CrewArrival';
 import useShiftTracking from '../crew/useShiftTracking';
 import CrewMe from './CrewMe';
 import PushAlertsCard from './PushAlertsCard';
-import { SERVICE, TIME, TIME_SHORT, statusOf, dayLabel, clockTime, groupJobs, navUrl, telOf, todayIso } from '../data/crewJobs';
+import { SERVICE, TIME, TIME_SHORT, statusOf, dayLabel, clockTime, groupJobs, navUrl, telOf, todayIso, dayCounts } from '../data/crewJobs';
 import { API_BASE_URL as API_ROOT } from '../config';
 import OutboxBar from '../crew/OutboxBar';
 import JobChangesCard from '../crew/JobChangesCard';
@@ -28,7 +28,7 @@ import SettingOutPlan from './SettingOutPlan';
  * Field crew app (phone first). Four tabs, all in the URL so links from notifications and the
  * phone's Back button work:  Today (?tab=home) · Jobs (?tab=projects) · Deliveries · Me (?tab=me);
  * a job opens as its own page (?tab=projects&job=<id>).
- *  Today: shift bar → "Up next" (the one job to do now: Navigate / Call / Start) → rest of today
+ *  Today: your day (jobs · deliveries · cash to collect) → shift bar → "Up next" (the one job to do now: Navigate / Call / Start) → rest of today
  *         → deliveries → coming up.
  * Brand colours are the app's emerald/slate; status colours match the office queues.
  */
@@ -77,6 +77,32 @@ function Section({ title, count, children, action }) {
       </div>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
+  );
+}
+
+/* "Your day": the whole day at a glance before leaving the yard (same tinted cards as the office and owner
+   dashboards, three across even on a phone). Each opens where that work is. */
+function YourDay({ counts, onTab }) {
+  const tiles = [
+    { key: 'jobs', tab: 'projects', label: 'Jobs today', value: counts.jobs,
+      sub: counts.jobs ? [counts.done && `${counts.done} done`, counts.underWay && `${counts.underWay} under way`].filter(Boolean).join(' · ') || 'None started' : 'No jobs',
+      tint: 'bg-emerald-50 border-emerald-100' },
+    { key: 'deliveries', tab: 'deliveries', label: 'Deliveries', value: counts.deliveries,
+      sub: counts.deliveries ? 'To make' : 'None today', tint: 'bg-sky-50 border-sky-100' },
+    { key: 'cash', tab: 'deliveries', label: 'Cash to collect', value: peso(counts.cash),
+      sub: counts.cash ? 'Cash on delivery' : 'Nothing to collect', tint: 'bg-amber-50 border-amber-100' },
+  ];
+  return (
+    <div className="grid grid-cols-3 gap-2" role="list" aria-label="Your day">
+      {tiles.map(t => (
+        <button key={t.key} type="button" role="listitem" onClick={() => onTab(t.tab)}
+          className={`min-h-[84px] rounded-2xl border px-3 py-2.5 text-left cursor-pointer flex flex-col ${t.tint}`}>
+          <span className="text-[12px] font-semibold text-slate-600 leading-tight">{t.label}</span>
+          <span className="mt-1 text-xl font-extrabold text-slate-900 tabular-nums leading-none">{t.value}</span>
+          <span className="mt-1 text-[11px] text-slate-500 leading-tight">{t.sub}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -292,6 +318,8 @@ export default function CrewDashboardView({
             <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
           </button>
         </div>
+
+        <YourDay counts={dayCounts({ bookings, groups, deliveries: toDeliver, cash: codToCollect, today })} onTab={goTab} />
 
         {/* Shift bar: always visible while on shift, with the way out */}
         {session && (

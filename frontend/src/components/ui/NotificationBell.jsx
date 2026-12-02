@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell, X, ShoppingBag, CalendarCheck, HardHat, Truck, Wallet, AlertTriangle, Star, Image as ImageIcon, CheckCheck,
-  Palette, Info,
+  Palette, Info, Package,
 } from 'lucide-react';
 import api from '../../services/api';
 
@@ -18,6 +18,7 @@ const POLL_MS = 45000;
 // "our crew is on the way" (it used to be the fallback for every kind not listed here).
 const KIND_ICON = [
   [/problem|late_payment/, AlertTriangle, '#b45309', '#fffbeb'],
+  [/^stock/, Package, '#b45309', '#fffbeb'],   // low on stock / sold out (amber, as Inventory's "Low" badge)
   [/^rider|^delivery|order_on_the_way/, Truck, '#0891b2', '#ecfeff'],
   [/^order/, ShoppingBag, '#2563eb', '#eff6ff'],
   [/^job|^crew/, HardHat, '#ea580c', '#fff7ed'],
