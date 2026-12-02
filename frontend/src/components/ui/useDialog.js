@@ -11,11 +11,14 @@ import { useEffect, useRef } from 'react';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), '
   + 'textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export default function useDialog(open, onClose, { busy = false } = {}) {
+// `paused`: another dialog is open on top of this one (e.g. a confirm over a side panel). This one then leaves
+// Escape and Tab to the top dialog; also render this one `inert` meanwhile so nothing in it can be used.
+export default function useDialog(open, onClose, { busy = false, paused = false } = {}) {
   const ref = useRef(null);
   const closeRef = useRef(onClose);
   const busyRef = useRef(busy);
-  useEffect(() => { closeRef.current = onClose; busyRef.current = busy; });
+  const pausedRef = useRef(paused);
+  useEffect(() => { closeRef.current = onClose; busyRef.current = busy; pausedRef.current = paused; });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -32,6 +35,7 @@ export default function useDialog(open, onClose, { busy = false } = {}) {
     (first || ref.current)?.focus({ preventScroll: true });
 
     const onKey = (e) => {
+      if (pausedRef.current) return;
       if (e.key === 'Escape') {
         if (!busyRef.current) { e.stopPropagation(); closeRef.current?.(); }
         return;

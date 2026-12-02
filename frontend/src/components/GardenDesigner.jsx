@@ -424,6 +424,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
   // Phones: catalogs open as a one-row tray over the garden; "See all" opens the full library sheet
   const [fullLibrary, setFullLibrary] = useState(false);
   const phone = useIsPhone();
+  const [summaryOpen, setSummaryOpen] = useState(false);   // the Project Summary opened (phones: the AI chip steps aside)
 
   // A guest draft is restored on /try-studio, or moved into the account on /studio.
   // (After an in-app sign-in the items are often still in memory, so only load when empty.)
@@ -1018,11 +1019,13 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
 
           {/* FAB for Project Summary */}
           <div style={phone ? { ...S.fabWrap, bottom: trayOpen ? (isPlacing ? 74 : 204) : 12, right: 12 } : S.fabWrap}>
-            <ProjectSummaryPanel onCheckout={guest ? () => onGate('checkout') : undefined} compact={phone} />
+            <ProjectSummaryPanel onCheckout={guest ? () => onGate('checkout') : undefined} compact={phone}
+              onOpenChange={setSummaryOpen} />
           </div>
 
-          {/* Let AI design this yard: carries lot size + chosen plants to the AI Designer */}
-          {!isPlacing && <StudioAITeaser guest={guest} onGate={onGate} />}
+          {/* Let AI design this yard: carries lot size + chosen plants to the AI Designer. On phones it steps aside
+              while the summary is open (it sat on top of the Checkout button) */}
+          {!isPlacing && !(phone && summaryOpen) && <StudioAITeaser guest={guest} onGate={onGate} />}
 
           {/* Signed in after starting as a guest: the draft was moved in */}
           {showImportBanner && (

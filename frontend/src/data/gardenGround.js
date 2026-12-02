@@ -163,7 +163,8 @@ function lawnPaths(plan) {
   if (g.shape === 'ellipse') {
     out.push((ctx) => { ctx.beginPath(); ctx.ellipse(g.cx, g.cz, g.rx, g.rz, 0, 0, Math.PI * 2); });
   } else {
-    out.push((ctx) => { ctx.beginPath(); ctx.rect(g.x0, g.z0, g.x1 - g.x0, g.z1 - g.z0); });
+    // r: a rounded lawn's corner radius (layout_engine's "fuller" lawn: an informal soft rectangle)
+    out.push((ctx) => { ctx.beginPath(); if (g.r > 0) ctx.roundRect(g.x0, g.z0, g.x1 - g.x0, g.z1 - g.z0, g.r); else ctx.rect(g.x0, g.z0, g.x1 - g.x0, g.z1 - g.z0); });
   }
   const e = plan.entry;
   if (e) out.push((ctx) => { ctx.beginPath(); ctx.rect(e.x0, e.z0, e.x1 - e.x0, e.z1 - e.z0); });
@@ -236,7 +237,7 @@ export function lawnShape(plan, w, l) {
   const raw = ctx.getImageData(0, 0, mw, mh).data;
   const a = new Float32Array(mw * mh);
   for (let i = 0; i < a.length; i++) a[i] = raw[i * 4 + 3] / 255;
-  const informal = plan.lawn.shape === 'ellipse';
+  const informal = plan.lawn.shape === 'ellipse' || plan.lawn.r > 0;
   const soft = boxBlur(a, mw, mh, Math.max(1, Math.round(((informal ? 0.45 : 0.2) * MASK_PPM) / 1.7)));
   const amp = informal ? 0.12 : 0;
   const level = (x, z) => 0.5 + amp * wobble(x, z);

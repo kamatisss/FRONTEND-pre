@@ -1,22 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { listUsersPage, createUser, updateUser, getUserActivityLogs } from '../services/api';
-import { Users, Plus, Shield, CheckCircle, XCircle, Search, Loader2, Clock, Calendar, ShoppingBag, X, Info, ChevronRight } from 'lucide-react';
+import { listUsersPage, createUser, updateUser, getUserSummary, sendUserResetLink, signOutUserEverywhere } from '../services/api';
+import { Users, Plus, CheckCircle, XCircle, Search, Loader2, ChevronRight, AlertTriangle, ArrowRight } from 'lucide-react';
 import { useIsPhone } from './ui/useMediaQuery';
-
-// The account's role, whichever way the server spells it
-const roleOf = (u) => {
-    const raw = u.role || (u.is_superuser ? 'SUPER_ADMIN' : u.is_staff ? 'OFFICE_ADMIN' : 'CUSTOMER');
-    return { Admin: 'SUPER_ADMIN', Staff: 'OFFICE_ADMIN', Customer: 'CUSTOMER' }[raw] || raw;
-};
-const ROLE_STYLE = {
-    SUPER_ADMIN:  { bg: '#F3E8FF', color: '#6B21A8' },
-    OFFICE_ADMIN: { bg: '#DBEAFE', color: '#1E40AF' },
-    FIELD_CREW:   { bg: '#FFEDD5', color: '#9A3412' },
-    CUSTOMER:     { bg: '#FEF3C7', color: '#92400E' },
-};
-const nameOf = (u) => (u.first_name || u.last_name ? `${u.first_name || ''} ${u.last_name || ''}`.trim() : u.username);
+import ConfirmDialog from './ui/ConfirmDialog';
+import AccountPanel from './AccountPanel';
+import RoleBadge from './RoleBadge';
+import { ROLE_INFO, roleOf, nameOf, plural, fmtDay, fmtWhen, pesoAmount } from './accountShared';
 
 // Staff first: they are the accounts the owner actually manages; customers are many
 const GROUPS = [
@@ -27,8 +18,6 @@ const GROUPS = [
     ['closed', 'Closed', (u) => !!u.closed],
 ];
 
-const fmtDay = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
-const pesoAmount = (n) => `₱${Number(n || 0).toLocaleString('en-PH', { maximumFractionDigits: 0 })}`;
 const keptText = (r) => [[r.orders, 'order'], [r.bookings, 'booking'], [r.reviews, 'review']]
     .filter(([n]) => n > 0).map(([n, w]) => `${n} ${w}${n === 1 ? '' : 's'}`).join(' · ') || 'Nothing kept';
 
@@ -91,11 +80,121 @@ function ClosedAccounts({ rows, isPhone }) {
     );
 }
 
-function RoleBadge({ role }) {
-    const st = ROLE_STYLE[role] || { bg: '#F3F4F6', color: '#374151' };
+/* The warnings in a confirm: open work and cash tied to the account (GET users/:id/summary/). Warn only:
+   the owner can still go ahead. Crew warnings show when they stop being crew (deactivated or moved to another role).
+   signsOut: the account's sign-ins end (deactivate, sign out everywhere). The app then clears the crew phone's
+   offline data (AuthContext clearSession → clearCrewOffline), so actions the phone hasn't sent yet are lost. */
+function ImpactNotes({ impact, losesCrew = false, deactivating = false, signsOut = deactivating }) {
+    if (impact.loading) {
+        return <p className="mt-3 flex items-center gap-2 text-slate-500 text-[13.5px]"><Loader2 size={15} className="animate-spin" /> Checking open work for this account…</p>;
+    }
+    if (impact.error) {
+        return <p className="mt-3 text-[13.5px] text-amber-800">Couldn’t check open work for this account ({impact.error}). You can still continue.</p>;
+    }
+    const d = impact.data;
+    if (!d) return null;
+    const notes = [];
+    const unsent = signsOut ? (d.crew?.sync?.waiting || 0) : 0;
+    if (unsent) {
+        notes.push([`Their phone last reported ${plural(unsent, 'action')} not sent yet${d.crew.sync.at ? ` (${fmtWhen(d.crew.sync.at)})` : ''}. `
+            + 'Signing them out deletes those from the phone for good. If you can, wait until they have signal and it shows “Up to date”.']);
+    }
+    const crew = losesCrew && d.crew;
+    if (crew?.upcoming_jobs) notes.push([`${plural(crew.upcoming_jobs, 'upcoming job')} assigned to them will stay assigned.`, '/staff-dashboard?tab=bookings', 'Reassign in Bookings']);
+    if (crew?.deliveries) notes.push([`${plural(crew.deliveries, 'delivery')} assigned to them ${crew.deliveries === 1 ? 'is' : 'are'} not done yet.`, '/staff-dashboard?tab=orders', 'Reassign in Orders']);
+    if (crew?.cash_held?.orders) notes.push([`They still hold ${pesoAmount(crew.cash_held.total)} of cash-on-delivery money from ${plural(crew.cash_held.orders, 'order')}.`, '/staff-dashboard?tab=cash', 'Count it in under Cash']);
+    const openOwn = [d.orders.open && plural(d.orders.open, 'open order'), d.bookings.open && plural(d.bookings.open, 'open booking')].filter(Boolean);
+    if (openOwn.length && deactivating) {
+        notes.push([`They have ${openOwn.join(' and ')}. The office keeps working on ${d.orders.open + d.bookings.open > 1 ? 'them' : 'it'}, but they can’t sign in to follow along.`]);
+    }
+    if (!notes.length) return null;
     return (
-        <span style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 999, background: st.bg, color: st.color,
-            fontSize: '12px', fontWeight: 700, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>{role.replace('_', ' ')}</span>
+        <ul className="mt-3 list-none p-0 m-0 space-y-2">
+            {notes.map(([text, to, label]) => (
+                <li key={text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
+                    <span>{text}{to && <> <Link to={to} className="font-bold text-amber-900 underline whitespace-nowrap">{label} →</Link></>}</span>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/* The confirms, by risk:
+     activate, reset link  plain confirm
+     sign out everywhere   what happens (password stays) + optional reason
+     deactivate            consequences + open-work warnings + optional reason (saved in the Activity Log)
+     role change           from → to, what the new role can do, warnings; granting or removing System Administrator
+                           also asks for the username to be typed */
+function AccountConfirm({ confirm, impact, busy, onConfirm, onCancel }) {
+    const { kind, user, toRole } = confirm;
+    const name = nameOf(user);
+    const first = user.first_name || user.username;
+    const reason = { label: 'Reason (optional, saved in the Activity Log)', placeholder: 'e.g. Resigned, on leave, duplicate account' };
+
+    if (kind === 'reset') {
+        return (
+            <ConfirmDialog open title={`Email ${name} a reset link?`} tone="primary" confirmLabel="Send reset link" busy={busy}
+                onConfirm={onConfirm} onCancel={onCancel}>
+                A one-time link goes to <b className="break-all">{user.email}</b>. They choose the new password themselves; you
+                never see it. Their current password keeps working until they use the link.
+            </ConfirmDialog>
+        );
+    }
+    if (kind === 'signout') {
+        return (
+            <ConfirmDialog open title={`Sign ${name} out everywhere?`} confirmLabel={`Sign ${first} out`} busy={busy}
+                onConfirm={onConfirm} onCancel={onCancel}>
+                <ul className="m-0 pl-5 space-y-1">
+                    <li>Every phone and computer they’re signed in on is signed out right away.</li>
+                    <li>Their password stays the same, so they can sign in again.</li>
+                    <li>Use it for a lost phone, or so a role change shows at once.</li>
+                </ul>
+                <ImpactNotes impact={impact} signsOut />
+            </ConfirmDialog>
+        );
+    }
+
+    if (kind === 'activate') {
+        return (
+            <ConfirmDialog open title={`Re-activate ${name}?`} tone="primary" confirmLabel={`Re-activate ${first}`} busy={busy}
+                reason={reason} onConfirm={onConfirm} onCancel={onCancel}>
+                They’ll be able to sign in again with their existing password, as <b>{ROLE_INFO[roleOf(user)]?.name}</b>.
+            </ConfirmDialog>
+        );
+    }
+    if (kind === 'deactivate') {
+        return (
+            <ConfirmDialog open title={`Deactivate ${name}?`} confirmLabel={`Deactivate ${first}`} busy={busy}
+                reason={reason} onConfirm={onConfirm} onCancel={onCancel}>
+                <ul className="m-0 pl-5 space-y-1">
+                    <li>They’re signed out on every device right away.</li>
+                    <li>They can’t sign in until you re-activate the account.</li>
+                    <li>Their orders, bookings and history stay on record.</li>
+                </ul>
+                <ImpactNotes impact={impact} losesCrew deactivating />
+            </ConfirmDialog>
+        );
+    }
+    const from = roleOf(user);
+    const owner = from === 'SUPER_ADMIN' || toRole === 'SUPER_ADMIN';
+    return (
+        <ConfirmDialog open title={`Change ${name}’s role?`} tone={owner || toRole === 'CUSTOMER' ? 'danger' : 'primary'}
+            confirmLabel={`Make ${first} ${ROLE_INFO[toRole].name}`} busy={busy}
+            requireText={owner ? user.username : ''} onConfirm={onConfirm} onCancel={onCancel}>
+            <p className="m-0 flex items-center gap-2 flex-wrap">
+                <RoleBadge role={from} /> <ArrowRight size={16} className="text-slate-400" /> <RoleBadge role={toRole} />
+            </p>
+            <p className="mt-3 mb-0"><b>{ROLE_INFO[toRole].name}:</b> {ROLE_INFO[toRole].can}</p>
+            {toRole === 'SUPER_ADMIN' && (
+                <p className="mt-2 mb-0 font-semibold text-red-700">This gives full control of the business, including adding, removing and deactivating other administrators.</p>
+            )}
+            {from === 'SUPER_ADMIN' && (
+                <p className="mt-2 mb-0 font-semibold text-red-700">They lose access to user accounts, roles and the Activity Log.</p>
+            )}
+            <p className="mt-2 mb-0 text-slate-500 text-[13.5px]">The server applies it right away. Their app shows the new menus after a refresh or their next sign-in.</p>
+            <ImpactNotes impact={impact} losesCrew={from === 'FIELD_CREW'} />
+        </ConfirmDialog>
     );
 }
 
@@ -122,14 +221,9 @@ const ManageUsers = () => {
         role: 'CUSTOMER'
     });
 
-    // Edit user role & activity states
-    const [editModalOpen, setEditModalOpen] = useState(false);
+    // The account open in the side panel (AccountPanel); panelVersion goes up after each change so it reloads
     const [selectedUser, setSelectedUser] = useState(null);
-    const [selectedUserRole, setSelectedUserRole] = useState('CUSTOMER');
-    const [activityLogs, setActivityLogs] = useState([]);
-    const [loadingLogs, setLoadingLogs] = useState(false);
-    const [logsError, setLogsError] = useState(null);
-    const [savingRole, setSavingRole] = useState(false);
+    const [panelVersion, setPanelVersion] = useState(0);
     const [toasts, setToasts] = useState([]);
     
     const showToast = (msg, type = 'success') => {
@@ -185,76 +279,68 @@ const ManageUsers = () => {
         fetchUsers();
     }, [group, query]); // eslint-disable-line react-hooks/exhaustive-deps -- a new tab or search starts from page 1
 
-    const handleToggleStatus = async (userId, currentActive) => {
-        if (String(userId) === String(currentUser?.user_id)) {
-            alert("You cannot deactivate your own account.");
+    // Every status, role or security change goes through a confirm (ConfirmDialog):
+    // { kind: 'deactivate'|'activate'|'role'|'reset'|'signout', user, toRole }
+    const [confirm, setConfirm] = useState(null);
+    const [confirmBusy, setConfirmBusy] = useState(false);
+    const [impact, setImpact] = useState({ loading: false, data: null, error: null });
+    const impactReq = useRef(0);
+
+    const askConfirm = (next) => {
+        setConfirm(next);
+        const req = ++impactReq.current;
+        if (next.kind === 'activate' || next.kind === 'reset') { setImpact({ loading: false, data: null, error: null }); return; }
+        setImpact({ loading: true, data: null, error: null });
+        getUserSummary(next.user.id)
+            .then(data => req === impactReq.current && setImpact({ loading: false, data, error: null }))
+            .catch(err => req === impactReq.current && setImpact({ loading: false, data: null, error: err.message }));
+    };
+    const closeConfirm = () => { if (!confirmBusy) setConfirm(null); };
+
+    const patchLocal = (id, fields) => {
+        setUsers(prev => prev.map(u => u.id === id ? { ...u, ...fields } : u));
+        setSelectedUser(prev => (prev && prev.id === id ? { ...prev, ...fields } : prev));
+        setPanelVersion(v => v + 1);
+    };
+
+    const handleToggleStatus = (userObj) => {
+        if (isMe(userObj)) {
+            showToast("You can't deactivate your own account.", 'error');
             return;
         }
+        askConfirm({ kind: userObj.is_active ? 'deactivate' : 'activate', user: userObj });
+    };
+
+    const runConfirm = async ({ reason }) => {
+        const { kind, user: target, toRole } = confirm;
+        setConfirmBusy(true);
         try {
-            await updateUser(userId, { is_active: !currentActive });
-            setUsers(users.map(u => u.id === userId ? { ...u, is_active: !currentActive } : u));
-            if (selectedUser && selectedUser.id === userId) {
-                setSelectedUser({ ...selectedUser, is_active: !currentActive });
+            if (kind === 'role') {
+                const res = await updateUser(target.id, { role: toRole, reason });
+                patchLocal(target.id, { is_staff: res.is_staff, is_superuser: res.is_superuser, role: res.role });
+                showToast(`${nameOf(target)} is now ${ROLE_INFO[res.role]?.name || res.role}.`);
+            } else if (kind === 'reset') {
+                const res = await sendUserResetLink(target.id);
+                showToast(res.message || 'Reset link sent.');
+            } else if (kind === 'signout') {
+                await signOutUserEverywhere(target.id);
+                setPanelVersion(v => v + 1);
+                showToast(`${nameOf(target)} was signed out on every device.`);
+            } else {
+                const active = kind === 'activate';
+                await updateUser(target.id, { is_active: active, reason });
+                patchLocal(target.id, { is_active: active });
+                showToast(active ? `${nameOf(target)} can sign in again.` : `${nameOf(target)} was deactivated and signed out.`);
             }
+            setConfirmBusy(false);
+            setConfirm(null);
         } catch (err) {
-            alert(err.message || 'Failed to update user status');
+            setConfirmBusy(false);
+            showToast(err.message || 'Could not save the change.', 'error');
         }
     };
 
-    const handleOpenEditModal = async (userObj) => {
-        setSelectedUser(userObj);
-        let currentRole = userObj.role || (userObj.is_superuser ? 'SUPER_ADMIN' : userObj.is_staff ? 'OFFICE_ADMIN' : 'CUSTOMER');
-        if (currentRole === 'Admin') currentRole = 'SUPER_ADMIN';
-        if (currentRole === 'Staff') currentRole = 'OFFICE_ADMIN';
-        if (currentRole === 'Customer') currentRole = 'CUSTOMER';
-        setSelectedUserRole(currentRole);
-        setEditModalOpen(true);
-        setLoadingLogs(true);
-        setLogsError(null);
-        setActivityLogs([]);
-
-        try {
-            const res = await getUserActivityLogs(userObj.id);
-            setActivityLogs(res.activity_logs || []);
-        } catch (err) {
-            setLogsError(err.message || 'Failed to load activity logs.');
-        } finally {
-            setLoadingLogs(false);
-        }
-    };
-
-    const handleSaveRole = async () => {
-        if (!selectedUser) return;
-        setSavingRole(true);
-        try {
-            const res = await updateUser(selectedUser.id, { role: selectedUserRole });
-            
-            setUsers(users.map(u => u.id === selectedUser.id ? { 
-                ...u, 
-                is_staff: res.is_staff, 
-                is_superuser: res.is_superuser, 
-                role: res.role 
-            } : u));
-            
-            setSelectedUser({
-                ...selectedUser,
-                is_staff: res.is_staff,
-                is_superuser: res.is_superuser,
-                role: res.role
-            });
-            const prettyRoleName = {
-                'SUPER_ADMIN': 'System Administrator',
-                'OFFICE_ADMIN': 'Office Staff',
-                'FIELD_CREW': 'Field Crew',
-                'CUSTOMER': 'Customer'
-            }[res.role] || res.role;
-            showToast(`Role successfully updated to ${prettyRoleName}`);
-        } catch (err) {
-            showToast(err.message || "Failed to update user role.", "error");
-        } finally {
-            setSavingRole(false);
-        }
-    };
+    const handleOpenEditModal = (userObj) => setSelectedUser(userObj);
 
     const handleInputChange = (e) => {
         setFormData({
@@ -648,7 +734,7 @@ const ManageUsers = () => {
                                                 {/* Pinned right; takes the row's hover colour so it never looks detached */}
                                                 <td style={{ padding: '14px 16px', borderBottom: '1px solid #f1f5f9', position: 'sticky', right: 0, background: 'inherit' }}>
                                                     <button 
-                                                        onClick={(e) => { e.stopPropagation(); handleToggleStatus(item.id, item.is_active); }}
+                                                        onClick={(e) => { e.stopPropagation(); handleToggleStatus(item); }}
                                                         disabled={isMe(item)}
                                                         style={{ 
                                                             padding: '8px 16px', 
@@ -698,230 +784,12 @@ const ManageUsers = () => {
                 )}
             </div>
 
-            {/* Edit User & Activity Modal */}
-            {editModalOpen && selectedUser && (
-                <div style={{
-                    position: 'fixed',
-                    top: 0,
-                    left: 0,
-                    width: '100vw',
-                    height: '100vh',
-                    backgroundColor: 'rgba(15, 23, 42, 0.4)',
-                    backdropFilter: 'blur(4px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 1000,
-                }}>
-                    <div style={{
-                        backgroundColor: '#ffffff',
-                        borderRadius: '16px',
-                        width: '90%',
-                        maxWidth: '850px',
-                        padding: '0',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-                        border: '1px solid #e2e8f0',
-                        animation: 'modal-in 0.2s ease-out',
-                        overflow: 'hidden',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        maxHeight: '85vh'
-                    }}>
-                        <style>{`
-                            @keyframes modal-in {
-                                from { opacity: 0; transform: scale(0.95) translateY(10px); }
-                                to { opacity: 1; transform: scale(1) translateY(0); }
-                            }
-                        `}</style>
-                        {/* Header */}
-                        <div style={{
-                            padding: '24px 32px',
-                            borderBottom: '1px solid #e2e8f0',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            background: '#f8fafc'
-                        }}>
-                            <div>
-                                <h3 style={{ color: '#1e293b', fontSize: '20px', fontWeight: '800', margin: '0 0 4px 0' }}>Manage User Account</h3>
-                                <p style={{ color: '#64748b', fontSize: '13.5px', margin: 0 }}>Configure role permissions and review logs for <strong>@{selectedUser.username}</strong></p>
-                            </div>
-                            <button 
-                                onClick={() => setEditModalOpen(false)}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '6px', borderRadius: '50%', transition: 'background 0.2s' }}
-                                onMouseEnter={e => e.currentTarget.style.backgroundColor = '#e2e8f0'}
-                                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        {/* Body Columns */}
-                        <div className="rs-stack" style={{ display: 'flex', flex: 1, overflow: 'hidden', minHeight: 0 }}>
-                            {/* Left Column: Account Settings */}
-                            <div style={{ width: '40%', padding: 'clamp(16px, 4vw, 32px)', borderRight: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '24px', overflowY: 'auto' }}>
-                                <div>
-                                    <h4 style={{ color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '700', margin: '0 0 16px 0' }}>Account Settings</h4>
-                                    
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '16px', background: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0', marginBottom: '20px' }}>
-                                        <div style={{ fontSize: '14px', color: '#1e293b', fontWeight: '700' }}>
-                                            {selectedUser.first_name || selectedUser.last_name ? `${selectedUser.first_name || ''} ${selectedUser.last_name || ''}`.trim() : selectedUser.username}
-                                        </div>
-                                        <div style={{ fontSize: '13px', color: '#64748b' }}>{selectedUser.email || 'No email associated'}</div>
-                                        <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '4px' }}>Joined on {new Date(selectedUser.date_joined).toLocaleDateString()}</div>
-                                    </div>
-                                    
-                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>Assign Permission Level</label>
-                                    <select
-                                        value={selectedUserRole}
-                                        onChange={e => setSelectedUserRole(e.target.value)}
-                                        style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b', backgroundColor: '#ffffff', cursor: 'pointer', marginBottom: '16px' }}
-                                    >
-                                        <option value="SUPER_ADMIN">System Administrator (Full Access)</option>
-                                        <option value="OFFICE_ADMIN">Office Staff (Operations & Dispatch)</option>
-                                        <option value="FIELD_CREW">Field Crew (Mobile Execution)</option>
-                                        <option value="CUSTOMER">Customer (Read-Only Portal)</option>
-                                    </select>
-                                    
-                                    <button
-                                        onClick={handleSaveRole}
-                                        disabled={savingRole}
-                                        style={{ width: '100%', padding: '10px 16px', border: 'none', borderRadius: '8px', background: '#10b981', color: '#ffffff', fontWeight: '700', fontSize: '14px', cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 4px 14px rgba(16,185,129,0.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                                        onMouseEnter={e => e.currentTarget.style.background = '#059669'}
-                                        onMouseLeave={e => e.currentTarget.style.background = '#10b981'}
-                                    >
-                                        {savingRole ? <Loader2 size={16} className="animate-spin" /> : <Shield size={16} />}
-                                        {savingRole ? 'Saving Role...' : 'Save Role'}
-                                    </button>
-                                </div>
-                                
-                                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '20px' }}>
-                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '700', color: '#475569', marginBottom: '8px' }}>Status Operations</label>
-                                    <button 
-                                        onClick={(e) => { e.stopPropagation(); handleToggleStatus(selectedUser.id, selectedUser.is_active); }}
-                                        disabled={isMe(selectedUser)}
-                                        style={{ 
-                                            width: '100%',
-                                            padding: '10px 16px', 
-                                            display: 'flex', 
-                                            alignItems: 'center', 
-                                            justifyContent: 'center',
-                                            gap: '8px', 
-                                            cursor: isMe(selectedUser) ? 'not-allowed' : 'pointer', 
-                                            background: '#ffffff', 
-                                            color: isMe(selectedUser) ? '#94a3b8' : (selectedUser.is_active ? '#ef4444' : '#10b981'), 
-                                            border: `1px solid ${isMe(selectedUser) ? '#e2e8f0' : (selectedUser.is_active ? '#fca5a5' : '#86efac')}`, 
-                                            borderRadius: '8px', 
-                                            fontWeight: '700', 
-                                            fontSize: '13px',
-                                            transition: 'all 0.2s',
-                                            opacity: isMe(selectedUser) ? 0.6 : 1
-                                        }}
-                                        onMouseEnter={(e) => { 
-                                            if (!isMe(selectedUser)) {
-                                                e.currentTarget.style.background = selectedUser.is_active ? '#fef2f2' : '#f0fdf4'; 
-                                                e.currentTarget.style.borderColor = selectedUser.is_active ? '#ef4444' : '#10b981';
-                                            }
-                                        }}
-                                        onMouseLeave={(e) => { 
-                                            if (!isMe(selectedUser)) {
-                                                e.currentTarget.style.background = '#ffffff'; 
-                                                e.currentTarget.style.borderColor = selectedUser.is_active ? '#fca5a5' : '#86efac';
-                                            }
-                                        }}
-                                    >
-                                        {selectedUser.is_active ? 'Deactivate Account' : 'Activate Account'}
-                                    </button>
-                                </div>
-                            </div>
-
-                            {/* Right Column: Activity Overview */}
-                            <div style={{ width: '60%', padding: 'clamp(16px, 4vw, 32px)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                                <h4 style={{ color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '700', margin: '0 0 16px 0' }}>Activity Overview</h4>
-                                
-                                <div style={{ flex: 1, overflowY: 'auto', paddingRight: '8px', minHeight: 0 }}>
-                                    {loadingLogs ? (
-                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '12px' }}>
-                                            <Loader2 size={24} color="#10b981" className="animate-spin" />
-                                            <span style={{ color: '#64748b', fontSize: '13.5px' }}>Retrieving activity audit logs...</span>
-                                        </div>
-                                    ) : logsError ? (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '16px', background: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c', borderRadius: '12px', fontSize: '13.5px' }}>
-                                            <XCircle size={18} />
-                                            <span>{logsError}</span>
-                                        </div>
-                                    ) : activityLogs.length === 0 ? (
-                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8', padding: '40px 0' }}>
-                                            <Info size={32} style={{ marginBottom: '12px', opacity: 0.5 }} />
-                                            <span style={{ fontSize: '14px' }}>No recorded user activities found.</span>
-                                        </div>
-                                    ) : (
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingLeft: '8px', borderLeft: '2px solid #e2e8f0', margin: '8px 0 8px 12px' }}>
-                                            {activityLogs.map((log, idx) => {
-                                                // Choose visual elements based on log type
-                                                let icon = <Clock size={14} color="#3b82f6" />;
-                                                let iconBg = '#eff6ff';
-                                                let typeLabel = 'Activity';
-                                                
-                                                if (log.type === 'clock_in') {
-                                                    icon = <Clock size={14} color="#3b82f6" />;
-                                                    iconBg = '#eff6ff';
-                                                    typeLabel = 'Clock In';
-                                                } else if (log.type === 'clock_out') {
-                                                    icon = <CheckCircle size={14} color="#10b981" />;
-                                                    iconBg = '#f0fdf4';
-                                                    typeLabel = 'Clock Out';
-                                                } else if (log.type === 'booking') {
-                                                    icon = <Calendar size={14} color="#6366f1" />;
-                                                    iconBg = '#e0e7ff';
-                                                    typeLabel = 'Service Booking';
-                                                } else if (log.type === 'order') {
-                                                    icon = <ShoppingBag size={14} color="#10b981" />;
-                                                    iconBg = '#ecfdf5';
-                                                    typeLabel = 'Product Order';
-                                                }
-
-                                                return (
-                                                    <div key={idx} style={{ position: 'relative', paddingLeft: '24px' }}>
-                                                        {/* Dot marker */}
-                                                        <div style={{
-                                                            position: 'absolute',
-                                                            left: '-29px',
-                                                            top: '4px',
-                                                            width: '28px',
-                                                            height: '28px',
-                                                            borderRadius: '50%',
-                                                            backgroundColor: iconBg,
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            justifyContent: 'center',
-                                                            border: '2px solid #ffffff'
-                                                        }}>
-                                                            {icon}
-                                                        </div>
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                <span style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: '#475569', letterSpacing: '0.02em' }}>{typeLabel}</span>
-                                                                {log.timestamp && (
-                                                                    <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                                                                        {new Date(log.timestamp).toLocaleString()}
-                                                                    </span>
-                                                                )}
-                                                            </div>
-                                                            <div style={{ fontSize: '13px', color: '#1e293b', lineHeight: 1.4 }}>
-                                                                {log.details}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            {/* One account, in a side panel (full screen on phones): details, access, security, activity */}
+            {selectedUser && (
+                <AccountPanel user={selectedUser} isMe={isMe(selectedUser)} isPhone={isPhone} version={panelVersion}
+                    paused={!!confirm} onClose={() => setSelectedUser(null)}
+                    onAsk={(kind, extra = {}) => askConfirm({ kind, user: selectedUser, ...extra })}
+                    onDetailsSaved={(fields) => patchLocal(selectedUser.id, fields)} toast={showToast} />
             )}
             {/* Toast Notifications */}
             <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999, display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -936,11 +804,12 @@ const ManageUsers = () => {
                         fontSize: '14px', fontWeight: '600', minWidth: 'min(250px, 100%)',
                         transition: 'all 0.2s ease-in-out'
                     }}>
-                        <CheckCircle size={16} />
+                        {t.type === 'success' ? <CheckCircle size={16} /> : <XCircle size={16} />}
                         <span>{t.msg}</span>
                     </div>
                 ))}
             </div>
+            {confirm && <AccountConfirm confirm={confirm} impact={impact} busy={confirmBusy} onConfirm={runConfirm} onCancel={closeConfirm} />}
         </div>
     );
 };

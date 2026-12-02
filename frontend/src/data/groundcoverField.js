@@ -107,6 +107,72 @@ function inPoly(poly, x, z) {
 }
 
 /**
+ * Which bed cells a part-covered design plants, as a landscaper phases it when the budget runs short: the
+ * groundcover goes where it is seen — along the lawn's edge and the paths — and the mulch is left at the back
+ * of the beds, behind and under the shrubs. Each groundcover gets its own m² from the quote (the shade one
+ * under the crowns, the sun one elsewhere); what one can't use there goes to the other's next-best cells, so
+ * the total on view always matches the quote. A yard with no open ground inside (a planted courtyard) is
+ * covered from the house side, nearest the viewer. The edge wanders ±0.3 m so it reads as planted, not ruled.
+ * → Uint8Array (mw × mh, 1 = covered)
+ */
+function coverFirst({ mask, mw, mh, w, l, shape, shaded, sunCells, shadeCells }) {
+  const n = mw * mh, cw = w / mw, ch = l / mh;
+  const bed = new Uint8Array(n), dist = new Float32Array(n).fill(Infinity);
+  let open = 0;
+  for (let j = 0; j < mh; j++) {
+    for (let i = 0; i < mw; i++) {
+      const k = j * mw + i, x = (i + 0.5) * cw, z = (j + 0.5) * ch;
+      const inside = !shape || inPoly(shape, x, z);
+      if (inside && mask[k * 4 + 3] > 128) bed[k] = 1;
+      else if (inside) { dist[k] = 0; open++; }   // lawn, path or paving inside the yard: open ground
+    }
+  }
+  if (open) {
+    // Distance (m) to the nearest open ground: two chamfer passes over the grid
+    const d2 = Math.hypot(cw, ch);
+    const relax = (k, k2, step) => { if (dist[k2] + step < dist[k]) dist[k] = dist[k2] + step; };
+    for (let j = 0; j < mh; j++) {
+      for (let i = 0; i < mw; i++) {
+        const k = j * mw + i;
+        if (i > 0) relax(k, k - 1, cw);
+        if (j > 0) { relax(k, k - mw, ch); if (i > 0) relax(k, k - mw - 1, d2); if (i < mw - 1) relax(k, k - mw + 1, d2); }
+      }
+    }
+    for (let j = mh - 1; j >= 0; j--) {
+      for (let i = mw - 1; i >= 0; i--) {
+        const k = j * mw + i;
+        if (i < mw - 1) relax(k, k + 1, cw);
+        if (j < mh - 1) { relax(k, k + mw, ch); if (i < mw - 1) relax(k, k + mw + 1, d2); if (i > 0) relax(k, k + mw - 1, d2); }
+      }
+    }
+  }
+  const wander = (x, z) => 0.3 * (Math.sin(x * 2.3 + 0.7) * Math.sin(z * 1.9 + 1.3) * 0.6 + Math.sin((x + z) * 3.1) * 0.4);
+  const lists = { sun: [], shade: [] };
+  for (let j = 0; j < mh; j++) {
+    for (let i = 0; i < mw; i++) {
+      const k = j * mw + i;
+      if (!bed[k]) continue;
+      const x = (i + 0.5) * cw, z = (j + 0.5) * ch;
+      const near = open && Number.isFinite(dist[k]) ? dist[k] : l - z;   // no open ground: from the house side
+      lists[shadeCells > 0 && shaded(x, z) ? 'shade' : 'sun'].push([near + wander(x, z), k]);
+    }
+  }
+  const out = new Uint8Array(n);
+  const take = (list, count) => {   // → cells it couldn't use
+    list.sort((a, b) => a[0] - b[0]);
+    const m = Math.min(list.length, Math.round(count));
+    for (let t = 0; t < m; t++) out[list[t][1]] = 1;
+    list.splice(0, m);
+    return Math.max(0, Math.round(count) - m);
+  };
+  const spareSun = take(lists.sun, sunCells);
+  const spareShade = take(lists.shade, shadeCells);
+  if (spareShade) take(lists.sun, spareShade);
+  if (spareSun) take(lists.shade, spareSun);
+  return out;
+}
+
+/**
  * entries: design.groundcover. plants: the design's plants; heightOf(plant) → grown height (m) and spreadOf(plant)
  * → grown spread (m) from the catalog; yearsOf(entry) → years until that groundcover is a closed carpet (the
  * catalog's years_to_mature; empty = its name's guess). → { group, dispose } (empty group when nothing to draw).
@@ -165,10 +231,18 @@ export function buildGroundcover(plan, w, l, entries, { plants = [], heightOf, s
   if (share <= 0) return { group, dispose: () => {} };
 
   const geos = [], mats = [], texs = [];
-  // Covered part: the beds nearest the lawn first (the eye-level front of each bed), by a smooth noise threshold
   const rand = seeded(Math.round(w * 131 + l * 977));
-  const noise = (x, z) => 0.5 + 0.25 * Math.sin(x * 1.7 + 1.1) * Math.sin(z * 1.3 + 0.4) + 0.25 * Math.sin((x - z) * 0.9);
-  const isCovered = (x, z) => share >= 0.999 || noise(x, z) < share;
+  // Covered part: the beds nearest the lawn and paths first (what the eye sees), mulch left at the back of the beds
+  const cover = share >= 0.999 ? null : coverFirst({
+    mask, mw, mh, w, l, shape, shaded,
+    sunCells: (shade ? Number(sun.area_sqm) : covered) * MASK_PPM * MASK_PPM,
+    shadeCells: shade ? Number(shade.area_sqm) * MASK_PPM * MASK_PPM : 0,
+  });
+  const isCovered = (x, z) => {
+    if (!cover) return true;
+    const i = Math.floor((x / w) * mw), j = Math.floor((z / l) * mh);
+    return i >= 0 && j >= 0 && i < mw && j < mh && cover[j * mw + i] === 1;
+  };
 
   // The carpet under the clumps (from 2 years on): the groundcover's own green over the covered beds
   if (stOf.sun.carpet > 0 || stOf.shade?.carpet > 0) {

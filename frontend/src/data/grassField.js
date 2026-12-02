@@ -55,7 +55,8 @@ function lawnAreas(plan, w, l, outline, paved) {
     const e = plan.entry;
     if (e) Object.assign(box, { x0: Math.min(box.x0, e.x0), x1: Math.max(box.x1, e.x1), z0: Math.min(box.z0, e.z0), z1: Math.max(box.z1, e.z1) });
     const pad = 0.3;
-    const lawnArea = (g.shape === 'ellipse' ? Math.PI * g.rx * g.rz : (g.x1 - g.x0) * (g.z1 - g.z0)) + (e ? (e.x1 - e.x0) * (e.z1 - e.z0) : 0);
+    const corners = g.r > 0 ? (4 - Math.PI) * g.r * g.r : 0;   // a rounded lawn's cut corners
+    const lawnArea = (g.shape === 'ellipse' ? Math.PI * g.rx * g.rz : (g.x1 - g.x0) * (g.z1 - g.z0) - corners) + (e ? (e.x1 - e.x0) * (e.z1 - e.z0) : 0);
     areas.push({ x0: box.x0 - pad, x1: box.x1 + pad, z0: box.z0 - pad, z1: box.z1 + pad, area: lawnArea,
       fill: lawnArea / ((box.x1 - box.x0 + 2 * pad) * (box.z1 - box.z0 + 2 * pad)),
       test: (x, z) => shape.at(x, z) > -0.03 * hash(x, z) });

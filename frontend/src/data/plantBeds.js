@@ -9,6 +9,79 @@
 const PPM = 16;          // mask pixels per metre
 const MARGIN = 0.25;     // m of bed beyond a plant's grown spread
 const MIN_R = 0.35;      // m: the smallest bed round a plant
+// The lawn garden (backend layout_engine.LAWN_GARDEN, plant_beds.py — keep in step): lawn over the whole yard and each
+// plant or group in its own mulched bed, cut for the plant as established (its ~2-year spread), a tree or palm in a
+// ring at most RING_MAX across its centre; the edge is cut back as the shrubs grow. No groundcover.
+export const LAWN_GARDEN = 'lawn_garden';
+export const RING_MAX = 1.25;   // m: the largest bed radius round one plant in a lawn garden
+// m: and no grass strip narrower than a mower between a bed and the yard's edge or between two beds (it becomes bed)
+export const MOW = 0.6;
+export const POCKET = 2.0;   // m²: a patch of lawn cut off from the rest and smaller than this becomes bed too
+
+// Lawn patches (4-connected) of fewer than `cells` cells become bed (backend plant_beds._fill_pockets). → new array
+function fillPockets(bed, yard, mw, mh, cells) {
+  const out = bed.slice();
+  const seen = new Uint8Array(bed.length);
+  const stack = new Int32Array(bed.length);
+  const patch = [];
+  for (let s0 = 0; s0 < bed.length; s0++) {
+    if (seen[s0] || bed[s0] || !yard[s0]) continue;
+    let top = 0;
+    stack[top++] = s0;
+    seen[s0] = 1;
+    patch.length = 0;
+    while (top) {
+      const k = stack[--top];
+      patch.push(k);
+      const i = k % mw, j = (k - i) / mw;
+      const next = [i > 0 ? k - 1 : -1, i < mw - 1 ? k + 1 : -1, j > 0 ? k - mw : -1, j < mh - 1 ? k + mw : -1];
+      for (const n of next) if (n >= 0 && !seen[n] && !bed[n] && yard[n]) { seen[n] = 1; stack[top++] = n; }
+    }
+    if (patch.length < cells) patch.forEach((k) => { out[k] = 1; });
+  }
+  return out;
+}
+// Lawn runs shorter than `cells` along a row or column, with bed on one side and bed or the yard's edge on the other,
+// become bed (backend plant_beds._fill_strips; rows and columns both read the starting mask). → new Uint8Array
+function fillStrips(bed, yard, mw, mh, cells) {
+  const out = bed.slice();
+  const scan = (n, count, at) => {
+    for (let j = 0; j < count; j++) {
+      let i = 0;
+      while (i < n) {
+        const k0 = at(j, i);
+        if (bed[k0] || !yard[k0]) { i++; continue; }
+        let k = i;
+        while (k < n && !bed[at(j, k)] && yard[at(j, k)]) k++;
+        const near = (i > 0 && bed[at(j, i - 1)]) || (k < n && bed[at(j, k)]);
+        if (k - i < cells && near) for (let t = i; t < k; t++) out[at(j, t)] = 1;
+        i = k;
+      }
+    }
+  };
+  scan(mw, mh, (j, i) => j * mw + i);   // rows
+  scan(mh, mw, (j, i) => i * mw + j);   // columns
+  return out;
+}
+export const isLawnGarden = (plan) => plan?.layout === LAWN_GARDEN;
+
+// Metres of bed edge against the lawn (not the yard's own edge): cell sides between bed and lawn, times π/4 for the
+// staircase a curve makes on the grid (backend plant_beds._edge_length — keep in step). What bed edging would run along.
+function edgeLength(bed, yard, mw, mh) {
+  const lawn = (k) => !bed[k] && yard[k];
+  let sides = 0;
+  for (let j = 0; j < mh; j++) {
+    for (let i = 0; i < mw; i++) {
+      const k = j * mw + i;
+      if (!bed[k]) continue;
+      if (i > 0 && lawn(k - 1)) sides++;
+      if (i < mw - 1 && lawn(k + 1)) sides++;
+      if (j > 0 && lawn(k - mw)) sides++;
+      if (j < mh - 1 && lawn(k + mw)) sides++;
+    }
+  }
+  return Math.round((sides / PPM) * (Math.PI / 4) * 10) / 10;
+}
 
 function blur(src, w, h, rad) {
   let a = src;
@@ -47,13 +120,13 @@ function inPoly(poly, x, z) {
  * → { canvas (W·PPM × L·PPM: white, alpha = bed), mask (white = bed, black = lawn: an alphaMap), area (m²),
  *     at(x, z) → true in a bed } or null when there are no plants.
  */
-export function plantBeds(plants, w, l, { outline = null } = {}) {
+export function plantBeds(plants, w, l, { outline = null, ring = null } = {}) {
   const list = (plants || []).filter((p) => Number.isFinite(p.x) && Number.isFinite(p.z));
   if (!list.length || !(w > 0 && l > 0)) return null;
   const mw = Math.max(4, Math.round(w * PPM)), mh = Math.max(4, Math.round(l * PPM));
   const raw = new Float32Array(mw * mh);
   list.forEach((p) => {
-    const r = Math.max(MIN_R, (Number(p.spread) || 0) / 2 + MARGIN);
+    const r = Math.max(MIN_R, ring ? Math.min(ring, (Number(p.spread) || 0) / 2 + MARGIN) : (Number(p.spread) || 0) / 2 + MARGIN);
     const i0 = Math.max(0, Math.floor((p.x - r) * PPM)), i1 = Math.min(mw - 1, Math.ceil((p.x + r) * PPM));
     const j0 = Math.max(0, Math.floor((p.z - r) * PPM)), j1 = Math.min(mh - 1, Math.ceil((p.z + r) * PPM));
     for (let j = j0; j <= j1; j++) {
@@ -70,24 +143,38 @@ export function plantBeds(plants, w, l, { outline = null } = {}) {
   const mask = Object.assign(document.createElement('canvas'), { width: mw, height: mh });
   const ctx = canvas.getContext('2d'), mctx = mask.getContext('2d');
   const img = ctx.createImageData(mw, mh), mimg = mctx.createImageData(mw, mh);
-  const inside = new Uint8Array(mw * mh);
-  let cells = 0;
+  let inside = new Uint8Array(mw * mh);
+  const yard = new Uint8Array(mw * mh).fill(1);
+  const alphas = new Float32Array(mw * mh);
   for (let j = 0; j < mh; j++) {
     for (let i = 0; i < mw; i++) {
       const k = j * mw + i, v = soft[k];
       const a = Math.min(1, Math.max(0, (v - 0.32) / 0.12));
-      const ok = a > 0.5 && (!shape || inPoly(shape, (i + 0.5) / PPM, (j + 0.5) / PPM));
-      const alpha = shape && !ok ? 0 : a;
-      img.data.set([255, 255, 255, Math.round(alpha * 255)], k * 4);
-      const m = Math.round(alpha * 255);
-      mimg.data.set([m, m, m, 255], k * 4);
-      if (ok) { inside[k] = 1; cells++; }
+      if (shape && !inPoly(shape, (i + 0.5) / PPM, (j + 0.5) / PPM)) yard[k] = 0;
+      const ok = a > 0.5 && yard[k] === 1;
+      alphas[k] = shape && !ok ? 0 : a;
+      if (ok) inside[k] = 1;
     }
+  }
+  // A lawn garden (ring set) leaves no grass strip a mower can't cut
+  if (ring) {
+    const strips = fillStrips(inside, yard, mw, mh, Math.round(MOW * PPM));
+    const filled = fillPockets(strips, yard, mw, mh, Math.round(POCKET * PPM * PPM));
+    for (let k = 0; k < filled.length; k++) if (filled[k] && !inside[k]) alphas[k] = 1;
+    inside = filled;
+  }
+  let cells = 0;
+  for (let k = 0; k < inside.length; k++) {
+    const m = Math.round(alphas[k] * 255);
+    img.data.set([255, 255, 255, m], k * 4);
+    mimg.data.set([m, m, m, 255], k * 4);
+    if (inside[k]) cells++;
   }
   ctx.putImageData(img, 0, 0);
   mctx.putImageData(mimg, 0, 0);
   return {
     canvas, mask, area: cells / (PPM * PPM),
+    edge: edgeLength(inside, yard, mw, mh),   // m of bed edge against the lawn
     at: (x, z) => {
       const i = Math.floor(x * PPM), j = Math.floor(z * PPM);
       return i >= 0 && j >= 0 && i < mw && j < mh && inside[j * mw + i] === 1;
@@ -99,6 +186,38 @@ export function plantBeds(plants, w, l, { outline = null } = {}) {
 export function bedSpread(product, layoutSpacing) {
   const s = Number(product?.mature_spread || product?.established_spread) || 0;
   return s > 0 ? s : (layoutSpacing ? layoutSpacing(product) : 1);
+}
+
+/** A lawn garden's bed spread: the established width first (backend plant_beds.design_bed_area), m. */
+export function lawnBedSpread(product, layoutSpacing) {
+  const s = Number(product?.established_spread || product?.mature_spread) || 0;
+  return s > 0 ? s : (layoutSpacing ? layoutSpacing(product) : 1);
+}
+
+/** How a design's beds round its plants are drawn (spread function, plantBeds options): since 2026-12-01 every such
+ * design — an AI lawn garden or one made in the Studio — is a lawn garden. (Plans with a lawn shape have beds of their
+ * own and never get here.) */
+export function bedRules() {
+  return { spreadOf: lawnBedSpread, ring: RING_MAX };
+}
+
+/**
+ * A lawn garden's lawn, m²: the yard less the beds round its plants and the hard ground marked on the survey
+ * (backend garden_ai step 4c). plants: lot-metre items {plant_id, x, z, is_existing}; catalog: products.
+ */
+export function lawnGardenLawn(plants, catalog, w, l, opts = {}) {
+  return lawnGardenMeasure(plants, catalog, w, l, opts).lawn;
+}
+
+/** lawnGardenLawn's lawn m² and the metres of bed edge against it (what bed edging would cost by): { lawn, edge }. */
+export function lawnGardenMeasure(plants, catalog, w, l, { area, outline = null, paved = [], layoutSpacing = null } = {}) {
+  const byId = new Map((catalog || []).map((p) => [String(p.id), p]));
+  const list = (plants || []).filter((p) => !p.is_existing).map((p) => ({ p, m: byId.get(String(p.plant_id)) }))
+    .filter(({ m }) => m && (m.category || 'plant') === 'plant' && !m.is_groundcover)
+    .map(({ p, m }) => ({ x: Number(p.x), z: Number(p.z), spread: lawnBedSpread(m, layoutSpacing) }));
+  const beds = plantBeds(list, w, l, { outline, ring: RING_MAX });
+  const hard = (paved || []).reduce((s, g) => s + Math.max(0, g.x1 - g.x0) * Math.max(0, g.z1 - g.z0), 0);
+  return { lawn: Math.max(0, Math.round((area - (beds?.area || 0) - hard) * 10) / 10), edge: beds?.edge || 0 };
 }
 
 /**

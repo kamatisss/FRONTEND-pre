@@ -7,8 +7,11 @@ import {
 } from 'lucide-react';
 import {
   getInventoryItems, createInventoryItem, patchInventoryItem, deleteInventoryItem, restoreInventoryItem,
-  adjustStock, getStockHistory, getPricing, getUploadedModels, uploadModel, deleteUploadedModel,
+  adjustStock, getStockHistory, getPricing, getUploadedModels, uploadModel, deleteUploadedModel, getInventoryUsage,
+  deleteInventoryItemForever, getArchivedInfo,
 } from '../services/api';
+import ConfirmDialog from './ui/ConfirmDialog';
+import { useAuth } from '../context/AuthContext';
 import { renderModelThumbnail } from '../services/modelThumbnail';
 import { compressModel, formatAdvice } from '../services/modelCompress';
 import { MODEL_ACCEPT, PHOTO_ACCEPT, photoProblem, sniff } from '../services/fileCheck';
@@ -603,6 +606,62 @@ const CATEGORY_CARDS = [
   { key: 'hardscape', label: 'Hardscape', sub: 'Rocks and stones', Icon: Mountain, tint: 'bg-stone-200 text-stone-700' },
   { key: 'furniture', label: 'Furniture', sub: 'Benches and chairs', Icon: Armchair, tint: 'bg-sky-100 text-sky-700' },
 ];
+/* Price typo check. A price reaches the shop, carts and AI Designer estimates the moment it's saved (orders already
+   placed keep theirs), so an extra zero is costly. Returns [{ field, text, confirm }]:
+     confirm: true  → shown under the field AND asked about on Save (a big jump on an existing item; a new item far
+                      outside its category)
+     confirm: false → a hint under the field only (a specimen price below the normal one may be on purpose) */
+const BIG_UP = 2.5, BIG_DOWN = 0.4, OUTLIER = 3, CATEGORY_MIN = 3;
+function priceWarnings(form, item, items) {
+  const out = [];
+  const isPlant = form.category === 'plant';
+  const fields = [['unit_price', 'price'], ...(isPlant ? [['specimen_price', 'specimen price']] : [])];
+  for (const [field, word] of fields) {
+    const now = Number(form[field]);
+    const before = item ? Number(item[field]) : 0;
+    if (!(now > 0)) continue;
+    if (before > 0 && now !== before) {
+      const ratio = now / before;
+      if (ratio >= BIG_UP || ratio <= BIG_DOWN) {
+        const tenfold = Math.abs(ratio - 10) <= 1.5 ? ' Check for an extra zero.' : Math.abs(ratio - 0.1) <= 0.015 ? ' Check for a missing zero.' : '';
+        const how = ratio >= 1 ? `${ratio >= 10 ? Math.round(ratio) : Math.round(ratio * 10) / 10}× the current ${word}`
+          : `${Math.round((1 - ratio) * 100)}% less than the current ${word}`;
+        out.push({ field, confirm: true, before, now, text: `${peso(before)} → ${peso(now)}: ${how}.${tenfold}` });
+      }
+    }
+  }
+  // A new item, compared with the others in its category (the normal price only)
+  const now = Number(form.unit_price);
+  if (!item && now > 0) {
+    const peers = items.filter(i => i.is_active && i.category === form.category).map(i => Number(i.unit_price)).filter(p => p > 0);
+    if (peers.length >= CATEGORY_MIN) {
+      const hi = Math.max(...peers), lo = Math.min(...peers);
+      const kind = (CATEGORIES[form.category] || 'item').toLowerCase();
+      if (now > hi * OUTLIER) out.push({ field: 'unit_price', confirm: true, now, text: `Much higher than any other ${kind} (the highest is ${peso(hi)}).` });
+      else if (now < lo / OUTLIER) out.push({ field: 'unit_price', confirm: true, now, text: `Much lower than any other ${kind} (the lowest is ${peso(lo)}).` });
+    }
+  }
+  const spec = Number(form.specimen_price);
+  if (isPlant && spec > 0 && now > 0 && spec < now) {
+    out.push({ field: 'specimen_price', confirm: false, text: `Lower than the normal price (${peso(now)}). The specimen size is the bigger plant, so it usually costs more.` });
+  }
+  return out;
+}
+
+function PriceWarning({ warnings, field }) {
+  const mine = warnings.filter(w => w.field === field);
+  if (!mine.length) return null;
+  return (
+    <div aria-live="polite">
+      {mine.map(w => (
+        <p key={w.text} className="m-0 mt-1.5 flex gap-1.5 text-[12.5px] leading-snug text-amber-800">
+          <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-600" /><span>{w.text}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 // Optional plant sizes: tucked behind "Add growth details" until wanted (or already filled in)
 const GROWTH_EXTRAS = ['planting_height', 'mature_height', 'planting_spread', 'established_spread', 'mature_spread', 'years_to_mature', 'spacing_cm',
   'specimen_price', 'specimen_height'];
@@ -723,8 +782,10 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
     if (!form.name.trim() || form.name === autoName) { change('name', option.label); setAutoName(option.label); }
   };
   // Backdrop, Escape, ✕ and Cancel all come here: typed work is never lost by a stray click
+  const [askDiscard, setAskDiscard] = useState(false);
   const requestClose = () => {
-    if (!saving && (!dirty || window.confirm(item ? 'Discard your changes to this item?' : 'Discard this new item? What you typed will be lost.'))) onClose();
+    if (saving) return;
+    if (dirty) setAskDiscard(true); else onClose();
   };
 
   const showErrors = (errs) => {
@@ -755,6 +816,10 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
     el?.focus({ preventScroll: true });
   };
 
+  // Price typo check: hints under the price fields as you type; the big ones are asked about on Save
+  const priceChecks = useMemo(() => priceWarnings(form, item, items), [form, item, items]);
+  const [askPrice, setAskPrice] = useState(false);
+
   const submit = async (e) => {
     e.preventDefault();
     if (modelBusy) {
@@ -764,6 +829,10 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
       jumpTo('model_file');
       return;
     }
+    if (priceChecks.some(w => w.confirm)) { setAskPrice(true); return; }
+    save();
+  };
+  const save = async () => {
     setSaving(true); setError(''); setFieldErrors({});
     try {
       const data = new FormData();
@@ -903,6 +972,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                   error={fieldErrors.unit_price} describedBy="inv-price-hint" placeholder="0.00" />
                 <p id="inv-price-hint" className="m-0 mt-1 text-xs text-slate-500">Shop price. Quotes add labour.</p>
                 <FieldError id="inv-price" msg={fieldErrors.unit_price} />
+                <PriceWarning warnings={priceChecks} field="unit_price" />
               </div>
             </div>
             <div>
@@ -978,6 +1048,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                     <UnitInput id="inv-spec-price" prefix="₱" step="0.01" min="0" value={form.specimen_price} onChange={set('specimen_price')}
                       error={fieldErrors.specimen_price} describedBy="inv-spec-hint" placeholder="–" />
                     <FieldError id="inv-spec-price" msg={fieldErrors.specimen_price} />
+                    <PriceWarning warnings={priceChecks} field="specimen_price" />
                   </div>
                   <div>
                     <label className={label} htmlFor="inv-spec-height">Specimen height at planting<Opt /></label>
@@ -1116,6 +1187,37 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
           </div>
         </div>
       </form>
+      {askPrice && (
+        <ConfirmDialog open tone="primary" title={item ? `Save the new price for ${item.name}?` : `Add ${form.name.trim() || 'this item'} at ${peso(form.unit_price)}?`}
+          confirmLabel={item ? 'Yes, save the new price' : 'Yes, add it'} cancelLabel="Check again"
+          onConfirm={() => { setAskPrice(false); save(); }}
+          onCancel={() => {
+            setAskPrice(false);
+            // After the dialog has closed and handed focus back, so the price field keeps it
+            const field = priceChecks.find(w => w.confirm)?.field || 'unit_price';
+            setTimeout(() => jumpTo(field), 60);
+          }}>
+          <ul className="m-0 p-0 list-none space-y-2">
+            {priceChecks.filter(w => w.confirm).map(w => (
+              <li key={w.text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
+                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
+                <span><b>{w.field === 'specimen_price' ? 'Specimen size price' : `Price per ${unit}`}:</b> {w.text}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 mb-0">
+            The shop, customers’ carts and new AI Designer estimates use {item ? 'the new' : 'this'} price as soon as it’s saved.
+            Orders already placed keep the price they were bought at.
+          </p>
+        </ConfirmDialog>
+      )}
+      {askDiscard && (
+        <ConfirmDialog open title={item ? `Discard your changes to ${item.name}?` : 'Discard this new item?'}
+          confirmLabel={item ? 'Discard changes' : 'Discard item'} cancelLabel="Keep editing"
+          onConfirm={() => { setAskDiscard(false); onClose(); }} onCancel={() => setAskDiscard(false)}>
+          {item ? 'What you changed in this form won’t be saved. The item stays as it was.' : 'What you typed will be lost.'}
+        </ConfirmDialog>
+      )}
     </Modal>
   );
 }
@@ -1448,11 +1550,20 @@ export default function InventoryDashboard() {
   const [rendering, setRendering] = useState(null); // { id } or { done, total }
   const [notice, setNotice] = useState('');
 
+  // Only the System Administrator deletes items for good (the server checks too)
+  const { user } = useAuth();
+  const isOwner = !!user?.is_superuser;
+  // Archived items: when, by whom and why ({item id: {at, by, reason}})
+  const [archivedInfo, setArchivedInfo] = useState({});
+  const fetchArchivedInfo = () => getArchivedInfo().then(setArchivedInfo).catch(() => {});
+
   const fetchItems = async () => {
     try { setItems(await getInventoryItems(null, { archived: true })); } catch { /* keep what we have */ }
+    fetchArchivedInfo();
     setLoading(false);
   };
   useEffect(() => {
+    fetchArchivedInfo();
     getInventoryItems(null, { archived: true }).then(setItems).catch(() => {}).finally(() => setLoading(false));
   }, []);
 
@@ -1465,13 +1576,26 @@ export default function InventoryDashboard() {
     setModelSpace(s => s && { ...s, models: [...s.models, model], used_bytes: s.used_bytes + model.size_bytes });
     setNotice(`3D model "${model.label}" uploaded.`);
   };
-  const deleteModel = async (option) => {
-    if (!window.confirm(`Delete the uploaded 3D model "${option.label}"? This can't be undone.`)) return;
+  // Confirms (ConfirmDialog): { kind: 'archive', item } | { kind: 'model', option }. The archive one shows where
+  // the item is still used (GET inventory/:id/usage/).
+  const [confirm, setConfirm] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+  const [usage, setUsage] = useState({ forId: null, data: null, error: null });
+  const closeConfirm = () => { if (!confirmBusy) setConfirm(null); };
+
+  const deleteModel = (option) => setConfirm({ kind: 'model', option });
+  const runDeleteModel = async (option) => {
     try { await deleteUploadedModel(option.id); setNotice(`3D model "${option.label}" deleted.`); }
-    catch (err) { setNotice(err.response?.data?.error || `Could not delete "${option.label}".`); }
+    catch (err) { setNotice({ text: err.response?.data?.error || `Could not delete "${option.label}".`, tone: 'error' }); }
     fetchModels();
   };
-  useEffect(() => { if (!notice) return undefined; const t = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(t); }, [notice]);
+  // The notice under the toolbar: a string, or { text, tone: 'error', undo } (Undo stays a little longer)
+  const shownNotice = typeof notice === 'string' ? (notice ? { text: notice } : null) : notice;
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(''), notice.undo ? 9000 : notice.tone === 'error' ? 7000 : 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const active = items.filter(i => i.is_active);
   const archivedItems = items.filter(i => !i.is_active);
@@ -1502,8 +1626,9 @@ export default function InventoryDashboard() {
     data.append('thumbnail', await renderModelThumbnail(resolveModelUrl(item.model_file)), 'product.jpg');
     return patchInventoryItem(item.id, data);
   };
-  const generateOne = async (item) => {
-    if (productImage(item) && !window.confirm(`Replace the picture of "${item.name}" with one made from its 3D model?`)) return;
+  // An item that already has a picture asks first: the new one replaces it for good
+  const generateOne = (item) => (productImage(item) ? setConfirm({ kind: 'picture', item }) : makePicture(item));
+  const makePicture = async (item) => {
     setRendering({ id: item.id });
     try { await renderAndUpload(item); await fetchItems(); setNotice(`New picture for "${item.name}".`); }
     catch { setNotice(`Could not make a picture of "${item.name}" from its 3D model.`); }
@@ -1520,11 +1645,68 @@ export default function InventoryDashboard() {
     await fetchItems();
     setNotice(failed ? `${failed} of ${todo.length} pictures could not be made.` : `${todo.length} pictures made.`);
   };
-  const archive = async (item) => {
-    if (!window.confirm(`Archive "${item.name}"? It leaves the shop, 3D Studio and AI Designer. Past orders and saved designs keep it, and you can restore it any time.`)) return;
-    await deleteInventoryItem(item.id); await fetchItems(); setNotice(`"${item.name}" archived.`);
+  // Archive asks first (it changes the shop at once); Restore doesn't (it's safe). Both offer Undo afterwards,
+  // and the Undo itself doesn't ask again: it only reverses what was just done.
+  const errorText = (err, what) => err.response?.data?.error || err.response?.data?.detail
+    || (err.response ? `Could not ${what}. Try again.` : `Could not ${what}: no connection to the server.`);
+  // Archive and Delete permanently both open with "where is it used?" (GET inventory/:id/usage/)
+  const askWithUsage = (kind, item) => {
+    setConfirm({ kind, item });
+    setUsage({ forId: null, data: null, error: null });
+    getInventoryUsage(item.id)
+      .then(data => setUsage({ forId: item.id, data, error: null }))
+      .catch(err => setUsage({ forId: item.id, data: null, error: err.message }));
   };
-  const restore = async (item) => { await restoreInventoryItem(item.id); await fetchItems(); setNotice(`"${item.name}" is back in the shop.`); };
+  const archive = (item) => askWithUsage('archive', item);
+  const deleteForever = (item) => askWithUsage('forever', item);
+  const doDeleteForever = async (item) => {
+    try {
+      await deleteInventoryItemForever(item.id, item.name);
+      await fetchItems();
+      fetchModels();   // a 3D model only this item used can now be deleted from the picker
+      setNotice(`"${item.name}" was deleted for good. The Activity Log keeps a record of it.`);
+      return true;
+    } catch (err) {
+      // Something started using it meanwhile: the dialog turns into the "can't be deleted" one
+      if (err.status === 409 && err.usage) { setUsage({ forId: item.id, data: err.usage, error: null }); return false; }
+      setNotice({ text: err.status ? err.message : `Could not delete "${item.name}": no connection to the server.`, tone: 'error' });
+      return true;
+    }
+  };
+  const doArchive = async (item, reason = '') => {
+    try {
+      await deleteInventoryItem(item.id, reason);
+      await fetchItems();
+      setNotice({ text: `"${item.name}" archived. It's no longer in the shop.`, undo: () => restore(item) });
+      return true;
+    } catch (err) {
+      setNotice({ text: errorText(err, `archive "${item.name}"`), tone: 'error' });
+      return false;
+    }
+  };
+  const restore = async (item) => {
+    try {
+      await restoreInventoryItem(item.id);
+      await fetchItems();
+      setNotice({ text: `"${item.name}" is back in the shop.`, undo: () => doArchive(item) });
+    } catch (err) {
+      setNotice({ text: errorText(err, `restore "${item.name}"`), tone: 'error' });
+    }
+  };
+  const runConfirm = async ({ reason }) => {
+    setConfirmBusy(true);
+    if (confirm.kind === 'forever') {
+      const done = await doDeleteForever(confirm.item);
+      setConfirmBusy(false);
+      if (done) setConfirm(null);
+      return;
+    }
+    if (confirm.kind === 'archive') await doArchive(confirm.item, reason);
+    else if (confirm.kind === 'picture') { setConfirm(null); setConfirmBusy(false); makePicture(confirm.item); return; }
+    else await runDeleteModel(confirm.option);
+    setConfirmBusy(false);
+    setConfirm(null);
+  };
 
   // The same actions serve the desktop table and the phone cards
   const rowActions = (item) => (item.is_active ? (
@@ -1546,11 +1728,27 @@ export default function InventoryDashboard() {
       ]} />
     </>
   ) : (
-    <button type="button" onClick={() => restore(item)}
-      className="h-10 px-3 rounded-lg border border-emerald-200 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5">
-      <ArchiveRestore size={15} /> Restore
-    </button>
+    <>
+      <button type="button" onClick={() => restore(item)}
+        className="h-10 px-3 rounded-lg border border-emerald-200 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5">
+        <ArchiveRestore size={15} /> Restore
+      </button>
+      {isOwner && <RowMenu label={item.name} actions={[
+        { text: 'Delete permanently', Icon: Trash2, onSelect: () => deleteForever(item), danger: true },
+      ]} />}
+    </>
   ));
+  // Under an archived item's name: when, by whom, why
+  const archivedLine = (item) => {
+    const info = archivedInfo[String(item.id)];
+    if (item.is_active || !info) return null;
+    return (
+      <span className="mt-1 block text-[12px] text-slate-500 leading-snug">
+        Archived {new Date(info.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} by {info.by}
+        {info.reason && <> · <i>{info.reason}</i></>}
+      </span>
+    );
+  };
 
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
@@ -1626,7 +1824,19 @@ export default function InventoryDashboard() {
         </div>
       </div>
 
-      {notice && <p role="status" className="m-0 mb-4 text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5">{notice}</p>}
+      {shownNotice && (
+        <div role={shownNotice.tone === 'error' ? 'alert' : 'status'}
+          className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold rounded-xl px-4 py-2.5 border ${shownNotice.tone === 'error'
+            ? 'text-red-800 bg-red-50 border-red-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>
+          <span className="flex-1 min-w-0">{shownNotice.text}</span>
+          {shownNotice.undo && (
+            <button type="button" onClick={() => { const undo = shownNotice.undo; setNotice(''); undo(); }}
+              className="h-8 px-3 rounded-lg border border-emerald-300 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:bg-emerald-100/60">
+              <Undo2 size={14} /> Undo
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
         {loading ? <p className="m-0 p-10 text-center text-slate-500">Loading inventory…</p>
@@ -1666,6 +1876,7 @@ export default function InventoryDashboard() {
                             <CategoryChip item={item} />
                             {!item.model_file && <span className="text-[11px] text-slate-500">Shop only, no 3D model</span>}
                           </span>
+                          {archivedLine(item)}
                         </div>
                       </div>
                     </td>
@@ -1686,6 +1897,7 @@ export default function InventoryDashboard() {
                     <div className="min-w-0 flex-1">
                       <p className="m-0 text-[15px] font-bold text-slate-900 leading-snug">{item.name}</p>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5"><CategoryChip item={item} /></span>
+                      {archivedLine(item)}
                     </div>
                     <div className="text-right shrink-0">
                       <p className="m-0 font-bold text-slate-900 tabular-nums">{peso(item.unit_price)}</p>
@@ -1711,6 +1923,110 @@ export default function InventoryDashboard() {
           modelOptions={modelOptions} modelSpace={modelSpace} onModelUploaded={modelUploaded} onDeleteModel={deleteModel} />
       )}
       {stockFor && <StockDialog item={stockFor} onClose={() => { setStockFor(null); fetchItems(); }} onSaved={setNotice} />}
+      {confirm?.kind === 'archive' && (
+        <ArchiveConfirm item={confirm.item} usage={usage.forId === confirm.item.id ? usage : null} busy={confirmBusy}
+          onConfirm={runConfirm} onCancel={closeConfirm} />
+      )}
+      {confirm?.kind === 'forever' && (
+        <DeleteForeverConfirm item={confirm.item} usage={usage.forId === confirm.item.id ? usage : null} busy={confirmBusy}
+          onConfirm={runConfirm} onCancel={closeConfirm} />
+      )}
+      {confirm?.kind === 'picture' && (
+        <ConfirmDialog open title={`Replace the picture of “${confirm.item.name}”?`} tone="primary" confirmLabel="Make new picture"
+          onConfirm={runConfirm} onCancel={closeConfirm}>
+          A new picture is made from its 3D model and replaces the current one in the shop. The current picture
+          can’t be brought back.
+        </ConfirmDialog>
+      )}
+      {confirm?.kind === 'model' && (
+        <ConfirmDialog open title={`Delete the 3D model “${confirm.option.label}”?`} confirmLabel="Delete model" busy={confirmBusy}
+          onConfirm={runConfirm} onCancel={closeConfirm}>
+          It’s removed from the server for good and its space is freed. No item uses it, so nothing in the shop or the
+          Studio changes. To use it again, upload the file again.
+        </ConfirmDialog>
+      )}
     </div>
+  );
+}
+
+/* Delete permanently (owner, archived items). Blocked while anything uses the item: receipts, reports, reviews and
+   customers' saved gardens must keep its name and picture. Otherwise: what goes, and type the name to confirm. */
+function DeleteForeverConfirm({ item, usage, busy, onConfirm, onCancel }) {
+  const u = usage?.data;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const name = item.name.trim().replace(/\s+/g, ' ');
+  if (!usage || usage.error) {
+    return (
+      <ConfirmDialog open title={`Delete “${name}” permanently?`} confirmLabel={null} cancelLabel="Close" onCancel={onCancel}>
+        {!usage
+          ? <p className="m-0 flex items-center gap-2 text-slate-500"><Loader2 size={15} className="animate-spin" /> Checking whether anything still uses it…</p>
+          : <p className="m-0 text-amber-800">Couldn’t check whether anything uses it ({usage.error}), so it can’t be deleted right now. Try again in a moment.</p>}
+      </ConfirmDialog>
+    );
+  }
+  if (u.in_use) {
+    const uses = [
+      u.orders.total > 0 && plural(u.orders.total, 'order'),
+      u.reviews > 0 && plural(u.reviews, 'customer review'),
+      u.designs > 0 && plural(u.designs, 'saved design'),
+      u.design_versions > 0 && plural(u.design_versions, 'reviewed design version'),
+    ].filter(Boolean);
+    return (
+      <ConfirmDialog open title={`“${name}” can’t be deleted`} confirmLabel={null} cancelLabel="Close" onCancel={onCancel}>
+        <p className="m-0">It’s still used in:</p>
+        <ul className="mt-1.5 mb-0 pl-5 space-y-0.5 font-semibold text-slate-800">{uses.map(t => <li key={t}>{t}</li>)}</ul>
+        <p className="mt-3 mb-0">
+          Receipts, sales reports, reviews and customers’ saved gardens need its name and picture, so it stays
+          archived. That’s safe: archived items aren’t in the shop, the 3D Studio or the AI Designer.
+        </p>
+      </ConfirmDialog>
+    );
+  }
+  return (
+    <ConfirmDialog open title={`Delete “${name}” permanently?`} confirmLabel="Delete permanently" busy={busy}
+      requireText={name} onConfirm={onConfirm} onCancel={onCancel}>
+      <p className="m-0">Nothing uses it: no orders, reviews or saved designs. This removes:</p>
+      <ul className="mt-1.5 mb-0 pl-5 space-y-0.5">
+        <li>the item and its picture</li>
+        <li>its stock history ({plural(u.stock_moves, 'record')}{u.stock.quantity ? `, ${u.stock.quantity} still counted in stock` : ''})</li>
+        <li>it from any customer’s saved cart</li>
+      </ul>
+      <p className="mt-3 mb-0 font-semibold text-red-700">This can’t be undone. The Activity Log keeps a note of its name, category and price.</p>
+    </ConfirmDialog>
+  );
+}
+
+/* Archive: what happens, and what still points at the item (warnings only: archiving keeps every record) */
+function ArchiveConfirm({ item, usage, busy, onConfirm, onCancel }) {
+  const u = usage?.data;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const notes = u ? [
+    u.orders.open > 0 && `${plural(u.orders.open, 'open order')} include${u.orders.open === 1 ? 's' : ''} it. ${u.orders.open === 1 ? 'It' : 'They'} will still be packed and delivered.`,
+    u.stock.quantity > 0 && `${plural(u.stock.quantity, item.category === 'plant' ? 'plant' : 'unit')} (${peso(u.stock.value)}) still in stock. The stock and its history are kept, but it leaves the stock value total.`,
+    u.designs > 0 && `${plural(u.designs, 'saved design')} use${u.designs === 1 ? 's' : ''} it. ${u.designs === 1 ? 'It keeps' : 'They keep'} it as saved.`,
+  ].filter(Boolean) : [];
+  return (
+    <ConfirmDialog open title={`Archive “${item.name}”?`} confirmLabel="Archive item" busy={busy}
+      reason={{ label: 'Reason (optional, saved in the Activity Log)', placeholder: 'e.g. Supplier stopped it, seasonal, replaced' }}
+      onConfirm={onConfirm} onCancel={onCancel}>
+      <ul className="m-0 pl-5 space-y-1">
+        <li>It leaves the shop, the 3D Studio and the AI Designer right away.</li>
+        <li>Past orders, reviews and saved designs keep its name and picture.</li>
+        <li>You can restore it from <b>Archived</b> any time.</li>
+      </ul>
+      {!usage ? (
+        <p className="mt-3 mb-0 flex items-center gap-2 text-[13.5px] text-slate-500"><Loader2 size={15} className="animate-spin" /> Checking where it’s used…</p>
+      ) : usage.error ? (
+        <p className="mt-3 mb-0 text-[13.5px] text-amber-800">Couldn’t check where it’s used ({usage.error}). You can still continue.</p>
+      ) : notes.length > 0 && (
+        <ul className="mt-3 mb-0 list-none p-0 space-y-2">
+          {notes.map(text => (
+            <li key={text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" /><span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </ConfirmDialog>
   );
 }

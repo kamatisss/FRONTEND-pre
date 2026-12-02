@@ -50,7 +50,7 @@ export default function SettingOutPlan({ data, gardenPlan }) {
           ) : <rect x={0} y={0} width={W} height={L} fill={shapes.length ? '#e7d3b8' : '#f0fdf4'} />}
           {shapes.map((g, i) => (g.shape === 'ellipse'
             ? <ellipse key={i} cx={g.cx} cy={g.cz} rx={g.rx} ry={g.rz} fill="#bbf7d0" />
-            : <rect key={i} x={g.x0} y={g.z0} width={(g.x1 ?? 0) - (g.x0 ?? 0)} height={(g.z1 ?? 0) - (g.z0 ?? 0)} fill="#bbf7d0" />))}
+            : <rect key={i} x={g.x0} y={g.z0} width={(g.x1 ?? 0) - (g.x0 ?? 0)} height={(g.z1 ?? 0) - (g.z0 ?? 0)} rx={g.r || 0} ry={g.r || 0} fill="#bbf7d0" />))}
           {/* Paths from the customer's gates and doors */}
           {(gardenPlan?.paths || []).map((g, i) => (
             <rect key={`p${i}`} x={g.x0} y={g.z0} width={g.x1 - g.x0} height={g.z1 - g.z0} fill="#d6cfc2" />))}

@@ -22,6 +22,9 @@ const GROUPS = [
     ['materials_per_sqm', 'Garden soil, compost & mulch (beds)', '₱ / m²'],
     ['turf_per_sqm', 'New lawn: grass sod supplied & laid', '₱ / m²'],
   ] },
+  { title: 'Upgrades', note: 'Offered to customers whose design is fully planted with budget to spare. 0 = not offered.', fields: [
+    ['edging_per_m', 'Bed edging round the lawn beds, supplied & laid', '₱ / metre'],
+  ] },
   { title: 'Per project', note: null, fields: [
     ['mobilization_fee', 'Crew mobilisation & delivery', '₱'],
     ['design_fee_percent', 'Design & project management', '% of subtotal'],

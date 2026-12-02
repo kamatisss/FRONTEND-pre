@@ -16,7 +16,8 @@ import { lotPlantsToStudioItems } from '../data/sampleGarden';
 import { API_BASE_URL as API_ROOT } from '../config';
 import { plantBudgetFromAllIn, itemCostToCustomer, isSmallStone, layoutSpacing, layoutLayer, rockLimits, featureKind, featureLimits } from '../data/pricing';
 import ThreeGardenCanvas from './ThreeGardenCanvas';
-import { yardSummary, hasSurvey } from '../data/yardScene';
+import { yardSummary, hasSurvey, pavedAreas } from '../data/yardScene';
+import { isLawnGarden, lawnGardenMeasure } from '../data/plantBeds';
 import { useDesign } from '../context/DesignContext';
 import api, { getInventoryItems, getPricing, shareDesign, stopSharingDesign, downloadDesignProposal } from '../services/api';
 import { queuePreview } from '../data/designPreview';
@@ -120,6 +121,52 @@ const tagLayouts = (layouts, priceCtx) => layouts.map((d, i) => ({
   price_ctx: d.price_ctx || priceCtx,
   plants: (d.plants || []).map((p, j) => (p.uid ? p : { ...p, uid: `p${j}` })),
 }));
+// A fully planted design with budget to spare (backend garden_ai._upgrades): what the rest could add. The customer
+// chooses; bed edging is switched on here, bigger sizes and features are added in the 3D view.
+function UpgradeOptions({ design, installed, onToggleEdging }) {
+  const peso = (n) => `₱${Math.round(Number(n) || 0).toLocaleString()}`;
+  const left = Math.max(0, Number(design.target_budget) - Number(design.total_cost));
+  const edgingOn = !!design.garden_plan?.edging;
+  const busy = design.pricing === 'pending';
+  return (
+    <div role="group" aria-labelledby={`upgrades-${design.edit_id}`}
+      style={{ marginTop: '0.6rem', padding: '9px 10px', borderRadius: 8, background: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '0.74rem', lineHeight: 1.45, color: '#14532D' }}>
+      <div id={`upgrades-${design.edit_id}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 800 }}>
+        <Leaf size={12} aria-hidden="true" /> Fully planted · {peso(left)} of your budget to spare
+      </div>
+      <div style={{ color: '#166534', margin: '2px 0 6px' }}>
+        The beds hold all the plants they can at healthy spacing. If you like, the rest could go to:
+      </div>
+      {design.upgrades.filter(u => installed || u.kind === 'features').map(u => {
+        if (u.kind === 'edging') return (
+          <div key="edging" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+            <span><b>Bed edging</b> round the beds (about {u.metres} m): a clean line the mower follows.
+              {!edgingOn && <> About {peso(u.cost)}.</>}</span>
+            <button type="button" onClick={onToggleEdging} disabled={busy} aria-pressed={edgingOn}
+              style={{ flexShrink: 0, padding: '5px 10px', borderRadius: 8, border: '1px solid #16A34A', fontFamily: 'inherit', fontSize: '0.72rem', fontWeight: 700,
+                cursor: busy ? 'wait' : 'pointer', background: edgingOn ? '#16A34A' : '#fff', color: edgingOn ? '#fff' : '#15803D' }}>
+              {edgingOn ? <><Check size={12} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Added · Remove</> : 'Add edging'}
+            </button>
+          </div>
+        );
+        if (u.kind === 'specimen') return (
+          <div key="specimen" style={{ padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+            <b>Bigger plants:</b> {u.count} {u.count === 1 ? 'plant comes' : 'plants come'} in a larger, more mature size.
+            Tap one in the 3D view and choose <i>Bigger</i>.
+          </div>
+        );
+        if (u.kind === 'features') return (
+          <div key="features" style={{ padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+            <b>A garden feature</b> such as {u.names.join(', ')}{u.more > 0 ? ` and ${u.more} more` : ''}, from {peso(u.from)}.
+            Use <i>Add</i> above the 3D view.
+          </div>
+        );
+        return null;
+      })}
+    </div>
+  );
+}
+
 // What "Reset to AI design" brings back
 const ORIGINAL_FIELDS = ['plants', 'total_cost', 'plant_cost', 'plant_breakdown', 'cost_breakdown', 'cost_estimate', 'budget_use'];
 const snapshotOf = (l) => Object.fromEntries(ORIGINAL_FIELDS.map(k => [k, l[k]]));
@@ -444,8 +491,6 @@ export default function AIGardenDesigner() {
   const [lotLength, setLotLength] = useState(prefill?.lotLength || 10.0);
   const [preferredPlants, setPreferredPlants] = useState(prefill?.plantIds || []);
   const [plantQty, setPlantQty] = useState({});   // { plant id: how many } — only for amounts the customer set
-  // Groundcover over the beds between plants (backend groundcover.py): on by default, as landscapers plant
-  const [groundcoverOn, setGroundcoverOn] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [photoError, setPhotoError] = useState('');   // why the picked file can't be used (not a photo, too big…)
@@ -772,7 +817,7 @@ export default function AIGardenDesigner() {
     formData.append('lot_width', Number(lotW));
     formData.append('lot_length', Number(lotL));
     formData.append('preferred_plant_ids', JSON.stringify(preferredPlants));
-    formData.append('groundcover', groundcoverOn ? 'auto' : 'off');
+    formData.append('groundcover', 'off');   // every design is a lawn garden with mulched beds (backend 3b)
     formData.append('plant_qty', JSON.stringify(Object.entries(plantQty)
       .filter(([id]) => preferredPlants.includes(id)).map(([id, quantity]) => ({ id: Number(id), quantity }))));
     formData.append('features', JSON.stringify(Object.entries(featureQty).map(([id, quantity]) => ({ id: Number(id), quantity }))));
@@ -902,7 +947,14 @@ export default function AIGardenDesigner() {
         // The beds and lawn come along, so the Studio shows the same garden (dropped if the lot is resized)
         dimensions: { width: w, length: l, terrainType: 'flat', outline: survey.outline || null,
           sunFacing: surveyFacing(survey),   // the real sun path in the Studio (data/sunPath.js)
-          ...(design.garden_plan?.lawn && { gardenPlan: { ...design.garden_plan, newLawn: lawn !== 'keep' } }) },
+          // (a lawn garden has no lawn shape: its plan says so, and the Studio draws its beds cut for the young plants)
+          ...((design.garden_plan?.lawn || isLawnGarden(design.garden_plan)) && { gardenPlan: { ...design.garden_plan, newLawn: lawn !== 'keep' } }),
+          // The groundcover this design's budget covered (the Studio would otherwise cover every bed and the price
+          // would jump); none = mulched beds, as designed (a lawn garden never has any). The customer can cover all
+          // beds in the Studio.
+          ...((design.garden_plan?.lawn || isLawnGarden(design.garden_plan)) && ((design.groundcover || []).length
+            ? { groundcoverArea: design.groundcover.reduce((s, g) => s + (Number(g.area_sqm) || 0), 0) }
+            : { groundcoverOff: true })) },
         depthData: null,
         originalImageUrl: null,
         terrainHeight: 1.5,
@@ -971,13 +1023,20 @@ export default function AIGardenDesigner() {
     });
     (layout.groundcover || []).forEach(g => { counts[g.plant_id] = (counts[g.plant_id] || 0) + Math.round(Number(g.area_sqm) || 0); });
     const area = yardArea(ctx.survey, ctx.lot[0], ctx.lot[1]);   // the yard's own shape when it has one
+    // A lawn garden's lawn and bed edge follow its plants (the yard less their beds): measured again after every edit
+    const beds = ctx.install && isLawnGarden(layout.garden_plan)
+      ? lawnGardenMeasure(layout.plants, catalog, ctx.lot[0], ctx.lot[1], {
+        area, outline: ctx.survey?.outline || layout.garden_plan?.outline, paved: pavedAreas(ctx.survey), layoutSpacing })
+      : null;
     return {
       items: Object.entries(counts).map(([key, quantity]) => {
         const [pid, size] = key.split(':');
         return { product_id: Number(pid), quantity, ...(size && { size }) };
       }),
       area_sqm: area,
-      lawn_sqm: ctx.install ? Math.min(area, Number(layout.garden_plan?.lawn_area) || 0) : 0,
+      lawn_sqm: !ctx.install ? 0 : beds ? Math.min(area, beds.lawn) : Math.min(area, Number(layout.garden_plan?.lawn_area) || 0),
+      // Bed edging the customer added (an upgrade of a fully planted lawn garden), by the beds' edge as they are now
+      ...(beds && layout.garden_plan?.edging && { edging_m: beds.edge }),
       new_lawn: ctx.newLawn, scope: ctx.scope || 'makeover', install: ctx.install,
     };
   };
@@ -1029,12 +1088,19 @@ export default function AIGardenDesigner() {
     patchLayout(cur.edit_id, l => ({ plants: nextPlants, edited: true, original: l.original || snapshotOf(l), pricing: 'pending' }));
     reprice(cur.edit_id);
   };
+  // Bed edging round a fully planted lawn garden's beds (an upgrade the server offers): on/off, priced by the server
+  const toggleEdging = (id) => {
+    patchLayout(id, l => ({ garden_plan: { ...l.garden_plan, edging: !l.garden_plan?.edging }, pricing: 'pending' }));
+    reprice(id);
+  };
   const restoreOriginal = (id) => {
     clearTimeout(priceTimers.current[id]);
     priceSeq.current[id] = (priceSeq.current[id] || 0) + 1;   // drop any price still on its way
-    const switched = layoutsRef.current.find(l => l.edit_id === id)?.terms_switched;
-    patchLayout(id, l => (l.original ? { ...l.original, edited: false, original: null, pricing: switched ? 'pending' : 'ok', notes: [] } : {}));
-    if (switched) reprice(id);   // the AI's plants, priced on the terms the customer chose (installed / plants only)
+    const cur = layoutsRef.current.find(l => l.edit_id === id);
+    // Priced again when the terms changed (installed / plants only) or bed edging is on (kept through a reset)
+    const again = !!(cur?.terms_switched || cur?.garden_plan?.edging);
+    patchLayout(id, l => (l.original ? { ...l.original, edited: false, original: null, pricing: again ? 'pending' : 'ok', notes: [] } : {}));
+    if (again) reprice(id);   // the AI's plants, priced on the customer's terms and upgrades
     setTidyNote('');
     setTidyPreview(null);
     setMirrorNote('');
@@ -1220,7 +1286,7 @@ export default function AIGardenDesigner() {
     dimensions: { width: Number(lotWidth), length: Number(lotLength), ...(photoSetup && { photoCorners: photoSetup }),
       ...((layout.price_ctx?.survey?.items?.length || layout.price_ctx?.survey?.sun || layout.price_ctx?.survey?.outline
         || layout.price_ctx?.survey?.photo) && { siteSurvey: layout.price_ctx.survey }),
-      ...(layout.garden_plan?.lawn && { gardenPlan: { ...layout.garden_plan, newLawn: lawn !== 'keep' } }),
+      ...((layout.garden_plan?.lawn || isLawnGarden(layout.garden_plan)) && { gardenPlan: { ...layout.garden_plan, newLawn: lawn !== 'keep' } }),
       ...(layout.groundcover?.length && { groundcover: layout.groundcover }),
       // The customer moved, turned or removed things after the AI designed it
       ...(layout.edited && { editedByCustomer: true, customerEdits: {
@@ -1454,7 +1520,7 @@ export default function AIGardenDesigner() {
         : 'We choose from our whole catalog',
       note: compatibilityWarnings.length ? `${compatibilityWarnings.length} compatibility note${compatibilityWarnings.length > 1 ? 's' : ''}: the layout keeps those plants apart.` : null },
     { step: 3, label: 'Extras', value: [
-      groundcoverOn ? 'groundcover between plants' : 'mulched beds',
+      'lawn garden',
       featureCount ? `${featureCount} kind${featureCount > 1 ? 's' : ''} of garden feature` : 'no garden features',
     ].join(' · ').replace(/^./, c => c.toUpperCase()) },
   ];
@@ -2213,23 +2279,6 @@ export default function AIGardenDesigner() {
                     )}
                   </div>
                   {/* Garden features: seating and accent rocks, placed before any plant */}
-                  {inventory.some(i => i.is_groundcover && Number(i.stock_quantity) > 0) && (
-                    <div style={{ marginTop: '1.5rem' }}>
-                      <label style={styles.sectionLabel}>Groundcover in the beds</label>
-                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
-                        border: `1.5px solid ${groundcoverOn ? '#6EE7B7' : '#E2E8F0'}`, background: groundcoverOn ? '#ECFDF5' : '#fff' }}>
-                        <input type="checkbox" checked={groundcoverOn} onChange={e => setGroundcoverOn(e.target.checked)}
-                          style={{ width: 18, height: 18, marginTop: 2, accentColor: '#059669', flexShrink: 0 }} />
-                        <span style={{ fontSize: '0.8rem', color: '#334155', lineHeight: 1.5 }}>
-                          <b>Fill the beds between plants with groundcover</b> (recommended). Plants are spaced for their grown size;
-                          groundcover such as {inventory.filter(i => i.is_groundcover).slice(0, 2).map(i => i.name.split(' (')[0]).join(' or ')} covers the
-                          soil between them within about a year, with a shade-loving one under the trees. Fewer weeds, no bare soil.
-                          Priced per m²; switch it off for mulched beds.
-                        </span>
-                      </label>
-                    </div>
-                  )}
-
                   {featureItems.length > 0 && (
                     <div style={{ marginTop: '1.5rem' }}>
                       <label style={styles.sectionLabel}>Garden Features <span style={{ color: '#94A3B8', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
@@ -2692,7 +2741,7 @@ export default function AIGardenDesigner() {
                               ))}
                             </div>
                           )}
-                          {groundMode === 'design' && activeLayout.garden_plan?.lawn && (
+                          {groundMode === 'design' && (activeLayout.garden_plan?.lawn || isLawnGarden(activeLayout.garden_plan)) && (
                             <LawnLookSelect value={lawnLook} onChange={setLawnLook} touch={touch} short={phone} />
                           )}
                           <SunControl value={sunView} onChange={setSunView} touch={touch} phone={phone} up={false}
@@ -2989,6 +3038,9 @@ export default function AIGardenDesigner() {
                                 ...(underUsed(design) ? { background: '#FFFBEB', border: '1px solid #FDE68A', color: '#78350F' } : { color: '#64748B' }) }}>
                                 <Info size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />{design.budget_note}
                               </div>
+                            )}
+                            {design.room_left > 0 && design.upgrades?.some(u => (design.price_ctx?.install ?? install) || u.kind === 'features') && (
+                              <UpgradeOptions design={design} installed={!!(design.price_ctx?.install ?? install)} onToggleEdging={() => toggleEdging(design.edit_id)} />
                             )}
                             {(design.plant_breakdown || []).length > 0 && (
                               <button type="button" onClick={() => toggleBreakdown(design.edit_id)} aria-expanded={open}

@@ -45,8 +45,15 @@ const BookingMilestoneTracker = ({ booking }) => {
                 <AlertTriangle size={20} style={{ color: '#EF4444', flexShrink: 0 }} />
                 <div>
                     <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#991B1B' }}>Booking Cancelled</h4>
+                    {/* Why: the office's reason, or that the customer cancelled it themselves */}
+                    {booking.cancel_reason && booking.cancel_reason !== 'Cancelled by the customer' && (
+                        <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#7F1D1D', fontWeight: 600 }}>
+                            Reason: {booking.cancel_reason}
+                        </p>
+                    )}
                     <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#B91C1C' }}>
-                        This booking has been cancelled. If you need any assistance, please create a new booking request.
+                        {booking.cancel_reason === 'Cancelled by the customer' ? 'You cancelled this booking. ' : 'This booking has been cancelled. '}
+                        If you need any assistance, please create a new booking request.
                     </p>
                 </div>
             </div>
@@ -624,7 +631,7 @@ const MyBookings = () => {
                 });
                 if (res.ok) {
                     // The booking is kept as Cancelled (our team is told); it no longer disappears
-                    setBookings(prevBookings => prevBookings.map(b => (b.id === bookingId ? { ...b, status: 'Cancelled' } : b)));
+                    setBookings(prevBookings => prevBookings.map(b => (b.id === bookingId ? { ...b, status: 'Cancelled', cancel_reason: 'Cancelled by the customer' } : b)));
                 } else {
                     const d = await res.json().catch(() => ({}));
                     alert(d.error || "Failed to cancel booking.");

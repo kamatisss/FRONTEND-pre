@@ -124,7 +124,7 @@ export default function LotSizePanel({ showGrid = false, onToggleGrid, lawnLook 
         </div>
       )}
 
-      {ground?.available && (
+      {ground?.on && (   /* only an older design that still has groundcover: switch it off for mulched beds */
         <label style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, minHeight: 44,
           padding: '8px 12px', borderRadius: 12, border: '1px solid #E5E7EB', marginBottom: 14, cursor: 'pointer' }}>
           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -134,6 +134,7 @@ export default function LotSizePanel({ showGrid = false, onToggleGrid, lawnLook 
             <span style={{ fontSize: 11.5, color: '#6B7280', lineHeight: 1.4 }}>
               Your plants sit in beds; groundcover fills the soil between them (a shade one under trees).
               {ground.bedArea >= 1 ? ` Beds now: about ${Math.round(ground.bedArea)} m².` : ' Place some plants first.'} Off = mulched beds.
+              {ground.partial && ` Covering ${Math.round(ground.coverArea)} m² as your AI design's budget allowed (Project Summary: cover all beds).`}
             </span>
           </span>
           <input type="checkbox" checked={ground.on} style={{ width: 20, height: 20, accentColor: '#059669', flexShrink: 0, marginTop: 2 }}

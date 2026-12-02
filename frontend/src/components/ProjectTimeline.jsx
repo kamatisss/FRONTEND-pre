@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Check, CalendarClock, History } from 'lucide-react';
+import { useState } from 'react';
+import { Check, CalendarClock } from 'lucide-react';
 
 /* Project progress in the office's job panel (BookingQueue drawer).
    Two measures, shown side by side and never merged (BACKEND project_board.py):
      • Office stage: the project tracker's pipeline status and its %, moved by the office;
      • Crew stages: site preparation, installation, final inspection, completed by the crew.
-   Plus the target end date (drives the "Overdue" flag on the Projects page) and the project history. */
+   Plus the target end date (drives the "Overdue" flag on the Projects page). The full history (project and
+   booking together) is the History section of the job panel (BookingQueue BookingHistory). */
 
 const CREW_STAGES = [
   ['site_prep', 'Site preparation'],
@@ -13,9 +14,7 @@ const CREW_STAGES = [
   ['final_inspection', 'Final inspection'],
 ];
 const OPEN = ['Pending', 'Preparing', 'Installing', 'For Review'];
-const SHOWN = 5;
 
-const when = (iso) => new Date(iso).toLocaleString('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function Bar({ pct, tone = 'bg-blue-600' }) {
   return (
@@ -30,26 +29,13 @@ export function Bar({ pct, tone = 'bg-blue-600' }) {
 
 export default function ProjectTimeline({ api, authHeaders, toast, booking, onChanged }) {
   const t = booking.tracker;
-  const [detail, setDetail] = useState(null);
   const [end, setEnd] = useState(t?.estimated_end_date || '');
   const [saving, setSaving] = useState(false);
-  const [all, setAll] = useState(false);
 
   // A fresh copy of the booking resets the box to the saved date
   const saved = t?.estimated_end_date || '';
   const [seenSaved, setSeenSaved] = useState(saved);
   if (saved !== seenSaved) { setSeenSaved(saved); setEnd(saved); }
-
-  // History lives on the tracker detail only (the booking carries a summary)
-  useEffect(() => {
-    if (!t?.id) return undefined;
-    let live = true;
-    fetch(`${api}/projects/${t.id}/`, { headers: authHeaders })
-      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => { if (live) setDetail(d); })
-      .catch(() => { if (live) setDetail({ failed: true }); });
-    return () => { live = false; };
-  }, [api, authHeaders, t?.id, t?.status, t?.estimated_end_date]);
 
   const done = new Set((booking.project_milestones || []).filter(m => m.completion_pct >= 100).map(m => m.phase));
   const crewDone = CREW_STAGES.filter(([id]) => done.has(id)).length;
@@ -74,7 +60,6 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
     }
   };
 
-  const logs = detail?.history_logs || [];
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -119,35 +104,6 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
         </div>
       )}
 
-      {t && (
-        <div>
-          <p className="m-0 mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400"><History size={12} /> Project history</p>
-          {!detail ? <div className="h-12 rounded-xl bg-slate-50 animate-pulse" />
-            : detail.failed ? <p className="m-0 text-xs text-slate-500">Could not load the history.</p>
-            : !logs.length ? <p className="m-0 text-xs text-slate-500">No changes recorded yet.</p>
-            : (
-              <>
-                <ol className="m-0 p-0 list-none space-y-2.5">
-                  {(all ? logs : logs.slice(0, SHOWN)).map(log => (
-                    <li key={log.id} className="flex gap-3 text-xs">
-                      <span className="w-2 h-2 rounded-full bg-slate-300 mt-1.5 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="m-0 font-semibold text-slate-700">{log.remarks || log.status_display}</p>
-                        <p className="m-0 text-slate-500">{log.status_display} · {log.trigger_user_name || 'System'} · {when(log.timestamp)}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                {logs.length > SHOWN && (
-                  <button type="button" onClick={() => setAll(v => !v)}
-                    className="mt-2 text-xs font-bold text-emerald-700 bg-transparent border-none p-0 cursor-pointer">
-                    {all ? 'Show less' : `Show all ${logs.length}`}
-                  </button>
-                )}
-              </>
-            )}
-        </div>
-      )}
     </div>
   );
 }

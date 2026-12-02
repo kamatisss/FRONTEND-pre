@@ -13,6 +13,9 @@ import { downloadWithAuth } from './ui/download';
 import { esc, openPrintWindow, printedAt } from './ui/printWindow';
 import ProgressPhotos from './ProgressPhotos';
 import ProjectTimeline from './ProjectTimeline';
+import ConfirmDialog from './ui/ConfirmDialog';
+import AddressPicker from './AddressPicker';
+import { addressReady, toPayload, firstError } from '../data/address';
 
 import { OfficeDesignApproval } from './DesignApproval';
 /* Staff bookings, organised as work queues plus a weekly dispatch calendar.
@@ -210,35 +213,28 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
   }, [api, authHeaders, view, queue, q, service, from, to, page, allStamp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ── Actions (shared by rows and the side panel) ── */
-  const setStatus = async (booking, status) => {
-    const paid = booking.tracker ? booking.tracker.amount_paid : 0;
-    const ask = {
-      Cancelled: paid > 0
-        ? `Cancel booking #${booking.id}? The customer has paid ${peso(paid)}; refund it in PayMongo.`
-        : `Cancel booking #${booking.id}? The customer will see it as cancelled.`,
-      Finished: booking.tracker?.remaining_balance > 0
-        ? `${peso(booking.tracker.remaining_balance)} is still unpaid. Approve and close booking #${booking.id} anyway?`
-        : null,
-    }[status];
-    if (ask && !window.confirm(ask)) return false;
-    let note = '';
-    if (status === 'Installing') {
-      const reply = window.prompt(`Send booking #${booking.id} back to the crew. What still needs doing? (They get this in their notification and email.)`, '');
-      if (reply === null) return false;
-      note = reply.trim();
-    }
+  // Every status change asks first (StatusDialog): confirm, cancel (reason required), approve & close
+  // (checklist), send back (note required). setStatus resolves true once it's done, false if called off,
+  // so the rows and the side panel keep their simple `await onStatus(b, status)`.
+  const [ask, setAsk] = useState(null);   // { booking, status, resolve }
+  const setStatus = (booking, status) => new Promise(resolve => setAsk({ booking, status, resolve }));
+  const endAsk = (done) => { ask?.resolve(done); setAsk(null); };
+
+  const doStatus = async (booking, status, { reason = '', note = '' } = {}) => {
     setBusy(true);
     try {
       const r = await fetch(`${api}/bookings/${booking.id}/update_status/`, {
-        method: 'PATCH', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ status, note }),
+        method: 'PATCH', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ status, reason, note }),
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok) {
+        const links = d.withdrawn_requests ? ` ${d.withdrawn_requests} open payment link${d.withdrawn_requests === 1 ? ' was' : 's were'} cancelled.` : '';
         toast({
           Preparing: `Booking #${booking.id} confirmed. Next: assign a crew.`,
           Finished: `Booking #${booking.id} signed off. The customer can now leave a review.`,
           Installing: `Booking #${booking.id} sent back to the crew.`,
-          Cancelled: `Booking #${booking.id} cancelled.`,
+          Cancelled: `Booking #${booking.id} cancelled. The customer was told why.${links}`,
+          Pending: `Booking #${booking.id} reopened. It's back in “To confirm”.`,
         }[status] || `Booking #${booking.id}: ${status}.`);
         reload();
         setBusy(false);
@@ -482,7 +478,432 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
           onClose={() => { setOpen(null); if (urlOpen) update({ open: '' }); }} onStatus={setStatus} onChanged={reload}
           onOpenDesign={onOpenDesign} onOpenBilling={onOpenBilling} />
       )}
+      {ask && (
+        <StatusDialog key={`${ask.booking.id}-${ask.status}`} api={api} authHeaders={authHeaders} booking={ask.booking}
+          status={ask.status} busy={busy}
+          onConfirm={async (extra) => { if (await doStatus(ask.booking, ask.status, extra)) endAsk(true); }}
+          onCancel={() => { if (!busy) endAsk(false); }} />
+      )}
     </div>
+  );
+}
+
+/* ─── Status changes: one dialog per kind, the friction matching the risk ───────────────────────────
+   Preparing   confirm: when and where; the customer is told it's confirmed
+   Cancelled   a reason is required (the customer reads it); what happens to crew, payments and pay links
+   Finished    approve & close: a checklist (stages, photos, payment, problems the crew reported)
+   Installing  send back: a note for the crew is required
+   The server enforces the reason and the note too (update_status); the checklist is bookings/:id/checklist/. */
+const CANCEL_REASONS = ['Customer asked to cancel', 'Customer can’t be reached', 'Outside our service area',
+  'Duplicate booking', 'Weather or site not ready', 'Other'];
+
+function CheckRow({ ok, warn, children }) {
+  return (
+    <li className="flex gap-2.5 items-start">
+      <span className={`shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[12px] font-bold ${ok ? 'bg-emerald-100 text-emerald-700' : warn ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+        {ok ? '✓' : warn ? '!' : 'i'}
+      </span>
+      <span className="min-w-0">{children}</span>
+    </li>
+  );
+}
+
+function StatusDialog({ api, authHeaders, booking, status, busy, onConfirm, onCancel }) {
+  const b = booking;
+  const needsCheck = !['Preparing', 'Pending'].includes(status);   // confirm and reopen need no checklist
+  const [check, setCheck] = useState(needsCheck ? null : {});
+  const [failed, setFailed] = useState(false);
+  const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    if (!needsCheck) return undefined;
+    let live = true;
+    fetch(`${api}/bookings/${b.id}/checklist/`, { headers: authHeaders })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(d => { if (live) setCheck(d); })
+      .catch(() => { if (live) { setFailed(true); setCheck({}); } });
+    return () => { live = false; };
+  }, [api, authHeaders, b.id, needsCheck]);
+
+  const when = `${fmtDay(b.scheduled_date, { weekday: 'long', month: 'long', day: 'numeric' })} · ${TIMES[b.preferred_time] || b.preferred_time || 'any time'}`;
+  const crew = check?.crew_names || b.assigned_crew_names || [];
+  const money = check?.money;
+  const loading = !check;
+  const loadingLine = <p className="m-0 mt-3 flex items-center gap-2 text-slate-500 text-[13.5px]"><RefreshCw size={14} className="animate-spin" /> Checking the booking…</p>;
+  const failLine = failed && <p className="m-0 mt-3 text-[13px] text-amber-800">Couldn’t load the details for this check. You can still go ahead.</p>;
+
+  if (status === 'Preparing') {
+    const past = daysFromToday(b.scheduled_date) < 0;
+    return (
+      <ConfirmDialog open tone="primary" title={`Confirm booking #${b.id}?`} confirmLabel="Confirm booking" busy={busy}
+        onConfirm={() => onConfirm({})} onCancel={onCancel}>
+        <ul className="m-0 p-0 list-none space-y-1.5">
+          <CheckRow ok>{SERVICES[b.service_type] || b.service_type} for <b>{b.customer_name}</b></CheckRow>
+          <CheckRow ok={!past} warn={past}>{when}{past && <b className="block text-amber-800">This date has already passed. Check the date with the customer first.</b>}</CheckRow>
+          <CheckRow ok={!!b.service_address} warn={!b.service_address}>{b.service_address || 'No address yet'}</CheckRow>
+          <CheckRow ok={!!b.design_details}>{b.design_details ? `Design: ${b.design_details.name || 'Garden design'}` : 'No design attached'}</CheckRow>
+        </ul>
+        <p className="mt-3 mb-0">The customer gets a notification that it’s confirmed. Next, assign a crew.</p>
+      </ConfirmDialog>
+    );
+  }
+
+  if (status === 'Cancelled') {
+    const ready = reason && (reason !== 'Other' || note.trim());
+    const told = reason ? (reason === 'Other' ? note.trim() : `${reason}${note.trim() ? ` — ${note.trim()}` : ''}`) : '';
+    return (
+      <ConfirmDialog open title={`Cancel booking #${b.id}?`} confirmLabel="Cancel booking" cancelLabel="Keep booking" busy={busy}
+        confirmDisabled={!ready} onConfirm={() => onConfirm({ reason, note })} onCancel={onCancel}>
+        <fieldset className="m-0 p-0 border-0">
+          <legend className="text-[13px] font-bold text-slate-600 mb-1.5">Why is it cancelled? <span className="text-red-600">*</span></legend>
+          <div className="grid gap-1.5">
+            {(check?.cancel_reasons || CANCEL_REASONS).map(r => (
+              <label key={r} className={`flex items-center gap-2.5 px-3 min-h-[40px] rounded-lg border cursor-pointer text-[14px] ${reason === r ? 'border-red-300 bg-red-50 text-red-900 font-semibold' : 'border-slate-200 text-slate-700'}`}>
+                <input type="radio" name="cancel-reason" value={r} checked={reason === r} onChange={() => setReason(r)} disabled={busy} className="accent-red-600 w-4 h-4" />
+                {r}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label htmlFor="cancel-note" className="block mt-3 text-[13px] font-bold text-slate-600 mb-1">
+          {reason === 'Other' ? <>Reason for the customer <span className="text-red-600">*</span></> : 'Message for the customer (optional)'}
+        </label>
+        <input id="cancel-note" type="text" value={note} onChange={e => setNote(e.target.value)} maxLength={250} disabled={busy}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+        {told && <p className="mt-2 mb-0 text-[13px] text-slate-500">The customer reads: “Your booking #{b.id} … was cancelled: {told}”</p>}
+        {loading ? loadingLine : (
+          <ul className="mt-3 mb-0 p-0 list-none space-y-1.5 text-[13.5px]">
+            {crew.length > 0 && <CheckRow>{crew.join(', ')} {crew.length === 1 ? 'is' : 'are'} told they no longer need to go.</CheckRow>}
+            {money?.paid > 0 && <CheckRow warn>The customer has paid <b>{peso(money.paid)}</b>. Refund it in PayMongo (or return the cash) and record it in billing.</CheckRow>}
+            {money?.open_requests?.length > 0 && <CheckRow warn>{money.open_requests.length} open payment link{money.open_requests.length === 1 ? '' : 's'} ({peso(money.open_requests.reduce((s, r) => s + r.amount, 0))}) will be cancelled, so they can’t be paid.</CheckRow>}
+            <CheckRow>The booking, its payments and history are kept.</CheckRow>
+          </ul>
+        )}
+        {failLine}
+      </ConfirmDialog>
+    );
+  }
+
+  if (status === 'Pending') {
+    // Reopen a cancelled booking: back to "To confirm"; the server unassigns the crew and tells the customer
+    const past = daysFromToday(b.scheduled_date) < 0;
+    const hadCrew = (b.assigned_crew_names || []).length > 0;
+    return (
+      <ConfirmDialog open tone="primary" title={`Reopen booking #${b.id}?`} confirmLabel="Reopen booking" busy={busy}
+        reason={{ label: 'Note for the customer (optional)', placeholder: 'e.g. Glad we could sort it out' }}
+        onConfirm={({ reason: msg }) => onConfirm({ note: msg })} onCancel={onCancel}>
+        <ul className="m-0 p-0 list-none space-y-1.5 text-[14px]">
+          {b.cancel_reason && <CheckRow>It was cancelled: <i>{b.cancel_reason}</i></CheckRow>}
+          <CheckRow ok>It goes back to <b>To confirm</b>. The customer is told it’s active again.</CheckRow>
+          {hadCrew && <CheckRow warn>{b.assigned_crew_names.join(', ')} {b.assigned_crew_names.length === 1 ? 'was' : 'were'} told not to go, so {b.assigned_crew_names.length === 1 ? 'they are' : 'they’re'} unassigned. Assign the crew again after you confirm.</CheckRow>}
+          {past && <CheckRow warn>Its date ({fmtDay(b.scheduled_date)}) has passed. Reschedule it after reopening.</CheckRow>}
+          <CheckRow>Payment links cancelled with the booking stay cancelled. Send new ones from billing if needed.</CheckRow>
+        </ul>
+      </ConfirmDialog>
+    );
+  }
+
+  if (status === 'Installing') {
+    return (
+      <ConfirmDialog open title={`Send booking #${b.id} back to the crew?`} confirmLabel="Send back" tone="primary" busy={busy}
+        confirmDisabled={!note.trim()} onConfirm={() => onConfirm({ note })} onCancel={onCancel}>
+        <label htmlFor="sendback-note" className="block text-[13px] font-bold text-slate-600 mb-1">What still needs doing? <span className="text-red-600">*</span></label>
+        <textarea id="sendback-note" rows={3} value={note} onChange={e => setNote(e.target.value)} maxLength={300} disabled={busy}
+          placeholder="e.g. Mulch the front bed and re-take the After photo"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+        <p className="mt-2 mb-0 text-[13px] text-slate-500">
+          {crew.length ? `${crew.join(', ')} get${crew.length === 1 ? 's' : ''} this in their notification.` : 'The assigned crew get this in their notification.'} The job moves back to “In the field”.
+        </p>
+      </ConfirmDialog>
+    );
+  }
+
+  // Finished: approve & close
+  const ph = check?.photos || {};
+  const stages = check?.stages;
+  return (
+    <ConfirmDialog open tone="primary" title={`Approve & close booking #${b.id}?`} confirmLabel="Approve & close" busy={busy}
+      onConfirm={() => onConfirm({})} onCancel={onCancel}>
+      {loading ? loadingLine : (
+        <ul className="m-0 p-0 list-none space-y-2 text-[14px]">
+          {stages && (
+            <CheckRow ok={!stages.missing.length} warn={stages.missing.length > 0}>
+              {stages.missing.length ? <>Crew stages not done: <b>{stages.missing.join(', ')}</b></> : `All crew stages done (${stages.done.join(', ')})`}
+            </CheckRow>
+          )}
+          {check?.photos && (
+            <CheckRow ok={ph.AFTER > 0} warn={!ph.AFTER}>
+              Photos: {ph.BEFORE} before · {ph.DURING} during · <b>{ph.AFTER} after</b>{!ph.AFTER && ' — no photo of the finished garden'}
+            </CheckRow>
+          )}
+          {money && (
+            <CheckRow ok={money.remaining <= 0} warn={money.remaining > 0}>
+              {money.remaining > 0 ? <><b>{peso(money.remaining)}</b> of {peso(money.total)} is still unpaid{money.open_requests.length ? ` (${money.open_requests.length} payment link${money.open_requests.length === 1 ? '' : 's'} open)` : ''}</> : `Fully paid (${peso(money.paid)})`}
+            </CheckRow>
+          )}
+          {check?.problems?.length > 0 && (
+            <CheckRow warn>
+              The crew reported: {check.problems.map(p => p.text).join(' · ')}
+            </CheckRow>
+          )}
+        </ul>
+      )}
+      {failLine}
+      <p className="mt-3 mb-0">The customer is told the project is complete and can leave a review. A portfolio draft is made from the photos.</p>
+    </ConfirmDialog>
+  );
+}
+
+/* ─── Reschedule: date, time and a reason (the customer and the crew are told it) ──────────────────
+   Shows the assigned crew's other jobs on the new day and refuses past or blocked days (the server checks too:
+   POST bookings/:id/reschedule/). */
+function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }) {
+  const b = booking;
+  const today = isoDay(new Date());
+  const [date, setDate] = useState(b.scheduled_date >= today ? b.scheduled_date : today);
+  // Older bookings keep a free-text time ("8:00 AM - 10:00 AM"): offer to keep it, so moving the date
+  // doesn't quietly change the time too (the server accepts the booking's own time unchanged)
+  const legacyTime = b.preferred_time && !TIMES[b.preferred_time] ? b.preferred_time : '';
+  const [time, setTime] = useState(TIMES[b.preferred_time] ? b.preferred_time : (legacyTime || 'anytime'));
+  const [reason, setReason] = useState('');
+  const [blocked, setBlocked] = useState(null);   // Set of YYYY-MM-DD
+  const [day, setDay] = useState(null);           // the new day's schedule
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch(`${api}/blackout-dates/`).then(r => (r.ok ? r.json() : [])).then(rows => setBlocked(new Set(rows.map(x => x.date))))
+      .catch(() => setBlocked(new Set()));
+  }, [api]);
+  useEffect(() => {
+    if (!date) return undefined;
+    let live = true;
+    fetch(`${api}/bookings/schedule/?from=${date}&to=${date}`, { headers: authHeaders })
+      .then(r => (r.ok ? r.json() : null)).then(d => { if (live) setDay(d); }).catch(() => { if (live) setDay(null); });
+    return () => { live = false; };
+  }, [api, authHeaders, date]);
+
+  const isPast = !!date && date < today;
+  const isBlocked = !!date && !!blocked?.has(date);
+  const unchanged = date === b.scheduled_date && time === b.preferred_time;
+  const crewIds = b.assigned_crew || [];
+  const busy = day ? crewIds.map(id => ({
+    name: (day.crew || []).find(c => c.id === id)?.name || 'Crew member',
+    jobs: (day.bookings || []).filter(x => x.id !== b.id && x.crew.includes(id) && OPEN.includes(x.status)).length,
+  })) : [];
+
+  const save = async () => {
+    setSaving(true); setError('');
+    try {
+      const r = await fetch(`${api}/bookings/${b.id}/reschedule/`, {
+        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scheduled_date: date, preferred_time: time, reason }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setError(firstError(d)); setSaving(false); return; }
+      toast(`Booking #${b.id} moved to ${fmtDay(date)}. The customer and the crew were told why.`);
+      if (d.crew_busy?.length) toast(`${d.crew_busy.map(c => c.name).join(', ')} already ${d.crew_busy.length === 1 ? 'has' : 'have'} other jobs that day.`, 'error');
+      onDone(d);
+    } catch {
+      setError('Network error. Please try again.');
+      setSaving(false);
+    }
+  };
+
+  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40';
+  return (
+    <ConfirmDialog open tone="primary" title={`Reschedule booking #${b.id}`} confirmLabel="Move booking" busy={saving}
+      confirmDisabled={!date || isPast || isBlocked || unchanged || !reason.trim()} onConfirm={save} onCancel={onCancel}>
+      <p className="m-0 mb-3 text-[13.5px]">Now: <b>{fmtDay(b.scheduled_date, { weekday: 'long', month: 'long', day: 'numeric' })}</b> · {TIMES[b.preferred_time] || b.preferred_time || 'Any time'}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="rs-date" className="block text-[13px] font-bold text-slate-600 mb-1">New date</label>
+          <input id="rs-date" type="date" min={today} value={date} onChange={e => setDate(e.target.value)} disabled={saving} className={input} />
+        </div>
+        <div>
+          <label htmlFor="rs-time" className="block text-[13px] font-bold text-slate-600 mb-1">Time</label>
+          <select id="rs-time" value={time} onChange={e => setTime(e.target.value)} disabled={saving} className={`${input} bg-white`}>
+            {legacyTime && <option value={legacyTime}>Keep {legacyTime}</option>}
+            {Object.entries(TIMES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+      {isPast && <p className="m-0 mt-2 text-[13px] text-red-700">Pick today or a later date.</p>}
+      {isBlocked && <p className="m-0 mt-2 text-[13px] text-red-700">That day is blocked in Availability.</p>}
+      {unchanged && !isPast && <p className="m-0 mt-2 text-[13px] text-slate-500">Pick a different date or time.</p>}
+      {crewIds.length > 0 && date && !isPast && (
+        <ul className="mt-3 mb-0 p-0 list-none space-y-1.5 text-[13.5px]">
+          {!day ? <li className="text-slate-500">Checking the crew’s day…</li> : busy.map(c => (
+            <CheckRow key={c.name} ok={!c.jobs} warn={c.jobs > 0}>
+              {c.name}: {c.jobs ? `${c.jobs} other job${c.jobs === 1 ? '' : 's'} that day` : 'free that day'}
+            </CheckRow>
+          ))}
+        </ul>
+      )}
+      <label htmlFor="rs-reason" className="block mt-3 text-[13px] font-bold text-slate-600 mb-1">Why is it moving? <span className="text-red-600">*</span></label>
+      <input id="rs-reason" type="text" value={reason} onChange={e => setReason(e.target.value)} maxLength={200} disabled={saving}
+        placeholder="e.g. The plants arrive a day late" className={input} />
+      <p className="m-0 mt-2 text-[13px] text-slate-500">The customer and the assigned crew get the new date and this reason.</p>
+      {error && <p role="alert" className="m-0 mt-2 text-[13px] font-semibold text-red-700">{error}</p>}
+    </ConfirmDialog>
+  );
+}
+
+/* ─── Edit the booking's details: contact number, customer notes, address (with its map pin) ──────
+   Plain PATCH bookings/:id/ (office): each change is logged; a new address is sent to the crew and customer. */
+function DetailsEditor({ api, authHeaders, booking, toast, onSaved, onCancel }) {
+  const b = booking;
+  const startAddress = b.address_detail?.city_code
+    ? { city_code: b.address_detail.city_code, barangay_code: b.address_detail.barangay_code, street: b.address_detail.street || '',
+        landmark: b.address_detail.landmark || '', lat: b.address_detail.lat ?? b.site_lat, lng: b.address_detail.lng ?? b.site_lng, source: 'pin' }
+    : null;
+  const [contact, setContact] = useState(b.contact_number || '');
+  const [notes, setNotes] = useState(b.notes || '');
+  const [address, setAddress] = useState(startAddress);
+  const [editAddress, setEditAddress] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const addressChanged = editAddress && JSON.stringify(address && toPayload(address)) !== JSON.stringify(startAddress && toPayload(startAddress));
+  const workStarted = ['Installing', 'For Review'].includes(b.status);
+
+  const save = async (e) => {
+    e.preventDefault();
+    const changes = {};
+    if (contact.trim() !== (b.contact_number || '')) changes.contact_number = contact.trim();
+    if (notes !== (b.notes || '')) changes.notes = notes;
+    if (addressChanged) {
+      if (!addressReady(address)) { setError('Finish the address: town, barangay, street and the map pin.'); return; }
+      changes.address = toPayload(address);
+    }
+    if (!Object.keys(changes).length) { onCancel(); return; }
+    setSaving(true); setError('');
+    try {
+      const r = await fetch(`${api}/bookings/${b.id}/`, {
+        method: 'PATCH', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setError(firstError(d)); setSaving(false); return; }
+      toast(changes.address ? 'Details saved. The crew and the customer were told about the new address.' : 'Details saved.');
+      onSaved(d);
+    } catch {
+      setError('Network error. Please try again.');
+      setSaving(false);
+    }
+  };
+
+  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400/40';
+  return (
+    <form onSubmit={save} className="mt-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <div>
+        <label htmlFor="ed-contact" className="block text-[12px] font-bold text-slate-600 mb-1">Contact number</label>
+        <input id="ed-contact" type="tel" value={contact} onChange={e => setContact(e.target.value)} maxLength={20} className={input} />
+      </div>
+      <div>
+        <label htmlFor="ed-notes" className="block text-[12px] font-bold text-slate-600 mb-1">Customer notes</label>
+        <textarea id="ed-notes" rows={2} value={notes} onChange={e => setNotes(e.target.value)} className={input} />
+      </div>
+      {!editAddress ? (
+        <button type="button" onClick={() => setEditAddress(true)} className="text-sm font-semibold text-emerald-700 bg-transparent border-none p-0 cursor-pointer underline">
+          Change the address…
+        </button>
+      ) : (
+        <div>
+          {workStarted && <p className="m-0 mb-2 text-[12.5px] text-amber-800 font-semibold">Work has started: the crew checked in at the current pin. Change it only to fix a mistake.</p>}
+          <AddressPicker value={address} onChange={setAddress} signedIn={false} allowSave={false} mapHeight={200} />
+          <p className="m-0 mt-1.5 text-[12px] text-slate-500">The crew and the customer are told the new address.</p>
+        </div>
+      )}
+      {error && <p role="alert" className="m-0 text-[13px] font-semibold text-red-700">{error}</p>}
+      <div className="flex gap-2 justify-end">
+        <button type="button" onClick={onCancel} disabled={saving} className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+        <button type="submit" disabled={saving} className="h-9 px-4 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer disabled:opacity-50">
+          {saving ? 'Saving…' : 'Save details'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/* ─── History: everything that happened to the booking, newest first (GET bookings/:id/history/) ────
+   One list for the booking and its project: who confirmed, moved, assigned, finished stages, signed off,
+   cancelled (and why), reopened; payments; what the crew reported; the customer's own changes. */
+const HISTORY_GROUPS = [['all', 'All'], ['office', 'Office'], ['crew', 'Crew'], ['customer', 'Customer'], ['money', 'Money']];
+const HISTORY_LOOK = {
+  office: { dot: 'bg-blue-100 text-blue-700', label: 'Office' },
+  crew: { dot: 'bg-orange-100 text-orange-700', label: 'Crew' },
+  customer: { dot: 'bg-amber-100 text-amber-800', label: 'Customer' },
+  money: { dot: 'bg-emerald-100 text-emerald-700', label: 'Money' },
+};
+const HISTORY_SHOWN = 12;
+
+function BookingHistory({ api, authHeaders, bookingId, stamp }) {
+  const [state, setState] = useState({ key: null, rows: [], error: '' });
+  const [show, setShow] = useState('all');
+  const [all, setAll] = useState(false);
+  const key = `${bookingId}:${stamp}`;
+  useEffect(() => {
+    let live = true;
+    fetch(`${api}/bookings/${bookingId}/history/`, { headers: authHeaders })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(d => { if (live) setState({ key, rows: d.results || [], error: '' }); })
+      .catch(() => { if (live) setState({ key, rows: [], error: 'Could not load the history.' }); });
+    return () => { live = false; };
+  }, [api, authHeaders, bookingId, key]);
+
+  const loading = state.key !== key && !state.rows.length;
+  const rows = state.rows.filter(r => show === 'all' || r.group === show);
+  const shown = all ? rows : rows.slice(0, HISTORY_SHOWN);
+  const dayOf = (iso) => new Date(iso).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  return (
+    <section>
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">History</h3>
+      <div role="group" aria-label="Show" className="flex gap-1.5 overflow-x-auto pb-1 mb-2">
+        {HISTORY_GROUPS.map(([k, label]) => {
+          const n = k === 'all' ? state.rows.length : state.rows.filter(r => r.group === k).length;
+          return (
+            <button key={k} type="button" aria-pressed={show === k} onClick={() => { setShow(k); setAll(false); }}
+              className={`shrink-0 h-8 px-3 rounded-full border text-xs font-semibold cursor-pointer ${show === k ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>
+              {label} <span className={show === k ? 'text-slate-300' : 'text-slate-400'}>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      {loading ? <div className="h-16 rounded-xl bg-slate-50 animate-pulse" />
+        : state.error ? <p className="m-0 text-sm text-slate-500">{state.error}</p>
+        : !rows.length ? <p className="m-0 text-sm text-slate-500">Nothing here yet.</p>
+        : (
+          <>
+            <ol className="m-0 p-0 list-none">
+              {shown.map((r, i) => {
+                const day = dayOf(r.at);
+                const header = i === 0 || dayOf(shown[i - 1].at) !== day;
+                const look = HISTORY_LOOK[r.group] || HISTORY_LOOK.office;
+                return (
+                  <li key={r.key}>
+                    {header && <p className={`m-0 ${i ? 'mt-3' : ''} mb-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wide`}>{day}</p>}
+                    <div className="flex gap-2.5 pb-2.5">
+                      <span className={`shrink-0 mt-0.5 h-5 px-1.5 rounded-full text-[10px] font-bold uppercase tracking-wide inline-flex items-center ${look.dot}`}>{look.label}</span>
+                      <div className="min-w-0 text-[13px]">
+                        <p className="m-0 text-slate-800 leading-snug break-words">{r.text}</p>
+                        {r.reason && <p className="m-0 mt-0.5 text-slate-600 italic break-words">{r.kind === 'job_sent_back' || r.kind === 'booking_reopened' ? 'Note' : 'Reason'}: {r.reason}</p>}
+                        <p className="m-0 mt-0.5 text-[11.5px] text-slate-400">
+                          {new Date(r.at).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })}{r.by && ` · ${r.by}`}
+                        </p>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {rows.length > HISTORY_SHOWN && (
+              <button type="button" onClick={() => setAll(v => !v)}
+                className="text-xs font-bold text-emerald-700 bg-transparent border-none p-0 cursor-pointer">
+                {all ? 'Show less' : `Show all ${rows.length}`}
+              </button>
+            )}
+          </>
+        )}
+    </section>
   );
 }
 
@@ -490,6 +911,8 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
 function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, onStatus, onChanged, onOpenDesign, onOpenBilling }) {
   const [booking, setBooking] = useState(open.initial || null);
   const [failed, setFailed]   = useState(false);
+  const [moving, setMoving]   = useState(false);   // the Reschedule dialog
+  const [editing, setEditing] = useState(false);   // the details editor in the Customer section
   const [reload, setReload]   = useState(0);
   const closeRef = useRef(null);
   const crewRef  = useRef(null);
@@ -563,9 +986,20 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
                 New request. Check the address, date and design, then confirm it so it can be assigned to a crew.
               </div>
             )}
+            {b.status === 'Cancelled' && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <b>Cancelled{b.cancelled_at ? ` on ${new Date(b.cancelled_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}` : ''}.</b>
+                {' '}{b.cancel_reason ? `Reason: ${b.cancel_reason}` : 'No reason was recorded (cancelled before reasons were asked).'}
+              </div>
+            )}
 
             <section>
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Customer</h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 m-0">Customer</h3>
+                {OPEN.includes(b.status) && !editing && (
+                  <button onClick={() => setEditing(true)} className="text-xs font-bold text-emerald-700 bg-transparent border-none cursor-pointer p-1">Edit details</button>
+                )}
+              </div>
               <p className="font-bold text-slate-800">{b.customer_name}</p>
               <div className="mt-2 space-y-1.5 text-sm">
                 {b.contact_number && <a href={`tel:${b.contact_number}`} className="flex items-center gap-2 text-emerald-700 font-semibold no-underline"><Phone size={14} />{b.contact_number}</a>}
@@ -577,6 +1011,10 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
                 )}
               </div>
               {b.notes && <p className="mt-3 text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl p-3 whitespace-pre-line"><span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Customer notes</span>{b.notes}</p>}
+              {editing && (
+                <DetailsEditor api={api} authHeaders={authHeaders} booking={b} toast={toast} onCancel={() => setEditing(false)}
+                  onSaved={(nb) => { setBooking(nb); setEditing(false); onChanged(); }} />
+              )}
             </section>
 
             {design && (
@@ -635,6 +1073,8 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
                 </button>
               </section>
             )}
+
+            <BookingHistory api={api} authHeaders={authHeaders} bookingId={b.id} stamp={`${stamp}-${reload}-${b.updated_at}`} />
           </div>
         )}
 
@@ -661,14 +1101,28 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
                   <FileDown size={15} /> Job sheet
                 </button>
               )}
+              {['Pending', 'Preparing', 'Installing'].includes(b.status) && (
+                <button onClick={() => setMoving(true)} disabled={busy}
+                  className="flex-1 h-10 rounded-xl text-sm font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50">
+                  <CalendarDays size={15} /> Reschedule
+                </button>
+              )}
               {OPEN.includes(b.status) && (
                 <button onClick={() => act('Cancelled')} disabled={busy}
                   className="flex-1 h-10 rounded-xl text-sm font-bold bg-white hover:bg-red-50 text-red-600 border border-red-200 cursor-pointer disabled:opacity-50">Cancel booking</button>
+              )}
+              {b.status === 'Cancelled' && (
+                <button onClick={() => act('Pending')} disabled={busy}
+                  className="flex-1 h-10 rounded-xl text-sm font-bold bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-300 cursor-pointer disabled:opacity-50">Reopen booking</button>
               )}
             </div>
           </div>
         )}
       </div>
+      {moving && b && (
+        <RescheduleDialog api={api} authHeaders={authHeaders} booking={b} toast={toast} onCancel={() => setMoving(false)}
+          onDone={(nb) => { setBooking(nb); setMoving(false); onChanged(); }} />
+      )}
     </div>
   );
 }

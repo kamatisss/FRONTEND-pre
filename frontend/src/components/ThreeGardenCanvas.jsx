@@ -22,7 +22,7 @@ import { photoPixels, photoGroundCanvas } from '../data/photoGround';
 import { buildGrass, DEFAULT_LAWN_LOOK } from '../data/grassField';
 import { swayObject, setSway } from '../data/plantSway';
 import { buildGroundcover } from '../data/groundcoverField';
-import { plantBeds, bedSpread } from '../data/plantBeds';
+import { plantBeds, bedRules } from '../data/plantBeds';
 import { layoutSpacing } from '../data/pricing';
 
 import CornerPins from './PhotoPins';
@@ -805,17 +805,20 @@ export default function ThreeGardenCanvas({
       planGroupRef.current = built;   // { group, dims, update, dispose }
     };
   });
-  // A design without an AI plan (made in the Studio, the landing sample): beds round its plants (data/plantBeds.js),
-  // mulched or carpeted with its groundcover, the grass only on the lawn between them
+  // A design without an AI lawn shape (made in the Studio, the landing sample, or an AI lawn garden): beds round its
+  // plants (data/plantBeds.js; a lawn garden's cut for the established plants), mulched or carpeted with its
+  // groundcover, the grass only on the lawn between them
   const bedsKey = gardenPlan?.lawn || !Array.isArray(plants) ? ''
-    : JSON.stringify(plants.filter(p => !p.is_existing).map(p => [p.plant_id, Math.round(Number(p.x) * 20), Math.round(Number(p.z) * 20)])) + inventory.length;
+    : JSON.stringify(plants.filter(p => !p.is_existing).map(p => [p.plant_id, Math.round(Number(p.x) * 20), Math.round(Number(p.z) * 20)]))
+      + inventory.length + (gardenPlan?.layout || '');
   const beds = useMemo(() => {
     if (!bedsKey) return null;
     const w = Math.max(Number(lotWidth) || 10, 1), l = Math.max(Number(lotLength) || 10, 1);
+    const { spreadOf, ring } = bedRules(gardenPlan);
     const list = plants.filter(p => !p.is_existing).map(p => ({ p, m: findMatch(inventory, String(p.plant_id).toLowerCase()) }))
       .filter(({ m }) => m && (m.category || 'plant') === 'plant' && !m.is_groundcover)
-      .map(({ p, m }) => ({ x: Number(p.x), z: Number(p.z), spread: bedSpread(m, layoutSpacing) }));
-    return plantBeds(list, w, l, { outline: survey?.outline || gardenPlan?.outline });
+      .map(({ p, m }) => ({ x: Number(p.x), z: Number(p.z), spread: spreadOf(m, layoutSpacing) }));
+    return plantBeds(list, w, l, { outline: survey?.outline || gardenPlan?.outline, ring });
   }, [bedsKey, lotWidth, lotLength]); // eslint-disable-line react-hooks/exhaustive-deps -- bedsKey stands for plants + inventory
   const bedsRef = useRef(null);
   bedsRef.current = beds;

@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useReducer } from 'react';
 import { DEFAULT_TIME_OF_DAY } from '../data/studioLight';
 import { fitLotToItems, lotOf, lotArea, insideLot, moveInsideLot, resizeDimensions } from '../data/lot';
-import { plantBeds, bedSpread, groundcoverFor } from '../data/plantBeds';
+import { plantBeds, bedSpread, bedRules, groundcoverFor } from '../data/plantBeds';
 import { layoutSpacing, grownHeight } from '../data/pricing';
 
 const DesignContext = createContext(null);
@@ -323,16 +323,32 @@ export function DesignProvider({ children }) {
     const plants = state.placedItems.map(i => ({ item: i, product: byId.get(i.productId) }))
       .filter(({ product }) => product && product.category === 'plant' && !product.is_groundcover);
     const plan = state.dimensions?.gardenPlan;
+    // (an AI lawn garden keeps its beds cut for the established plants: data/plantBeds.bedRules)
+    const { spreadOf, ring } = bedRules(plan);
     const beds = plan?.lawn ? null : plantBeds(plants.map(({ item, product }) => ({
       x: (Number(item.position?.x) || 0) + W / 2, z: (Number(item.position?.z) || 0) + L / 2,
-      spread: bedSpread(product, layoutSpacing),
-    })), W, L, { outline: lot.outline });
+      spread: spreadOf(product, layoutSpacing),
+    })), W, L, { outline: lot.outline, ring });
     const bedArea = plan?.lawn ? Math.max(0, lotArea(lot) - (Number(plan.lawn_area) || 0)) : (beds?.area || 0);
     const crowns = plants.reduce((sum, { product }) => (grownHeight(product) >= 2.4
       ? sum + Math.PI * (bedSpread(product, layoutSpacing) / 2) ** 2 : sum), 0);
-    const on = !state.dimensions?.groundcoverOff;
-    const entries = on ? groundcoverFor(bedArea, state.products, crowns) : [];
-    return { beds, bedArea, entries, on, available: state.products.some(p => p.is_groundcover && Number(p.stock_quantity) > 0) };
+    // No groundcover in new designs (2026-12-01: lawn gardens with mulched beds). Only an AI design saved before then
+    // keeps the groundcover it was quoted with (dimensions.groundcoverArea) until the customer switches it off.
+    const on = Number(state.dimensions?.groundcoverArea) > 0 && !state.dimensions?.groundcoverOff;
+    // An AI design covers what its budget allowed (dimensions.groundcoverArea, carried over by the AI Designer), so
+    // its price doesn't jump on the way into the Studio; "Cover all beds" clears it. Hand-made designs: all beds.
+    const limit = Number(state.dimensions?.groundcoverArea);
+    const coverArea = plan?.lawn && limit > 0 ? Math.min(bedArea, limit) : bedArea;
+    const entries = on ? groundcoverFor(coverArea, state.products, crowns) : [];
+    const partial = false;   // (no "cover all beds" offer any more)
+    // What covering every bed adds (catalog prices, as the items total counts them)
+    const costOf = (list) => list.reduce((sum, e) => {
+      const product = state.products.find(p => String(p.id) === String(e.plant_id));
+      return sum + (product ? Number(product.unit_price) * e.area_sqm : 0);
+    }, 0);
+    const coverAllExtra = partial ? Math.max(0, costOf(groundcoverFor(bedArea, state.products, crowns)) - costOf(entries)) : 0;
+    return { beds, bedArea, coverArea, partial, coverAllExtra, entries, on,
+      available: state.products.some(p => p.is_groundcover && Number(p.stock_quantity) > 0) };
   }, [state.placedItems, state.products, state.dimensions]);
 
   const groundcoverCost = ground.entries.reduce((sum, e) => {
@@ -365,7 +381,7 @@ export function DesignProvider({ children }) {
     dispatch,
     totalCost,
     costBreakdown: Object.values(costBreakdown),
-    ground,   // { beds, bedArea, entries, on, available }
+    ground,   // { beds, bedArea, coverArea, partial, coverAllExtra, entries, on, available }
   };
 
   return (

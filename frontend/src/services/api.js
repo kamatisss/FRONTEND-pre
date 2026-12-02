@@ -135,10 +135,42 @@ export const patchInventoryItem = async (id, data) => {
   return res.data;
 };
 
-// "Delete" archives: the item leaves the shop and Studio but order history and designs keep it
-export const deleteInventoryItem = async (id) => {
-  const res = await api.delete(`/inventory/${id}/`);
+// "Delete" archives: the item leaves the shop and Studio but order history and designs keep it.
+// `reason` (optional) is saved with the Activity Log entry.
+export const deleteInventoryItem = async (id, reason = '') => {
+  const res = await api.delete(`/inventory/${id}/`, reason ? { data: { reason } } : undefined);
   return res.data;
+};
+
+// Owner only, archived items only, never while used. confirm_name must be the item's exact name.
+// A refused delete throws an Error with `status` and, when the item is still used (409), `usage`.
+export const deleteInventoryItemForever = async (id, confirmName) => {
+  try {
+    const res = await api.post(`/inventory/${id}/delete_permanently/`, { confirm_name: confirmName });
+    return res.data;
+  } catch (err) {
+    const e = new Error(err.response?.data?.error || err.message || 'Could not delete the item');
+    e.status = err.response?.status;
+    e.usage = err.response?.data?.usage;
+    throw e;
+  }
+};
+
+// {item id: {at, by, reason}}: when each archived item was archived, by whom and why
+export const getArchivedInfo = async () => {
+  const res = await api.get('/inventory/archived_info/');
+  return res.data;
+};
+
+// Where an item is still used (InventoryItemViewSet.usage), for the confirm dialogs:
+// { orders: {total, open}, reviews, designs, stock: {quantity, value}, in_use }
+export const getInventoryUsage = async (id) => {
+  try {
+    const res = await api.get(`/inventory/${id}/usage/`);
+    return res.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.error || err.message || 'Could not check where this item is used');
+  }
 };
 
 export const restoreInventoryItem = async (id) => {
@@ -353,6 +385,59 @@ export const updateUser = async (id, userData) => {
   }
 };
 
+// What deactivating / changing the role of an account touches (UserViewSet.summary), for the confirm dialog:
+// { last_login, orders: {total, open}, bookings: {total, open}, crew: null | {upcoming_jobs, deliveries, cash_held: {orders, total}} }
+export const getUserSummary = async (id) => {
+  try {
+    const res = await api.get(`/users/${id}/summary/`);
+    return res.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.error || err.message || 'Could not check this account');
+  }
+};
+
+// Owner edits an account's details (UserViewSet.details). On a 400 the Error carries `fields`: {first_name, email, phone…}
+export const updateUserDetails = async (id, changes) => {
+  try {
+    const res = await api.patch(`/users/${id}/details/`, changes);
+    return res.data;
+  } catch (err) {
+    const data = err.response?.data;
+    const e = new Error(data?.error || (data && typeof data === 'object' ? 'Check the highlighted fields.' : err.message) || 'Could not save the details');
+    if (data && typeof data === 'object' && !data.error) e.fields = data;
+    throw e;
+  }
+};
+
+export const sendUserResetLink = async (id) => {
+  try {
+    const res = await api.post(`/users/${id}/send_reset_link/`);
+    return res.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.error || err.message || 'Could not send the reset link');
+  }
+};
+
+export const signOutUserEverywhere = async (id) => {
+  try {
+    const res = await api.post(`/users/${id}/sign_out_everywhere/`);
+    return res.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.error || err.message || 'Could not sign them out');
+  }
+};
+
+// One account's timeline (UserViewSet.history): show = all | account | actions | records; cursor from the last page's `next`
+// → { results: [{key, at, group, type, text, by, reason}], next }
+export const getUserHistory = async (id, { show = 'all', cursor = '' } = {}) => {
+  try {
+    const res = await api.get(`/users/${id}/history/`, { params: { show, ...(cursor ? { cursor } : {}) } });
+    return res.data;
+  } catch (err) {
+    throw new Error(err.response?.data?.error || err.message || 'Could not load the history');
+  }
+};
+
 export const getUserActivityLogs = async (id) => {
   try {
     const res = await api.get(`/users/${id}/activity_log/`);
@@ -552,10 +637,12 @@ export const updatePricing = async (data) => {
 
 // items: [{ product_id, quantity }]; area_sqm: garden area → { lines, total, low, high, is_sample_rates }
 // lawn: { sqm, newLawn } for a design with an open lawn (turf on the lawn, soil & mulch on the beds)
-export const getEstimate = async (items, areaSqm, lawn = null) => {
+// edgingM: metres of bed edging the customer added to a lawn garden (0 = none)
+export const getEstimate = async (items, areaSqm, lawn = null, edgingM = 0) => {
   try {
     const res = await axios.post(`${API_BASE_URL}/pricing/estimate/`, {
       items, area_sqm: areaSqm, ...(lawn && { lawn_sqm: lawn.sqm, new_lawn: lawn.newLawn !== false }),
+      ...(edgingM > 0 && { edging_m: edgingM }),
     });
     return res.data;
   } catch (err) { throw errorOf(err, 'Failed to estimate'); }

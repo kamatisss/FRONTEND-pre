@@ -13,17 +13,18 @@ import { inwardNormal, insidePolygon, nearestSide, polygonArea, shapeProblem } f
 
 export const LOT_MIN = 2;
 export const LOT_MAX = 50;          // 3D performance on phones; larger properties need a site visit
-export const LOT_STEP = 0.5;
+export const LOT_STEP = 0.5;        // what a typed size snaps to
+export const LOT_PRECISION = 0.1;   // a size that arrives exact (the AI Designer's 12.6 m) is kept to this
 export const LOT_MARGIN = 4;        // plain ground drawn around the lot, metres per side
 export const DEFAULT_LOT = { width: 10, length: 15 };
 
-const round = (v) => Math.round(v / LOT_STEP) * LOT_STEP;
+const round = (v, step) => Math.round(Math.round(v / step) * step * 100) / 100;
 
 /** A typed value → a valid side length (falls back when empty or not a number). */
-export function clampLot(value, fallback = DEFAULT_LOT.width) {
+export function clampLot(value, fallback = DEFAULT_LOT.width, step = LOT_STEP) {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return fallback;
-  return Math.min(LOT_MAX, Math.max(LOT_MIN, round(n)));
+  return Math.min(LOT_MAX, Math.max(LOT_MIN, round(n, step)));
 }
 
 /** The yard's shape from saved dimensions (its own, or one that came with an AI design), fitted to the lot;
@@ -39,8 +40,10 @@ function outlineOf(dimensions, width, length) {
 
 /** The lot to draw and enforce, from (possibly half-typed) design dimensions: { width, length, outline }. */
 export function lotOf(dimensions) {
-  const width = clampLot(dimensions?.width, DEFAULT_LOT.width);
-  const length = clampLot(dimensions?.length, DEFAULT_LOT.length);
+  // (kept to LOT_PRECISION, not snapped to LOT_STEP: snapping an AI design's 12.6 m to 12.5 m counted as a
+  // resize and dropped its lawn and beds)
+  const width = clampLot(dimensions?.width, DEFAULT_LOT.width, LOT_PRECISION);
+  const length = clampLot(dimensions?.length, DEFAULT_LOT.length, LOT_PRECISION);
   return { width, length, outline: outlineOf(dimensions, width, length) };
 }
 
@@ -57,10 +60,12 @@ const toStudio = (p, lot) => ({ x: p.x - lot.width / 2, z: p.z - lot.length / 2 
 export function resizeDimensions(dimensions, changes) {
   const next = { ...(dimensions || {}), ...changes };
   const resized = Number(next.width) !== Number(dimensions?.width) || Number(next.length) !== Number(dimensions?.length);
-  if (resized && next.gardenPlan) delete next.gardenPlan;
+  // (with the AI's beds goes the groundcover amount its budget allowed: new beds start fully covered)
+  if (resized && next.gardenPlan) { delete next.gardenPlan; delete next.groundcoverArea; }
   // A new shape: the AI's beds were planned for the old one
   if ('outline' in changes && JSON.stringify(changes.outline) !== JSON.stringify(lotOf(dimensions).outline)) {
     delete next.gardenPlan;
+    delete next.groundcoverArea;
     if (next.siteSurvey) next.siteSurvey = { ...next.siteSurvey, outline: changes.outline };
   }
   // The yard keeps its shape, stretched to the new size
@@ -98,9 +103,12 @@ export function fitLotToItems(dimensions, items) {
   const lot = lotOf(dimensions);
   let hw = lot.width / 2, hl = lot.length / 2;
   for (const it of items || []) {
+    // Only an item whose base is OUTSIDE the lot grows it (with 0.5 m spare). One inside it near the edge stays
+    // put: the AI Designer plants small plants ~0.3 m from a wall, and growing the lot for them dropped the
+    // design's lawn and beds.
     const x = Number(it?.position?.x), z = Number(it?.position?.z);
-    if (Number.isFinite(x)) hw = Math.max(hw, Math.abs(x) + 0.5);
-    if (Number.isFinite(z)) hl = Math.max(hl, Math.abs(z) + 0.5);
+    if (Number.isFinite(x) && Math.abs(x) > lot.width / 2 + 1e-6) hw = Math.max(hw, Math.abs(x) + 0.5);
+    if (Number.isFinite(z) && Math.abs(z) > lot.length / 2 + 1e-6) hl = Math.max(hl, Math.abs(z) + 0.5);
   }
   // Only grow (to whole metres) when an item actually sticks out
   const width = hw * 2 > lot.width + 1e-9 ? Math.min(LOT_MAX, Math.ceil(hw * 2)) : lot.width;

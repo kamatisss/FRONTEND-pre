@@ -32,6 +32,7 @@ export function planMaskCanvas(plan, width, length) {
   const g = plan.lawn;
   ctx.beginPath();
   if (g.shape === 'ellipse') ctx.ellipse(g.cx * s, g.cz * s, g.rx * s, g.rz * s, 0, 0, Math.PI * 2);
+  else if (g.r > 0) ctx.roundRect(g.x0 * s, g.z0 * s, (g.x1 - g.x0) * s, (g.z1 - g.z0) * s, g.r * s);   // a rounded lawn
   else ctx.rect(g.x0 * s, g.z0 * s, (g.x1 - g.x0) * s, (g.z1 - g.z0) * s);
   ctx.fill();
   const e = plan.entry;

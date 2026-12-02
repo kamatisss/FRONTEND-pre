@@ -264,13 +264,15 @@ const Dot = ({ i }) => (
 ───────────────────────────────────────────────────────────────────────── */
 // onCheckout: optional override (the guest Studio asks visitors to sign in first)
 // compact: phones. Starts as the pill and opens to the screen width.
-export default function ProjectSummaryPanel({ onCheckout, compact = false }) {
+// onOpenChange(open): told when the panel opens or closes (the Studio moves its other floating buttons aside).
+export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpenChange }) {
   const { totalCost, costBreakdown, state, dispatch, ground } = useDesign();
   const { placedItems } = state;
 
   /* ── UI state ── */
   const [minimized, setMinimized]       = useState(false);
-  const [collapsed, setCollapsed]       = useState(compact);
+  const [collapsed, setCollapsedState]  = useState(compact);
+  const setCollapsed = (v) => { setCollapsedState(v); onOpenChange?.(!v); };
   const [showCheckout, setShowCheckout] = useState(false);
   // null = not typed yet: show what My account holds (name, email, mobile)
   const [formData, setFormData]         = useState({ name: null, email: null, phone: null });
@@ -317,6 +319,8 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false }) {
   // A hand-made design: lawn everywhere but the beds round its plants (data/plantBeds.js)
   const lawnSqm = plan?.lawn ? Number(plan.lawn_area) || 0 : Math.max(0, Math.round(area - (ground?.bedArea || 0)));
   const newLawn = plan?.newLawn !== false;
+  // Bed edging the customer added in the AI Designer (a lawn garden's upgrade): by the beds' edge as they are now
+  const edgingM = plan?.edging && !plan?.lawn ? Number(ground?.beds?.edge) || 0 : 0;
   // Design tips (data/designTips.js): the planting rules as gentle suggestions; dismissed ones stay hidden this visit
   const [dismissedTips, setDismissedTips] = useState(() => new Set());
   const tips = designTips(placedItems, state.products, { ground, lotWidth: lot.width }).filter(t => !dismissedTips.has(t.id)).slice(0, 3);
@@ -325,11 +329,11 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false }) {
     const items = Object.entries(counts).map(([product_id, quantity]) => ({ product_id: Number(product_id), quantity }));
     if (!items.length) return undefined;  // nothing to estimate (the line is hidden below)
     const t = setTimeout(() => {
-      getEstimate(items, area, lawnSqm ? { sqm: lawnSqm, newLawn } : null)
+      getEstimate(items, area, lawnSqm ? { sqm: lawnSqm, newLawn } : null, edgingM)
         .then(e => setInstallEst({ low: e.low, high: e.high })).catch(() => setInstallEst(null));
     }, 600);
     return () => clearTimeout(t);
-  }, [itemCounts, area, lawnSqm, newLawn]);
+  }, [itemCounts, area, lawnSqm, newLawn, edgingM]);
 
   /* ── Drag ── */
   const panelRef  = useRef(null);
@@ -610,6 +614,26 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false }) {
                         </button>
                       </div>
                     ))}
+                  </div>
+                )}
+
+                {/* An AI design's groundcover covers what its budget allowed: offer the rest */}
+                {ground?.partial && (
+                  <div role="region" aria-label="Groundcover" style={{ margin: '10px 12px 4px', padding: '10px 12px', borderRadius: 12,
+                    background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: 12, color: '#334155', lineHeight: 1.45 }}>
+                    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                      <Leaf size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                      <span>
+                        Groundcover covers <b>{Math.round(ground.coverArea)} of {Math.round(ground.bedArea)} m²</b> of beds,
+                        as your AI design&rsquo;s budget allowed. The rest is mulched.
+                      </span>
+                    </div>
+                    <button type="button"
+                      onClick={() => dispatch({ type: 'SET_DIMENSIONS', payload: { groundcoverArea: null } })}
+                      style={{ marginTop: 8, width: '100%', minHeight: 40, borderRadius: 10, border: '1px solid #059669',
+                        background: '#ECFDF5', color: '#047857', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>
+                      Cover all beds (+₱{Math.round(ground.coverAllExtra).toLocaleString()})
+                    </button>
                   </div>
                 )}
 
