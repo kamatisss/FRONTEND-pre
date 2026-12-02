@@ -5,61 +5,102 @@ import { useAuth } from '../context/AuthContext';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { API_BASE_URL as API_ROOT } from '../config';
 
+// Quick picks for the reason box; the office can still type anything.
+const REASON_PICKS = ['Holiday', 'Bad weather', 'Crew day off', 'Fully booked', 'Company event'];
+const REASON_MAX = 255;   // BlackoutDate.reason max_length
+
+// 'YYYY-MM-DD' of a local date (the calendar's day, never shifted by the time zone)
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const longDay = (key) => new Date(key + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+
 const ManageAvailability = () => {
     const { authTokens } = useAuth();
     const [blackoutDates, setBlackoutDates] = useState([]);
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [loading, setLoading] = useState(true);
+    const [reason, setReason] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [message, setMessage] = useState(null);   // { ok, text }
 
     const fetchBlackoutDates = async () => {
         try {
-            const res = await fetch(`${API_ROOT}/blackout-dates/`);
+            // Signed in as office → the reasons come too. A stale sign-in still gets the dates (they are public).
+            let res = await fetch(`${API_ROOT}/blackout-dates/`, {
+                headers: authTokens?.access ? { 'Authorization': `Bearer ${authTokens.access}` } : {},
+            });
+            if (res.status === 401) res = await fetch(`${API_ROOT}/blackout-dates/`);
             const data = await res.json();
+            if (!Array.isArray(data)) throw new Error(`blackout-dates: ${res.status}`);
             data.sort((a, b) => new Date(a.date) - new Date(b.date));
             setBlackoutDates(data);
+            return data;
         } catch (error) {
             console.error('Error fetching blackout dates:', error);
+            setMessage({ ok: false, text: 'Could not load the closed dates. Check the connection and refresh.' });
+            return null;
         } finally {
             setLoading(false);
         }
     };
 
     useEffect(() => {
-        fetchBlackoutDates();
+        fetchBlackoutDates().then((rows) => {
+            const today = rows?.find(b => b.date === dayKey(new Date()));
+            setReason(today?.reason || '');
+        });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    const handleDateChange = async (date) => {
-        setSelectedDate(date);
-        
-        const offset = date.getTimezoneOffset();
-        const localDate = new Date(date.getTime() - (offset*60*1000));
-        const formattedDate = localDate.toISOString().split('T')[0];
-        
-        const existingBlackout = blackoutDates.find(b => b.date === formattedDate);
+    const selectedKey = dayKey(selectedDate);
+    const selectedBlackout = blackoutDates.find(b => b.date === selectedKey);
+    const savedReason = selectedBlackout?.reason || '';
+    const cleanReason = reason.trim().replace(/\s+/g, ' ');
 
+    // Picking a day only selects it: closing, reopening and the reason are done in the panel.
+    const selectDay = (date) => {
+        if (!date) return;
+        setSelectedDate(date);
+        setReason(blackoutDates.find(b => b.date === dayKey(date))?.reason || '');
+        setMessage(null);
+    };
+
+    const send = async (url, method, body, done) => {
+        setBusy(true);
+        setMessage(null);
         try {
-            if (existingBlackout) {
-                // Delete
-                await fetch(`${API_ROOT}/blackout-dates/${existingBlackout.id}/`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${authTokens.access}` }
-                });
-            } else {
-                // Add
-                await fetch(`${API_ROOT}/blackout-dates/`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${authTokens.access}`
-                    },
-                    body: JSON.stringify({ date: formattedDate, reason: 'Manual Blackout' })
-                });
+            const res = await fetch(url, {
+                method,
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authTokens?.access}` },
+                body: body ? JSON.stringify(body) : undefined,
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                const why = data.reason?.[0] || data.date?.[0] || data.detail
+                    || (res.status === 403 ? 'Only the office can change closed dates.' : `The server said no (${res.status}).`);
+                setMessage({ ok: false, text: why });
+                return;
             }
-            fetchBlackoutDates(); // refresh
+            const rows = await fetchBlackoutDates();
+            setReason(rows?.find(b => b.date === selectedKey)?.reason || '');
+            setMessage({ ok: true, text: done });
         } catch (error) {
-            console.error('Error toggling blackout date:', error);
+            console.error('Error saving blackout date:', error);
+            setMessage({ ok: false, text: 'Not saved: no connection. Try again.' });
+        } finally {
+            setBusy(false);
         }
     };
+
+    const closeDay = () => send(`${API_ROOT}/blackout-dates/`, 'POST', { date: selectedKey, reason: cleanReason },
+        `${longDay(selectedKey)} is closed. Customers can no longer pick it.`);
+    const saveReason = () => send(`${API_ROOT}/blackout-dates/${selectedBlackout.id}/`, 'PATCH', { reason: cleanReason }, 'Reason saved.');
+    const reopenDay = () => send(`${API_ROOT}/blackout-dates/${selectedBlackout.id}/`, 'DELETE', null,
+        `${longDay(selectedKey)} is open for bookings again.`);
+
+    const button = (bg, color, border) => ({
+        padding: '10px 16px', borderRadius: '10px', fontSize: '14px', fontWeight: 700, cursor: busy ? 'wait' : 'pointer',
+        background: bg, color, border: `1px solid ${border}`, opacity: busy ? 0.6 : 1,
+    });
 
     const highlightWithRanges = [
         {
@@ -87,7 +128,7 @@ const ManageAvailability = () => {
                     <CalendarIcon size={28} color="#1e293b" style={{ marginRight: '16px' }} />
                     <div>
                         <h1 style={{ color: '#1e293b', fontSize: '24px', margin: '0 0 4px 0', fontWeight: '800' }}>Manage Availability</h1>
-                        <p style={{ color: '#64748b', margin: 0, fontSize: '15px' }}>Click on any date to toggle its blackout status.</p>
+                        <p style={{ color: '#64748b', margin: 0, fontSize: '15px' }}>Pick a date to close it for bookings (with a reason) or open it again.</p>
                     </div>
                 </div>
 
@@ -163,7 +204,7 @@ const ManageAvailability = () => {
                         {loading ? <p style={{ color: '#64748b' }}>Loading calendar...</p> : (
                             <DatePicker
                                 selected={selectedDate}
-                                onChange={handleDateChange}
+                                onChange={selectDay}
                                 inline
                                 highlightDates={highlightWithRanges}
                             />
@@ -172,6 +213,66 @@ const ManageAvailability = () => {
 
                     {/* Right Side: Details Panel */}
                     <div style={{ flex: '1', minWidth: 'min(300px, 100%)', background: '#f8fafc', borderRadius: '12px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                        {/* The selected day: close it with a reason, edit the reason, or reopen it */}
+                        <section aria-labelledby="day-heading" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                                <h2 id="day-heading" style={{ margin: 0, color: '#1e293b', fontSize: '17px', fontWeight: 800 }}>{longDay(selectedKey)}</h2>
+                                <span style={{
+                                    fontSize: '12px', fontWeight: 700, padding: '3px 10px', borderRadius: '999px',
+                                    background: selectedBlackout ? '#fee2e2' : '#dcfce7', color: selectedBlackout ? '#b91c1c' : '#15803d',
+                                }}>{selectedBlackout ? 'Closed' : 'Open for bookings'}</span>
+                            </div>
+
+                            <label htmlFor="closed-reason" style={{ display: 'block', color: '#334155', fontSize: '14px', fontWeight: 600, marginBottom: '6px' }}>
+                                Reason <span style={{ color: '#64748b', fontWeight: 400 }}>(optional, only the office sees it)</span>
+                            </label>
+                            <input
+                                id="closed-reason"
+                                type="text"
+                                value={reason}
+                                maxLength={REASON_MAX}
+                                placeholder="e.g. Town fiesta, crew training"
+                                onChange={(e) => setReason(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key !== 'Enter' || busy) return;
+                                    if (!selectedBlackout) closeDay();
+                                    else if (cleanReason !== savedReason) saveReason();
+                                }}
+                                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '15px', border: '1px solid #cbd5e1', borderRadius: '10px', color: '#1e293b' }}
+                            />
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '8px 0 16px' }}>
+                                {REASON_PICKS.map((pick) => (
+                                    <button key={pick} type="button" onClick={() => setReason(pick)} aria-pressed={cleanReason === pick}
+                                        style={{
+                                            padding: '5px 10px', fontSize: '13px', borderRadius: '999px', cursor: 'pointer',
+                                            border: `1px solid ${cleanReason === pick ? '#3b82f6' : '#e2e8f0'}`,
+                                            background: cleanReason === pick ? '#eff6ff' : '#fff', color: '#334155',
+                                        }}>{pick}</button>
+                                ))}
+                            </div>
+
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                                {selectedBlackout ? (
+                                    <>
+                                        <button type="button" onClick={saveReason} disabled={busy || cleanReason === savedReason}
+                                            style={{ ...button('#1e293b', '#fff', '#1e293b'), ...(cleanReason === savedReason ? { opacity: 0.4, cursor: 'default' } : {}) }}>
+                                            Save reason
+                                        </button>
+                                        <button type="button" onClick={reopenDay} disabled={busy} style={button('#fff', '#15803d', '#86efac')}>
+                                            Open this date again
+                                        </button>
+                                    </>
+                                ) : (
+                                    <button type="button" onClick={closeDay} disabled={busy} style={button('#ef4444', '#fff', '#ef4444')}>
+                                        Close this date
+                                    </button>
+                                )}
+                            </div>
+                            <p role="status" aria-live="polite" style={{ margin: message ? '12px 0 0' : 0, fontSize: '14px', color: message?.ok ? '#15803d' : '#b91c1c' }}>
+                                {message?.text}
+                            </p>
+                        </section>
+
                         <h3 style={{ margin: '0 0 16px 0', color: '#1e293b', fontSize: '16px', fontWeight: '700' }}>Legend</h3>
                         
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
@@ -194,9 +295,20 @@ const ManageAvailability = () => {
                         ) : (
                             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {blackoutDates.filter(b => new Date(b.date) >= new Date(new Date().setHours(0,0,0,0))).slice(0, 10).map(b => (
-                                    <li key={b.id} style={{ color: '#334155', fontSize: '14px', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                        <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ef4444' }}></div>
-                                        {new Date(b.date + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                                    <li key={b.id}>
+                                        <button type="button" onClick={() => selectDay(new Date(b.date + 'T00:00:00'))}
+                                            aria-current={b.date === selectedKey ? 'date' : undefined}
+                                            style={{
+                                                width: '100%', textAlign: 'left', display: 'flex', alignItems: 'baseline', gap: '8px', padding: '6px 8px',
+                                                borderRadius: '8px', border: 'none', cursor: 'pointer', font: 'inherit',
+                                                background: b.date === selectedKey ? '#e2e8f0' : 'transparent',
+                                            }}>
+                                            <span aria-hidden="true" style={{ flex: 'none', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ef4444', transform: 'translateY(-2px)' }}></span>
+                                            <span style={{ minWidth: 0 }}>
+                                                <span style={{ color: '#334155', fontSize: '14px', fontWeight: 500 }}>{longDay(b.date)}</span>
+                                                {b.reason && <span style={{ display: 'block', color: '#64748b', fontSize: '13px', overflowWrap: 'anywhere' }}>{b.reason}</span>}
+                                            </span>
+                                        </button>
                                     </li>
                                 ))}
                             </ul>

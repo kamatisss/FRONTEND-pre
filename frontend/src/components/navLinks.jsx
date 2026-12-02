@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import {
-  LayoutDashboard, Paintbrush, Calendar, Package, Clock, Layers, Users, Banknote, ScrollText, Building2, BarChart3,
+  LayoutDashboard, Paintbrush, Calendar, CalendarDays, Package, Clock, Layers, Users, Banknote, ScrollText, Building2, BarChart3,
   Image as ImageIcon, MessageSquare, Calculator, Sparkles, ShoppingBag, Archive, Home, CalendarPlus, Truck, Sun, Briefcase, UserRound, FolderKanban,
 } from 'lucide-react';
 
@@ -53,6 +53,7 @@ export function useStaffLinks(user) {
     { label: 'Designs', icon: Paintbrush, to: '/staff-dashboard?tab=designs', active: staffTab('designs'), group: 'work' },
     { label: 'Projects', icon: FolderKanban, to: '/manage-projects', active: on('/manage-projects'), group: 'work' },
     { label: 'Bookings', icon: Calendar, to: '/staff-dashboard?tab=bookings', active: staffTab('bookings'), group: 'work' },
+    { label: 'Availability', icon: CalendarDays, to: '/manage-availability', active: on('/manage-availability'), group: 'work' },
     { label: 'Orders', icon: Package, to: '/staff-dashboard?tab=orders', active: staffTab('orders'), group: 'work' },
     { label: 'Cash from Crew', icon: Banknote, to: '/staff-dashboard?tab=cash', active: staffTab('cash'), group: 'work' },
     { label: 'Attendance', icon: Clock, to: isAdmin ? '/admin-attendance' : '/staff-attendance',
