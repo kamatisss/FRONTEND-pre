@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom';
 import { Clock, LogOut, ChevronRight, CalendarClock, Navigation, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import PushAlertsCard from './PushAlertsCard';
+import CrewDaysOff from './CrewDaysOff';
 import InstallAppCard from './InstallAppCard';
 import { clockTime } from '../data/crewJobs';
 import { sendAction } from '../crew/outbox';
 import { NAV_APPS, getNavApp, setNavApp } from '../data/navApps';
 
 /*
- * Crew "Me" tab: shift status and clock-out, hours this week, recent shifts, phone alerts, the
+ * Crew "Me" tab: shift status and clock-out, hours this week, recent shifts, days I can't work, phone alerts, the
  * full attendance page (clock in without a job, complete history) and sign out.
  */
 
@@ -128,6 +129,8 @@ export default function CrewMe({ user, activeAttendance, api, headers, toast, re
           </ul>
         )}
       </section>
+
+      <CrewDaysOff api={api} headers={headers} toast={toast} onChanged={onChanged} />
 
       <InstallAppCard reason="Opens full-screen, loads faster on weak signal, and on iPhone it's needed for job alerts." />
 

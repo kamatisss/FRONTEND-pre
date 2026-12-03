@@ -1,9 +1,10 @@
+import { Link } from 'react-router-dom';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   Package, Plus, Pencil, Archive, ArchiveRestore, X, Wand2, ImageOff, Boxes, History, Box, Loader2, Sprout, Mountain, Armchair,
   Sun, CloudSun, Cloud, Droplet, ImagePlus, AlertTriangle, Layers, MoveHorizontal, Upload, Trash2, Tag, Ruler,
   Search, Ellipsis, PackageX, Coins, ArrowUpDown, Palette,
-  PackagePlus, PackageMinus, ClipboardCheck, ShoppingCart, Undo2, PackageOpen, Minus, ArrowRight, CircleCheck,
+  PackagePlus, PackageMinus, ClipboardCheck, ShoppingCart, Undo2, PackageOpen, PackageCheck, Minus, ArrowRight, CircleCheck, Truck,
 } from 'lucide-react';
 import {
   getInventoryItems, createInventoryItem, patchInventoryItem, deleteInventoryItem, restoreInventoryItem,
@@ -1248,8 +1249,13 @@ const REASON_LOOK = {
   restock: ['Restock', PackagePlus, 'bg-emerald-50 text-emerald-700'],
   damaged: ['Damaged or lost', PackageMinus, 'bg-rose-50 text-rose-700'],
   count: ['Stock count', ClipboardCheck, 'bg-sky-50 text-sky-700'],
-  sale: ['Sold', ShoppingCart, 'bg-slate-100 text-slate-600'],
-  released: ['Back in stock (order cancelled)', Undo2, 'bg-slate-100 text-slate-600'],
+  sale: ['Sold, held until packed', ShoppingCart, 'bg-slate-100 text-slate-600'],
+  packed: ['Packed for an order', PackageCheck, 'bg-violet-50 text-violet-700'],
+  released: ['Back for sale (order cancelled)', Undo2, 'bg-slate-100 text-slate-600'],
+  returned: ['Back on the shelf (packed order returned)', Undo2, 'bg-slate-100 text-slate-600'],
+  job_out: ['Taken for a job', Truck, 'bg-amber-50 text-amber-700'],
+  job_return: ['Back from a job (leftovers)', Undo2, 'bg-emerald-50 text-emerald-700'],
+  job_lost: ['Lost or died on a job', PackageMinus, 'bg-rose-50 text-rose-700'],
 };
 const MAX_UNITS = 100000;
 
@@ -1273,7 +1279,11 @@ function StockDialog({ item, onClose, onSaved }) {
   useEffect(() => { getStockHistory(item.id).then(setHistory).catch(() => setHistory([])); }, [item.id]);
 
   const m = MODES.find(x => x.key === mode);
+  // Three numbers (inventory.py): available to sell + held for orders not packed yet = on the shelf.
+  // Restock, remove and count are physical, so this dialog works on the shelf; only free units can be removed.
   const stock = current.stock_quantity;
+  const held = current.reserved_quantity || 0;
+  const shelf = current.on_shelf ?? stock + held;
   const alertAt = current.reorder_level;
   const n = qty === '' ? null : Number(qty);
   // The same rules the server applies (inventory.adjust), checked while typing
@@ -1281,14 +1291,18 @@ function StockDialog({ item, onClose, onSaved }) {
   if (n != null) {
     if (!Number.isInteger(n) || n < 0 || n > MAX_UNITS) problem = 'Enter a whole number from 0 to 100,000.';
     else if (mode !== 'count' && n === 0) problem = mode === 'restock' ? 'Enter how many units arrived.' : 'Enter how many units were damaged or lost.';
-    else if (mode === 'damaged' && n > stock) problem = `Only ${stock} in stock: you can remove at most ${stock}.`;
-    else if (mode === 'count' && n === stock) problem = `Stock is already ${stock}. Nothing to change.`;
+    else if (mode === 'damaged' && n > stock) problem = held
+      ? `Only ${stock} are free to remove: ${held} more are held for orders not packed yet.`
+      : `Only ${stock} in stock: you can remove at most ${stock}.`;
+    else if (mode === 'count' && n < held) problem = `${held} units are held for orders not packed yet, so at least ${held} should be on the shelf. Count again, or pack or cancel those orders first.`;
+    else if (mode === 'count' && n === shelf) problem = `There are already ${shelf} on the shelf. Nothing to change.`;
   }
-  const after = n == null || problem ? null : mode === 'restock' ? stock + n : mode === 'damaged' ? stock - n : n;
+  // `after` is the shelf; its health is judged on what is left to sell
+  const after = n == null || problem ? null : mode === 'restock' ? shelf + n : mode === 'damaged' ? shelf - n : n;
   const now = stockState(stock, alertAt);
-  const next = after == null ? null : stockState(after, alertAt);
+  const next = after == null ? null : stockState(after - held, alertAt);
   const action = n == null ? 'Enter a number' : problem ? 'Check the amount' : mode === 'restock' ? `Add ${n} unit${n === 1 ? '' : 's'}`
-    : mode === 'damaged' ? `Remove ${n} unit${n === 1 ? '' : 's'}` : `Set stock to ${n}`;
+    : mode === 'damaged' ? `Remove ${n} unit${n === 1 ? '' : 's'}` : `Set the shelf to ${n}`;
 
   const pickMode = (key) => { setMode(key); setQty(''); setError(''); setSaved(''); };
   const step = (by) => setQty(String(Math.max(0, Math.min(MAX_UNITS, (Number(qty) || 0) + by))));
@@ -1302,7 +1316,7 @@ function StockDialog({ item, onClose, onSaved }) {
       setCurrent(updated);
       setHistory(h => [movement, ...(h || [])]);
       setQty(''); setNote('');
-      const msg = `${movement.change > 0 ? '+' : ''}${movement.change} → ${updated.stock_quantity} in stock.`;
+      const msg = `${movement.change > 0 ? '+' : ''}${movement.change} → ${updated.on_shelf ?? updated.stock_quantity} on the shelf.`;
       setSaved(msg);
       onSaved(`${updated.name}: ${msg}`);
     } catch (err) {
@@ -1318,8 +1332,11 @@ function StockDialog({ item, onClose, onSaved }) {
         <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <Thumb item={current} size="w-14 h-14" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-xs font-semibold text-slate-500">On hand now</p>
-            <p className="m-0 text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">{stock} <span className="text-sm font-semibold text-slate-500">units</span></p>
+            <p className="m-0 text-xs font-semibold text-slate-500">On the shelf now</p>
+            <p className="m-0 text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">{shelf} <span className="text-sm font-semibold text-slate-500">units</span></p>
+            {held > 0 && (
+              <p className="m-0 text-xs text-slate-600"><b className="text-violet-700">{held} held</b> for orders not packed yet · <b>{stock}</b> available to sell</p>
+            )}
           </div>
           <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold shrink-0 ${now.cls}`}>
             <now.Icon size={13} /> {now.text}
@@ -1367,7 +1384,7 @@ function StockDialog({ item, onClose, onSaved }) {
               {mode === 'damaged' && stock > 0 && (
                 <button type="button" onClick={() => { setQty(String(stock)); setSaved(''); }}
                   className={`h-8 px-3 rounded-full border text-xs font-bold cursor-pointer ${Number(qty) === stock ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}>
-                  All {stock}
+                  All {stock}{held ? ' free' : ''}
                 </button>
               )}
             </div>
@@ -1377,12 +1394,12 @@ function StockDialog({ item, onClose, onSaved }) {
           <div id="stock-result" aria-live="polite"
             className={`rounded-xl px-3 py-2.5 text-sm ${problem ? 'bg-red-50 text-red-800' : after != null ? 'bg-slate-50' : 'bg-slate-50 text-slate-500'}`}>
             {problem ? <span className="font-semibold flex items-start gap-1.5"><AlertTriangle size={15} className="shrink-0 mt-0.5" />{problem}</span>
-              : after == null ? (mode === 'count' ? 'Count what’s on the shelf and enter the total.' : 'Enter a number to see the new stock.')
+              : after == null ? (mode === 'count' ? (held ? 'Count everything on the shelf, including the units held for orders not packed yet, and enter the total.' : 'Count what’s on the shelf and enter the total.') : 'Enter a number to see the new stock.')
                 : (
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-2 font-extrabold text-slate-900 tabular-nums text-lg">
-                      <span className="text-slate-400">{stock}</span><ArrowRight size={16} className="text-slate-400" />{after}
-                      <span className="text-xs font-semibold text-slate-500">units</span>
+                      <span className="text-slate-400">{shelf}</span><ArrowRight size={16} className="text-slate-400" />{after}
+                      <span className="text-xs font-semibold text-slate-500">on the shelf</span>
                     </span>
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${next.cls}`}><next.Icon size={13} /> {next.text}</span>
                   </div>
@@ -1424,13 +1441,27 @@ function StockDialog({ item, onClose, onSaved }) {
                 <li key={h.id} className="px-3 py-2.5 flex items-center gap-3 text-sm">
                   <span className={`w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center ${tint}`} aria-hidden="true"><Icon size={15} /></span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-slate-800 truncate">{name}{h.note ? <span className="font-normal text-slate-500"> · {h.note}</span> : ''}</span>
+                    <span className="block font-semibold text-slate-800 truncate">{name}{h.booking ? (
+                      <>{' · '}<Link to={`/staff-dashboard?tab=bookings&queue=all&open=${h.booking}`} className="font-normal text-emerald-700">{h.note || `Job #${h.booking}`}</Link></>
+                    ) : h.note ? <span className="font-normal text-slate-500"> · {h.note}</span> : ''}</span>
                     <span className="block text-xs text-slate-500">{new Date(h.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}{h.user_name ? ` · ${h.user_name}` : ''}</span>
                   </span>
-                  <span className="text-right shrink-0 tabular-nums">
-                    <span className={`block font-extrabold ${h.change > 0 ? 'text-emerald-700' : h.change < 0 ? 'text-rose-700' : 'text-slate-500'}`}>{h.change > 0 ? '+' : ''}{h.change}</span>
-                    <span className="block text-[11px] text-slate-500">→ {h.quantity_after}</span>
-                  </span>
+                  {h.reason === 'job_lost' ? (
+                    <span className="text-right shrink-0 tabular-nums" title="Already left with the job's checkout: stock didn't change again.">
+                      <span className="block font-extrabold text-rose-700">{h.units}</span>
+                      <span className="block text-[11px] text-slate-500">lost on site</span>
+                    </span>
+                  ) : h.change === 0 && h.shelf_change ? (
+                    <span className="text-right shrink-0 tabular-nums" title="Left the shelf. It was already sold, so what's for sale didn't change.">
+                      <span className="block font-extrabold text-violet-700">{h.shelf_change}</span>
+                      <span className="block text-[11px] text-slate-500">off the shelf</span>
+                    </span>
+                  ) : (
+                    <span className="text-right shrink-0 tabular-nums">
+                      <span className={`block font-extrabold ${h.change > 0 ? 'text-emerald-700' : h.change < 0 ? 'text-rose-700' : 'text-slate-500'}`}>{h.change > 0 ? '+' : ''}{h.change}</span>
+                      <span className="block text-[11px] text-slate-500">→ {h.quantity_after}</span>
+                    </span>
+                  )}
                 </li>
               );
             })}
@@ -1521,16 +1552,34 @@ function RowMenu({ label, actions }) {
 // Stock as people say it: "7 left · alert at 10" when low, "Out of stock" in plain words, "52 in stock" otherwise
 function StockCell({ item }) {
   const n = item.stock_quantity;
-  if (n <= 0) return <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700"><PackageX size={14} /> Out of stock</span>;
+  if (n <= 0) {
+    return (
+      <span className="inline-flex flex-col items-end leading-tight">
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700"><PackageX size={14} /> Out of stock</span>
+        {item.reserved_quantity > 0 && <HeldNote item={item} />}
+      </span>
+    );
+  }
   if (item.is_low_stock) {
     return (
       <span className="inline-flex flex-col items-end leading-tight">
         <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-800"><AlertTriangle size={13} /> {n} left</span>
         <span className="text-[11px] text-slate-500">alert at {item.reorder_level}</span>
+        {item.reserved_quantity > 0 && <HeldNote item={item} />}
       </span>
     );
   }
-  return <span className="text-sm font-semibold text-slate-700 tabular-nums">{n} <span className="text-xs font-normal text-slate-500">in stock</span></span>;
+  return (
+    <span className="inline-flex flex-col items-end leading-tight">
+      <span className="text-sm font-semibold text-slate-700 tabular-nums">{n} <span className="text-xs font-normal text-slate-500">in stock</span></span>
+      {item.reserved_quantity > 0 && <HeldNote item={item} />}
+    </span>
+  );
+}
+
+// Units sold but not packed yet: still on the shelf, no longer for sale (inventory.py)
+function HeldNote({ item }) {
+  return <span className="text-[11px] text-violet-700" title={`${item.on_shelf} on the shelf`}>+{item.reserved_quantity} held for orders</span>;
 }
 
 function Thumb({ item, size = 'w-12 h-12' }) {
@@ -1574,6 +1623,16 @@ export default function InventoryDashboard() {
     fetchArchivedInfo();
     getInventoryItems(null, { archived: true }).then(setItems).catch(() => {}).finally(() => setLoading(false));
   }, []);
+  // Stock moves when customers order and when the office packs, often in another tab or on another device:
+  // refresh when this tab comes back into view and every 30 seconds while it is visible
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') getInventoryItems(null, { archived: true }).then(setItems).catch(() => {});
+    };
+    const timer = setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, []);
 
   // Uploaded 3D models + the space they use (null until loaded: the picker then offers bundled models only)
   const [modelSpace, setModelSpace] = useState(null);
@@ -1609,7 +1668,7 @@ export default function InventoryDashboard() {
   const archivedItems = items.filter(i => !i.is_active);
   const low = active.filter(i => i.is_low_stock && i.stock_quantity > 0);
   const out = active.filter(i => i.stock_quantity <= 0);
-  const stockValue = active.reduce((sum, i) => sum + Math.max(0, i.stock_quantity) * Number(i.unit_price || 0), 0);
+  const stockValue = active.reduce((sum, i) => sum + Math.max(0, i.on_shelf ?? i.stock_quantity) * Number(i.unit_price || 0), 0);
   const countBy = (list) => Object.fromEntries(Object.keys(CATEGORIES).map(c => [c, list.filter(i => i.category === c).length]));
 
   // What the list shows: tab → stock filter (tiles) → category → search → sort

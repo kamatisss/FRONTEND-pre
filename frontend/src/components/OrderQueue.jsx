@@ -216,8 +216,12 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
     if (status === 'Cancelled') {
       return order.payment_status === 'Paid' && !isCod(order)
         ? `Cancel order #${order.id}? It was paid online, so you must refund ${peso(order.total_price)} in PayMongo.`
-        : `Cancel order #${order.id}? Its items go back on sale. This can't be undone.`;
+        : order.stock_state === 'packed'
+          ? `Cancel order #${order.id}? It is already packed: its items are added back to the shelf, so put them back. This can't be undone.`
+          : `Cancel order #${order.id}? Its items go back on sale. This can't be undone.`;
     }
+    // Packing takes the items off the shelf (inventory.pack_order): say so before it happens
+    if (status === 'Shipped' && order.stock_state !== 'packed') return `Ship order #${order.id}? Its items are taken off the shelf in Inventory now.`;
     if (status === 'Delivered' && isCod(order)) return `Confirm order #${order.id} was delivered and the crew collected ${peso(order.total_price)} cash?`;
     return null;
   };
@@ -233,7 +237,8 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok) {
-        toast(body.status ? `Order #${order.id}: ${body.status}.` : `Order #${order.id} marked refunded.`);
+        toast(body.status === 'Shipped' && order.stock_state !== 'packed' ? `Order #${order.id} shipped. Its items are off the shelf in Inventory.`
+          : body.status ? `Order #${order.id}: ${body.status}.` : `Order #${order.id} marked refunded.`);
         if (body.status === 'Cancelled' && d.needs_refund) toast(`Refund ${peso(order.total_price)} in PayMongo, then mark it refunded under "Refunds owed".`, 'error');
         // The order usually leaves this queue, so close its panel
         setOpenId(null);
@@ -258,7 +263,9 @@ export default function OrderQueue({ api, headers, toast, onCounts }) {
     const codCash = selectedRows.filter(isCod).reduce((sum, o) => sum + Number(o.total_price), 0);
     const ask = status === 'Delivered' && codCash > 0
       ? `Mark ${n} order${n > 1 ? 's' : ''} delivered? The crew should have collected ${peso(codCash)} in COD cash.`
-      : `Move ${n} order${n > 1 ? 's' : ''} to ${status}?`;
+      : status === 'Shipped'
+        ? `Ship ${n} order${n > 1 ? 's' : ''}? Their items are taken off the shelf in Inventory now.`
+        : `Move ${n} order${n > 1 ? 's' : ''} to ${status}?`;
     if (!window.confirm(ask)) return;
     setBusy(true);
     try {

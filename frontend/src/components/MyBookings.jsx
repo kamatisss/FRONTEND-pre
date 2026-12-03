@@ -18,6 +18,11 @@ import { projectProgress } from '../data/customerDashboard';
 import { useMe, phoneDiffers, saveMyPhone } from '../services/me';
 import SavePhoneToggle from './ui/SavePhoneToggle';
 import { normalizePhMobile } from '../services/checkout';
+import { useBusiness } from '../services/business';
+import { earliestBookingDate, leadTimeHint } from '../data/bookingDates';
+import { workDaysText, capitalise } from '../data/projectLength';
+
+const OPEN_FOR_LENGTH = ['Pending', 'Preparing', 'Installing'];
 // Same stages as the dashboard (data/customerDashboard.js projectProgress): the furthest of the office's
 // project stage and the crew's booking status; Design only for jobs with a design; consultations are
 // Requested → Visit → Done. A finished job shows every step done.
@@ -192,6 +197,9 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
     const me = useMe();   // My account: the saved mobile number fills the contact number
     const [blackoutDates, setBlackoutDates] = useState([]);
     const [selectedDate, setSelectedDate] = useState(null);
+    // The owner's minimum notice (Business profile): the earliest day this picker offers
+    const { minLeadDays } = useBusiness();
+    const earliestDate = earliestBookingDate(minLeadDays);
     const [serviceType, setServiceType] = useState('maintenance');
     const [contactNumber, setContactNumber] = useState(null);   // null = not typed: show the account's number
     const contactValue = contactNumber ?? me?.phone ?? '';
@@ -254,6 +262,10 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
         e.preventDefault();
         if (!selectedDate) {
             setMessage('Please select a valid date.');
+            return;
+        }
+        if (selectedDate < earliestDate) {
+            setMessage(leadTimeHint(minLeadDays));
             return;
         }
         if (!addressReady(siteAddress)) {
@@ -411,15 +423,19 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                                         selected={selectedDate}
                                         onChange={(date) => setSelectedDate(date)}
                                         excludeDates={blackoutDates}
-                                        minDate={new Date()}
+                                        minDate={earliestDate}
                                         placeholderText="Select a date"
                                         className="book-date-input"
+                                        ariaDescribedBy="mybookings-lead-hint"
                                         required
                                     />
                                     <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
                                         <CalendarPlus size={16} />
                                     </div>
                                 </div>
+                                {leadTimeHint(minLeadDays) && (
+                                    <span id="mybookings-lead-hint" className="text-[11px] text-slate-500">{leadTimeHint(minLeadDays)}</span>
+                                )}
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Preferred Time</label>
@@ -808,6 +824,22 @@ const MyBookings = () => {
                             </div>
                         ))}
                     </div>
+                )}
+
+                {/* How long the work takes (BACKEND duration.py) and when it should be done */}
+                {OPEN_FOR_LENGTH.includes(b.status) && b.tracker?.work_days && (
+                    <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '0.85rem', color: '#334155' }}>
+                        <b>{capitalise(workDaysText(b.tracker.work_days))}</b> on site
+                        {b.tracker.estimated_end_date && <>, expected to be done by <b>{new Date(`${b.tracker.estimated_end_date}T00:00`).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })}</b></>}.
+                    </p>
+                )}
+
+                {/* The downpayment is set by the rate card: say it up front, before the office confirms */}
+                {b.status === 'Pending' && b.tracker?.downpayment?.amount > 0 && !b.tracker.downpayment.paid && !b.tracker.downpayment.open_request && (
+                    <p style={{ marginTop: '12px', marginBottom: 0, padding: '10px 14px', background: '#F0FDF4', borderRadius: '12px', border: '1.5px solid #BBF7D0', fontSize: '0.85rem', color: '#166534' }}>
+                        Downpayment ({b.tracker.downpayment.percent}% of the project price): <b>₱{b.tracker.downpayment.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b>.
+                        {' '}We'll send you a payment link when we confirm your booking.
+                    </p>
                 )}
 
                 {/* Payments the office has requested (downpayment etc.), payable online */}

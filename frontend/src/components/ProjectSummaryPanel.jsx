@@ -8,6 +8,7 @@ import {
   ChevronUp, ChevronDown, Package,
 } from 'lucide-react';
 import { submitOrder, createCheckoutSession, getPricing, getEstimate } from '../services/api';
+import { workDaysText, capitalise } from '../data/projectLength';
 import { normalizePhMobile, codBlockReason, PHONE_HINT } from '../services/checkout';
 import { useAuth } from '../context/AuthContext';
 import { lotArea, lotOf } from '../data/lot';
@@ -330,7 +331,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
     if (!items.length) return undefined;  // nothing to estimate (the line is hidden below)
     const t = setTimeout(() => {
       getEstimate(items, area, lawnSqm ? { sqm: lawnSqm, newLawn } : null, edgingM)
-        .then(e => setInstallEst({ low: e.low, high: e.high })).catch(() => setInstallEst(null));
+        .then(e => setInstallEst({ low: e.low, high: e.high, duration: e.duration })).catch(() => setInstallEst(null));
     }, 600);
     return () => clearTimeout(t);
   }, [itemCounts, area, lawnSqm, newLawn, edgingM]);
@@ -763,6 +764,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                   <strong style={{ color: C.greenDark }}>Installed by our crew:</strong>{' '}
                   est. ₱{installEst.low.toLocaleString()}–₱{installEst.high.toLocaleString()} incl. site prep, soil &amp; labour
                   {area ? ` for ${lot.width} × ${lot.length} m` : ''}. Final price after a site visit.
+                  {installEst.duration && ` ${capitalise(workDaysText(installEst.duration))} on site with a crew of ${installEst.duration.crew_count}.`}
                 </p>
               )}
 

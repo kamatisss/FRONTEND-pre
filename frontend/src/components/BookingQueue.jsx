@@ -4,8 +4,10 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Search, X, Inbox, RefreshCw, AlertTriangle, Phone, Mail, MapPin, Layers, FileDown, UserCheck,
   CalendarCheck, Truck, HardHat, ClipboardCheck, Archive, List, CalendarDays, ChevronLeft, ChevronRight,
-  CheckCircle2, Calendar, Download, Printer, SlidersHorizontal,
+  CheckCircle2, Calendar, Download, Printer, SlidersHorizontal, ChevronDown,
 } from 'lucide-react';
+import CrewAvailabilityDialog from './CrewAvailabilityDialog';
+import { KIND_LABEL } from '../data/crewSchedule';
 import Pager from './ui/Pager';
 import LiveBanner from './ui/LiveBanner';
 import { useLiveCounts } from './ui/useLiveCounts';
@@ -13,6 +15,7 @@ import { downloadWithAuth } from './ui/download';
 import { esc, openPrintWindow, printedAt } from './ui/printWindow';
 import ProgressPhotos from './ProgressPhotos';
 import ProjectTimeline from './ProjectTimeline';
+import JobMaterials from './JobMaterials';
 import ConfirmDialog from './ui/ConfirmDialog';
 import AddressPicker from './AddressPicker';
 import { addressReady, toPayload, firstError } from '../data/address';
@@ -234,7 +237,8 @@ export default function BookingQueue({ api, headers, toast, onCounts, onOpenDesi
       if (r.ok) {
         const links = d.withdrawn_requests ? ` ${d.withdrawn_requests} open payment link${d.withdrawn_requests === 1 ? ' was' : 's were'} cancelled.` : '';
         toast({
-          Preparing: `Booking #${booking.id} confirmed. Next: assign a crew.`,
+          Preparing: `Booking #${booking.id} confirmed.${d.downpayment_request
+            ? ` The ${d.downpayment_request.label.toLowerCase()} link (₱${Number(d.downpayment_request.amount).toLocaleString('en-PH')}) was sent to the customer.` : ''} Next: assign a crew.`,
           Finished: `Booking #${booking.id} signed off. The customer can now leave a review.`,
           Installing: `Booking #${booking.id} sent back to the crew.`,
           Cancelled: `Booking #${booking.id} cancelled. The customer was told why.${links}`,
@@ -549,6 +553,7 @@ function StatusDialog({ api, authHeaders, booking, status, busy, onConfirm, onCa
 
   if (status === 'Preparing') {
     const past = daysFromToday(b.scheduled_date) < 0;
+    const dp = b.tracker?.downpayment;
     return (
       <ConfirmDialog open tone="primary" title={`Confirm booking #${b.id}?`} confirmLabel="Confirm booking" busy={busy}
         onConfirm={() => onConfirm({})} onCancel={onCancel}>
@@ -557,6 +562,11 @@ function StatusDialog({ api, authHeaders, booking, status, busy, onConfirm, onCa
           <CheckRow ok={!past} warn={past}>{when}{past && <b className="block text-amber-800">This date has already passed. Check the date with the customer first.</b>}</CheckRow>
           <CheckRow ok={!!b.service_address} warn={!b.service_address}>{b.service_address || 'No address yet'}</CheckRow>
           <CheckRow ok={!!b.design_details}>{b.design_details ? `Design: ${b.design_details.name || 'Garden design'}` : 'No design attached'}</CheckRow>
+          {/* The downpayment is worked out from the contract price and the rate card (billing.py), and sent on confirm */}
+          {dp?.amount > 0 && !dp.paid && (
+            <CheckRow ok>{dp.open_request ? 'A downpayment link is already open'
+              : <>Downpayment link sent to the customer: <b>₱{Number(Math.min(dp.due, b.tracker.remaining_balance)).toLocaleString('en-PH')}</b> ({dp.percent}% of the contract price)</>}</CheckRow>
+          )}
         </ul>
         <p className="mt-3 mb-0">The customer gets a notification that it’s confirmed. Next, assign a crew.</p>
       </ConfirmDialog>
@@ -705,6 +715,7 @@ function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }
   const busy = day ? crewIds.map(id => ({
     name: (day.crew || []).find(c => c.id === id)?.name || 'Crew member',
     jobs: (day.bookings || []).filter(x => x.id !== b.id && x.crew.includes(id) && OPEN.includes(x.status)).length,
+    off: day.days?.[String(id)]?.[date]?.state === 'off' ? day.days[String(id)][date].label : '',
   })) : [];
 
   const save = async () => {
@@ -718,6 +729,7 @@ function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }
       if (!r.ok) { setError(firstError(d)); setSaving(false); return; }
       toast(`Booking #${b.id} moved to ${fmtDay(date)}. The customer and the crew were told why.`);
       if (d.crew_busy?.length) toast(`${d.crew_busy.map(c => c.name).join(', ')} already ${d.crew_busy.length === 1 ? 'has' : 'have'} other jobs that day.`, 'error');
+      if (d.crew_unavailable?.length) toast(`${d.crew_unavailable.map(c => `${c.name} (${c.reason})`).join(', ')} can’t work then. Reassign the crew.`, 'error');
       onDone(d);
     } catch {
       setError('Network error. Please try again.');
@@ -749,8 +761,8 @@ function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }
       {crewIds.length > 0 && date && !isPast && (
         <ul className="mt-3 mb-0 p-0 list-none space-y-1.5 text-[13.5px]">
           {!day ? <li className="text-slate-500">Checking the crew’s day…</li> : busy.map(c => (
-            <CheckRow key={c.name} ok={!c.jobs} warn={c.jobs > 0}>
-              {c.name}: {c.jobs ? `${c.jobs} other job${c.jobs === 1 ? '' : 's'} that day` : 'free that day'}
+            <CheckRow key={c.name} ok={!c.jobs && !c.off} warn={c.jobs > 0 || !!c.off}>
+              {c.name}: {c.off ? `${c.off}. Reassign after moving` : c.jobs ? `${c.jobs} other job${c.jobs === 1 ? '' : 's'} that day` : 'free that day'}
             </CheckRow>
           ))}
         </ul>
@@ -1074,6 +1086,10 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
               </section>
             )}
 
+            {['Preparing', 'Installing', 'For Review', 'Finished', 'Cancelled'].includes(b.status) && (
+              <JobMaterials api={api} authHeaders={authHeaders} booking={b} toast={toast} />
+            )}
+
             {b.status !== 'Cancelled' && (
               <section>
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Project &amp; billing</h3>
@@ -1144,73 +1160,133 @@ function BookingDrawer({ api, authHeaders, toast, open, busy, stamp, onClose, on
 
 /* ─── Crew assignment, with each person's load that day ──────────────────── */
 function CrewPicker({ api, authHeaders, toast, booking, onSaved }) {
-  const [day, setDay]       = useState(null);   // schedule for this booking's date
-  const [chosen, setChosen] = useState(() => new Set(booking.assigned_crew || []));
-  const [saving, setSaving] = useState(false);
+  // Every crew member's standing across the job's days (BACKEND crew_schedule.py, GET crew-options):
+  // available · warn (other jobs, rest day) · unavailable (off, or declined this job). Unavailable people are
+  // listed collapsed with their reason, not hidden: the office sees why, and can still assign with a reason.
+  const [opts, setOpts]       = useState(null);
+  const [chosen, setChosen]   = useState(() => new Set(booking.assigned_crew || []));
+  const [saving, setSaving]   = useState(false);
+  const [showOut, setShowOut] = useState(false);
+  const [override, setOverride] = useState(null);   // the unavailable people picked: asks "assign anyway?"
+  const assignedKey = (booking.assigned_crew || []).join(',');
 
   useEffect(() => {
-    const d = booking.scheduled_date;
-    fetch(`${api}/bookings/schedule/?from=${d}&to=${d}`, { headers: authHeaders })
-      .then(r => (r.ok ? r.json() : null)).then(setDay).catch(() => setDay(null));
-  }, [api, authHeaders, booking.scheduled_date]);
+    let live = true;
+    fetch(`${api}/bookings/${booking.id}/crew-options/`, { headers: authHeaders })
+      .then(r => (r.ok ? r.json() : null)).then(d => { if (live) setOpts(d); }).catch(() => { if (live) setOpts(null); });
+    return () => { live = false; };
+  }, [api, authHeaders, booking.id, booking.scheduled_date, assignedKey]);
 
-  const load = (crewId) => (day?.bookings || []).filter(x => x.id !== booking.id && x.crew.includes(crewId) && OPEN.includes(x.status));
+  const rows = opts?.crew || [];
   const rec = crewRecommendation(booking);
   const dirty = chosen.size !== (booking.assigned_crew || []).length || [...chosen].some(id => !(booking.assigned_crew || []).includes(id));
   const toggle = (id) => setChosen(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const pickedOut = rows.filter(r => chosen.has(r.id) && !r.assigned && r.group === 'unavailable');
 
-  const save = async () => {
+  const save = async (overrideReason = '') => {
     setSaving(true);
     try {
       const r = await fetch(`${api}/bookings/${booking.id}/assign_crew/`, {
-        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ crew_ids: [...chosen] }),
+        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ crew_ids: [...chosen], ...(overrideReason && { override_reason: overrideReason }) }),
       });
       const d = await r.json().catch(() => ({}));
-      if (r.ok) { toast(chosen.size ? `Crew saved for booking #${booking.id}. They have been notified.` : 'Crew removed.'); onSaved(d); }
-      else toast(d.error || d.detail || 'Could not save the crew.', 'error');
+      if (r.status === 409 && d.unavailable) setOverride(d.unavailable);
+      else if (r.ok) {
+        setOverride(null);
+        toast(chosen.size ? `Crew saved for booking #${booking.id}. They have been notified.` : 'Crew removed.');
+        if (d.warnings?.length) toast(`Heads up: ${d.warnings.join(' · ')}`, 'error');
+        onSaved(d);
+      } else toast(d.error || d.detail || 'Could not save the crew.', 'error');
     } catch {
       toast('Network error. Please try again.', 'error');
     }
     setSaving(false);
   };
 
+  const start = opts?.start || booking.scheduled_date;
+  const end = opts?.end || start;
+  const title = end && end !== start ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start);
+  const GROUPS = [
+    ['available', 'Available', 'text-emerald-700'],
+    ['warn', 'Already working (or full), or a rest day', 'text-amber-700'],
+    ['unavailable', 'Not available', 'text-slate-500'],
+  ];
+  const row = (c) => (
+    <li key={c.id}>
+      <label className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer ${chosen.has(c.id) ? (c.group === 'unavailable' && !c.assigned ? 'bg-red-50' : 'bg-emerald-50') : c.group === 'unavailable' ? 'bg-slate-50' : 'bg-white hover:bg-slate-50'}`}>
+        <input type="checkbox" checked={chosen.has(c.id)} onChange={() => toggle(c.id)} className="w-4 h-4 accent-emerald-600 shrink-0" />
+        <span className={`flex-1 text-sm font-semibold ${c.group === 'unavailable' ? 'text-slate-500' : 'text-slate-800'}`}>
+          {c.name}{c.assigned && <span className="ml-1.5 text-[10px] font-bold uppercase text-slate-400">on it</span>}
+        </span>
+        <span className={`text-xs font-semibold text-right ${c.group === 'available' ? 'text-emerald-700' : c.state === 'full' ? 'text-red-700' : c.group === 'warn' ? 'text-amber-700' : 'text-slate-500'}`}
+          title={c.busy.map(b => `${fmtDay(b.date)}: ${b.jobs.map(j => `#${j}`).join(', ')}`).join('\n')}>
+          {c.state === 'free' ? (end !== start ? 'Free all days' : 'Free that day') : c.reason}
+        </span>
+      </label>
+    </li>
+  );
+
   return (
     <section>
-      <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5"><UserCheck size={12} /> Crew for {fmtDay(booking.scheduled_date)}</h3>
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5"><UserCheck size={12} /> Crew for {title}</h3>
       {rec && (
         <p className={`text-xs rounded-lg px-3 py-2 mb-2 border ${chosen.size && chosen.size < rec.count ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-blue-50 border-blue-200 text-blue-800'}`}>
           Suggested: <b>{rec.label}</b>{rec.area ? ` for a ${Math.round(rec.area)} sqm lot` : ''}.
           {chosen.size > 0 && chosen.size < rec.count && ` Only ${chosen.size} picked.`}
         </p>
       )}
-      {!day ? (
+      {/* What each crew size means in days (BACKEND duration.by_crew_size) */}
+      {opts?.days_by_crew && Object.keys(opts.days_by_crew).length > 0 && (
+        <p className="text-xs rounded-lg px-3 py-2 mb-2 border border-slate-200 bg-slate-50 text-slate-700">
+          {Object.entries(opts.days_by_crew).map(([n, d]) => (
+            <span key={n} className={`inline-block mr-3 ${Number(n) === (chosen.size || 0) ? 'font-bold text-emerald-800' : ''}`}>
+              {n} crew → {d.high > d.low ? `${d.low}–${d.high}` : d.low} day{d.high === 1 ? '' : 's'}
+            </span>
+          ))}
+        </p>
+      )}
+      {!opts ? (
         <p className="text-sm text-slate-400">Loading crew…</p>
-      ) : day.crew.length === 0 ? (
+      ) : rows.length === 0 ? (
         <p className="text-sm text-slate-500">No field crew accounts yet. Add them under User Accounts.</p>
       ) : (
-        <ul className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden">
-          {day.crew.map(c => {
-            const jobs = load(c.id);
+        <div className="space-y-2">
+          {GROUPS.map(([key, label, tint]) => {
+            const list = rows.filter(r => r.group === key);
+            if (!list.length) return null;
+            const collapsed = key === 'unavailable' && !showOut && !list.some(r => chosen.has(r.id));
             return (
-              <li key={c.id}>
-                <label className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer ${chosen.has(c.id) ? 'bg-emerald-50' : 'bg-white hover:bg-slate-50'}`}>
-                  <input type="checkbox" checked={chosen.has(c.id)} onChange={() => toggle(c.id)} className="w-4 h-4 accent-emerald-600 shrink-0" />
-                  <span className="flex-1 text-sm font-semibold text-slate-800">{c.name}</span>
-                  <span className={`text-xs font-semibold ${jobs.length ? 'text-amber-700' : 'text-emerald-700'}`}
-                    title={jobs.map(j => `#${j.id} ${j.service_label} (${TIMES_SHORT[j.time] || j.time || 'any time'})`).join('\n')}>
-                    {jobs.length ? `${jobs.length} other job${jobs.length > 1 ? 's' : ''} that day` : 'Free that day'}
-                  </span>
-                </label>
-              </li>
+              <div key={key}>
+                {key === 'unavailable' ? (
+                  <button type="button" onClick={() => setShowOut(v => !v)} aria-expanded={!collapsed}
+                    className={`mb-1 p-0 bg-transparent border-none cursor-pointer text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${tint}`}>
+                    {label} ({list.length}) <ChevronDown size={12} className={collapsed ? '' : 'rotate-180'} />
+                  </button>
+                ) : (
+                  <p className={`m-0 mb-1 text-[11px] font-bold uppercase tracking-wider ${tint}`}>{label} ({list.length})</p>
+                )}
+                {!collapsed && <ul className="border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden m-0 p-0 list-none">{list.map(row)}</ul>}
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
       {dirty && (
-        <button onClick={save} disabled={saving}
+        <button onClick={() => (pickedOut.length ? setOverride(pickedOut.map(r => ({ id: r.id, name: r.name, reason: r.reason }))) : save())} disabled={saving}
           className="mt-2 w-full h-10 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border-none cursor-pointer disabled:opacity-50">
           {saving ? 'Saving…' : chosen.size ? `Assign ${chosen.size} crew member${chosen.size > 1 ? 's' : ''}` : 'Remove all crew'}
         </button>
+      )}
+      {override && (
+        <ConfirmDialog open tone="danger" title="Assign anyway?" confirmLabel="Assign anyway" busy={saving}
+          reason={{ label: 'Why? It is kept in the project history', placeholder: 'e.g. Only needed for the morning' }}
+          onConfirm={({ reason }) => { if (reason) save(reason); else toast('Say why you are assigning them anyway.', 'error'); }}
+          onCancel={() => setOverride(null)}>
+          <ul className="m-0 pl-5">
+            {override.map(o => <li key={o.id}><b>{o.name}</b>: {o.reason}</li>)}
+          </ul>
+        </ConfirmDialog>
       )}
     </section>
   );
@@ -1256,8 +1332,10 @@ const CHIP = {
 
 // One page per crew member: that day's jobs in visit order, for the crew to take on the road
 const TIME_ORDER = { morning: 0, afternoon: 1 };
+// A job shows on every day from its date to its estimated end (BACKEND crew_schedule.span)
+const onDay = (b, d) => b.date <= d && d <= (b.end || b.date);
 function printRunSheet(day, data) {
-  const jobs = data.bookings.filter(b => b.date === day && OPEN.includes(b.status))
+  const jobs = data.bookings.filter(b => onDay(b, day) && OPEN.includes(b.status))
     .sort((a, b) => (TIME_ORDER[a.time] ?? 2) - (TIME_ORDER[b.time] ?? 2) || a.id - b.id);
   const when = fmtDay(day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const rows = (list) => list.map(j => `
@@ -1278,11 +1356,31 @@ function printRunSheet(day, data) {
   return openPrintWindow(`Run sheet ${day}`, pages + warning || `<h1>No open jobs on ${esc(when)}</h1>`);
 }
 
+// A crew member's week: booked crew-hours against what they can give (work days not off × productive hours a day)
+function WeekLoad({ row, days, capacity }) {
+  if (!capacity) return null;
+  const workDays = new Set(row.crew.work_days || [0, 1, 2, 3, 4, 5]);
+  const open = days.filter(d => workDays.has((parseDay(d).getDay() + 6) % 7) && row.states?.[d]?.state !== 'off').length;
+  const booked = days.reduce((sum, d) => sum + (row.states?.[d]?.state !== 'off' ? (row.states?.[d]?.hours || 0) : 0), 0);
+  const can = open * capacity;
+  if (!can) return <span className="block text-[10px] text-slate-400 font-normal">Off this week</span>;
+  const pct = Math.min(100, Math.round((booked / can) * 100));
+  const tone = pct >= 100 ? 'bg-red-500' : pct >= 75 ? 'bg-amber-500' : 'bg-emerald-500';
+  return (
+    <span className="block mt-1 font-normal" title={`${Math.round(booked * 10) / 10} of ${can} productive hours booked this week`}>
+      <span className="block h-1.5 w-24 rounded-full bg-slate-100 overflow-hidden"><span className={`block h-full ${tone}`} style={{ width: `${pct}%` }} /></span>
+      <span className="block text-[10px] text-slate-500">{Math.round(booked * 10) / 10} / {can} h</span>
+    </span>
+  );
+}
+
 function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWeek, onOpen }) {
   const monday = useMemo(() => startOfWeek(weekParam ? parseDay(weekParam) : new Date()), [weekParam]);
   const days = useMemo(() => [...Array(7)].map((_, i) => isoDay(addDays(monday, i))), [monday]);
   const [data, setData]   = useState(null);
   const [error, setError] = useState(false);
+  const [crewOpen, setCrewOpen] = useState(null);   // the crew member whose availability is open
+  const [reload, setReload] = useState(0);
   const today = isoDay(new Date());
 
   useEffect(() => {
@@ -1292,14 +1390,14 @@ function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWee
       .then(d => { if (!cancelled) { setData(d); setError(false); } })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, [api, authHeaders, days, stamp]);
+  }, [api, authHeaders, days, stamp, reload]);
 
   const rows = useMemo(() => {
     if (!data) return [];
-    const cell = (pred) => Object.fromEntries(days.map(d => [d, data.bookings.filter(b => b.date === d && pred(b))]));
+    const cell = (pred) => Object.fromEntries(days.map(d => [d, data.bookings.filter(b => onDay(b, d) && pred(b))]));
     return [
       { id: 'none', name: 'No crew yet', cells: cell(b => !b.crew.length), unassigned: true },
-      ...data.crew.map(c => ({ id: c.id, name: c.name, cells: cell(b => b.crew.includes(c.id)) })),
+      ...data.crew.map(c => ({ id: c.id, name: c.name, crew: c, cells: cell(b => b.crew.includes(c.id)), states: data.days?.[String(c.id)] || {} })),
     ];
   }, [data, days]);
 
@@ -1333,7 +1431,7 @@ function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWee
               <tr>
                 <th className="sticky left-0 z-10 bg-white w-36 px-3 py-2 text-left text-[11px] uppercase tracking-wider text-slate-400 font-bold border-b border-slate-100">Crew</th>
                 {days.map(d => {
-                  const n = data.bookings.filter(b => b.date === d).length;
+                  const n = data.bookings.filter(b => onDay(b, d)).length;
                   return (
                     <th key={d} className={`px-2 py-2 text-left font-bold border-b border-l border-slate-100 ${d === today ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600'}`}>
                       {fmtDay(d, { weekday: 'short' })} <span className="text-slate-400 font-semibold">{parseDay(d).getDate()}</span>
@@ -1352,19 +1450,43 @@ function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWee
               {rows.map(row => (
                 <tr key={row.id} className="align-top">
                   <th className={`sticky left-0 z-10 px-3 py-2 text-left font-semibold border-b border-slate-100 ${row.unassigned ? 'bg-amber-50 text-amber-800' : 'bg-white text-slate-700'}`}>
-                    {row.unassigned ? <span className="inline-flex items-center gap-1"><AlertTriangle size={12} /> {row.name}</span> : row.name}
+                    {row.unassigned ? <span className="inline-flex items-center gap-1"><AlertTriangle size={12} /> {row.name}</span> : (
+                      <>
+                        <button type="button" onClick={() => setCrewOpen(row.crew)} title="Days off and work days"
+                          className="p-0 bg-transparent border-none cursor-pointer font-semibold text-slate-700 hover:text-emerald-700 underline decoration-dotted underline-offset-2 text-left">
+                          {row.name}
+                        </button>
+                        <WeekLoad row={row} days={days} capacity={data.capacity} />
+                      </>
+                    )}
                   </th>
                   {days.map(d => {
                     const jobs = row.cells[d];
                     const busyDay = !row.unassigned && jobs.filter(j => OPEN.includes(j.status)).length > 1;
+                    const st = row.states?.[d];   // off · rest · busy (BACKEND crew_schedule.days)
+                    const off = st?.state === 'off';
+                    const full = st?.state === 'full';
+                    const bg = off ? 'bg-slate-100 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgba(148,163,184,.18)_6px_12px)]'
+                      : full ? 'bg-red-50' : busyDay ? 'bg-amber-50' : st?.state === 'rest' ? 'bg-slate-50' : d === today ? 'bg-emerald-50/40' : '';
                     return (
-                      <td key={d} className={`px-1.5 py-1.5 border-b border-l border-slate-100 h-14 ${busyDay ? 'bg-amber-50' : d === today ? 'bg-emerald-50/40' : ''}`}>
+                      <td key={d} className={`px-1.5 py-1.5 border-b border-l border-slate-100 h-14 ${bg}`}>
+                        {off && (
+                          <p className={`text-[10px] font-bold mb-1 inline-block px-1.5 py-0.5 rounded border ${jobs.length ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-slate-200 text-slate-600'}`}
+                            title={st.label}>{KIND_LABEL[st.kind] || 'Off'}{jobs.length ? ': still on a job' : ''}</p>
+                        )}
+                        {st?.state === 'rest' && !jobs.length && <p className="text-[10px] text-slate-400 m-0">Rest day</p>}
                         {busyDay && <p className="text-[10px] font-bold text-amber-700 mb-1">{jobs.length} jobs</p>}
+                        {!off && st?.hours > 0 && (
+                          <p className={`text-[10px] font-bold mb-1 m-0 ${full ? 'text-red-700' : 'text-slate-500'}`}
+                            title={`${st.hours} of ${data.capacity} productive hours booked`}>
+                            {st.hours} h{full ? ' · full' : ` of ${data.capacity}`}
+                          </p>
+                        )}
                         <div className="space-y-1">
                           {jobs.map(j => (
                             <button key={j.id} onClick={() => onOpen(j.id)} title={`${j.customer_name} · ${j.address || ''}`}
                               className={`w-full text-left px-1.5 py-1 rounded-md border cursor-pointer hover:brightness-95 ${CHIP[j.status] || 'bg-white border-slate-200'}`}>
-                              <span className="font-bold">#{j.id}</span> {TIMES_SHORT[j.time] || ''}
+                              <span className="font-bold">#{j.id}</span> {j.end && j.end !== j.date ? `day ${Math.round((parseDay(d) - parseDay(j.date)) / 864e5) + 1}` : TIMES_SHORT[j.time] || ''}
                               <span className="block truncate font-medium">{j.customer_name}</span>
                             </button>
                           ))}
@@ -1379,6 +1501,11 @@ function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWee
         </div>
       )}
       {data && data.bookings.length === 0 && <p className="px-4 pb-4 pt-2 text-sm text-slate-400 flex items-center gap-2"><Calendar size={14} /> No bookings this week.</p>}
+      {data && data.crew.length > 0 && <p className="px-4 pb-3 pt-1 text-xs text-slate-400">Tap a crew member’s name to mark days off or set their work days.</p>}
+      {crewOpen && (
+        <CrewAvailabilityDialog api={api} headers={authHeaders} crew={crewOpen} toast={toast}
+          onClose={() => setCrewOpen(null)} onChanged={() => setReload(n => n + 1)} />
+      )}
     </div>
   );
 }

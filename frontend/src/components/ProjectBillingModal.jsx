@@ -43,14 +43,13 @@ export default function ProjectBillingModal({ booking, apiBase, headers, onClose
   const [error, setError] = useState('');
 
   const [priceInput, setPriceInput] = useState('');
-  const [payAmount, setPayAmount] = useState('');
+  const [payAmount, setPayAmount] = useState('');   // only for "Other amount" (a partial payment)
+  const [payKind, setPayKind] = useState(null);      // downpayment | balance | other; null = the sensible default
   const [payNote, setPayNote] = useState('');
   const [payMethod, setPayMethod] = useState('cash');  // how it was paid: the Money in report splits by this
   const [stage, setStage] = useState('');
   const [stageNote, setStageNote] = useState('');
   const [requests, setRequests] = useState([]);
-  const [reqAmount, setReqAmount] = useState('');
-  const [reqLabel, setReqLabel] = useState('Downpayment');
   const [copiedId, setCopiedId] = useState(null);
 
   const jsonHeaders = { ...headers, 'Content-Type': 'application/json' };
@@ -132,19 +131,18 @@ export default function ProjectBillingModal({ booking, apiBase, headers, onClose
     }), 'Contract price updated.');
   };
 
+  // Downpayment and full balance are computed by the server; only a partial payment ("Other amount") is typed
   const recordPayment = async () => {
+    const body = { kind: payChoice, method: payMethod, remarks: payNote, ...(payChoice === 'other' ? { amount: payAmount } : {}) };
     const ok = await run(() => fetch(`${apiBase}/projects/${tracker.id}/record-payment/`, {
-      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ amount: payAmount, method: payMethod, remarks: payNote }),
+      method: 'POST', headers: jsonHeaders, body: JSON.stringify(body),
     }), 'Payment recorded.');
-    if (ok) { setPayAmount(''); setPayNote(''); }
+    if (ok) { setPayAmount(''); setPayNote(''); setPayKind(null); }
   };
 
-  const requestPayment = async () => {
-    const ok = await run(() => fetch(`${apiBase}/projects/${tracker.id}/payment-requests/`, {
-      method: 'POST', headers: jsonHeaders, body: JSON.stringify({ amount: reqAmount, label: reqLabel }),
-    }), (data) => `Payment link created. ${data.email_message}`);
-    if (ok) { setReqAmount(''); setReqLabel('Downpayment'); }
-  };
+  const requestPayment = (kind) => run(() => fetch(`${apiBase}/projects/${tracker.id}/payment-requests/`, {
+    method: 'POST', headers: jsonHeaders, body: JSON.stringify({ kind }),
+  }), (data) => `${data.label} link created. ${data.email_message}`);
 
   const cancelRequest = (req) => {
     if (!window.confirm(`Cancel the ${peso(req.amount)} "${req.label}" request? Its link will stop working.`)) return;
@@ -179,13 +177,15 @@ export default function ProjectBillingModal({ booking, apiBase, headers, onClose
   const paid = total - balance;
   const paidPct = total > 0 ? Math.round((paid / total) * 100) : 0;
   const completing = ['COMPLETED', 'CUSTOMER_FEEDBACK'].includes(stage) && stage !== tracker?.status;
-  const requested = requests.filter((r) => r.status === 'PENDING').reduce((sum, r) => sum + r.amount, 0);
-  const requestable = Math.max(0, Math.round((balance - requested) * 100) / 100);
-  const quickAmounts = [
-    ['30%', Math.round(total * 0.3 * 100) / 100],
-    ['50%', Math.round(total * 0.5 * 100) / 100],
-    ['Rest', requestable],
-  ].filter(([, v]) => v > 0 && v <= requestable);
+  // Computed by the server from the contract price and the rate card (billing.py)
+  const dp = tracker?.billing?.downpayment;
+  const requestable = Number(tracker?.billing?.balance_requestable ?? 0);
+  const payOptions = [
+    ...(dp?.due > 0 ? [['downpayment', `Downpayment ${peso(Math.min(dp.due, balance))}`]] : []),
+    ...(balance > 0 ? [['balance', `Full balance ${peso(balance)}`]] : []),
+    ['other', 'Other amount'],
+  ];
+  const payChoice = payOptions.some(([k]) => k === payKind) ? payKind : payOptions[0][0];
 
   const input = 'w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-500 bg-white';
   const btn = 'px-4 py-2 text-sm font-bold rounded-lg border-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
@@ -250,9 +250,22 @@ export default function ProjectBillingModal({ booking, apiBase, headers, onClose
                     {estimate > 0 && <p className="text-[11px] text-slate-400 m-0">Design estimate: {peso(estimate)}</p>}
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-600 block">Record a payment (₱)</label>
-                    <input type="number" min="0" step="0.01" placeholder={balance > 0 ? `Up to ${peso(balance)}` : 'Fully paid'}
-                      value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className={input} disabled={balance <= 0} />
+                    <span className="text-xs font-bold text-slate-600 block" id="record-payment-label">Record a payment received</span>
+                    {/* The amount comes from the contract price and the rate card: the office picks what was paid, it doesn't type it */}
+                    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-labelledby="record-payment-label">
+                      {payOptions.map(([kind, label]) => (
+                        <button key={kind} type="button" role="radio" aria-checked={payChoice === kind} disabled={balance <= 0}
+                          onClick={() => setPayKind(kind)}
+                          className={`px-2.5 py-1 text-xs font-bold rounded-full border cursor-pointer disabled:opacity-50 ${payChoice === kind
+                            ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    {payChoice === 'other' && (
+                      <input type="number" min="0" step="0.01" placeholder={`Partial payment, up to ${peso(balance)}`} aria-label="Amount received (₱)"
+                        value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className={input} disabled={balance <= 0} />
+                    )}
                     <select aria-label="How it was paid" value={payMethod} onChange={(e) => setPayMethod(e.target.value)} className={input} disabled={balance <= 0}>
                       <option value="cash">Cash</option>
                       <option value="bank">Bank transfer</option>
@@ -260,47 +273,50 @@ export default function ProjectBillingModal({ booking, apiBase, headers, onClose
                       <option value="other">Other</option>
                     </select>
                     <div className="flex gap-2">
-                      <input type="text" placeholder="Note (e.g. Downpayment, GCash ref)" value={payNote}
+                      <input type="text" placeholder="Note (e.g. OR number, GCash ref)" value={payNote}
                         onChange={(e) => setPayNote(e.target.value)} className={input} disabled={balance <= 0} maxLength={120} />
-                      <button onClick={recordPayment} disabled={busy || !(Number(payAmount) > 0)} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white shrink-0`}>Record</button>
+                      <button onClick={recordPayment} disabled={busy || balance <= 0 || (payChoice === 'other' && !(Number(payAmount) > 0))}
+                        className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white shrink-0`}>Record</button>
                     </div>
                   </div>
                 </div>
               </section>
 
-              {/* Online payment links */}
+              {/* Online payment links: amounts are computed by the server (billing.py), never typed */}
               <section className="border-t border-slate-100 pt-5">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5"><Link2 size={13} /> Request an online payment</h4>
+                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5"><Link2 size={13} /> Online payment links</h4>
                 <p className="text-[11px] text-slate-400 mt-0 mb-3">
-                  The customer is emailed a link to pay with QR Ph, GCash, Maya or card. When they pay, the balance updates by itself.
+                  The customer is emailed a link to pay with QR Ph, GCash, Maya or card, and the balance updates by itself when they pay.
+                  The downpayment is {dp ? `${dp.percent}%` : 'a set share'} of the contract price (Pricing settings) and is sent automatically when you confirm the booking.
                 </p>
-                {requestable > 0 ? (
-                  <div className="grid sm:grid-cols-[1.2fr_1fr_auto] gap-2">
-                    <input type="text" placeholder="What for (e.g. Downpayment 50%)" value={reqLabel}
-                      onChange={(e) => setReqLabel(e.target.value)} className={input} maxLength={120} />
-                    <div>
-                      <input type="number" min="0" step="0.01" placeholder={`Up to ${peso(requestable)}`}
-                        value={reqAmount} onChange={(e) => setReqAmount(e.target.value)} className={input} />
-                      {quickAmounts.length > 0 && (
-                        <div className="flex gap-1.5 mt-1.5">
-                          {quickAmounts.map(([label, v]) => (
-                            <button key={label} type="button" onClick={() => setReqAmount(String(v))}
-                              className="px-2 py-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full cursor-pointer hover:bg-emerald-100">
-                              {label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <button onClick={requestPayment} disabled={busy || !(Number(reqAmount) > 0) || !reqLabel.trim()}
-                      className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white self-start`}>Create link</button>
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500 m-0">
-                    {balance > 0 ? 'The whole balance already has open payment links.' : 'Nothing left to collect.'}
-                  </p>
-                )}
-
+                <ul className="m-0 p-0 list-none space-y-2">
+                  <li className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2">
+                    <span className="text-slate-700">
+                      <b>Downpayment</b>{dp ? ` (${dp.percent}% of ${peso(total)})` : ''} · <b>{peso(dp?.amount)}</b>
+                    </span>
+                    {!dp || dp.amount <= 0 ? (
+                      <span className="text-slate-500">{total > 0 ? 'No downpayment set in Pricing settings' : 'Set the contract price first'}</span>
+                    ) : dp.paid ? (
+                      <span className="font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>
+                    ) : dp.open_request ? (
+                      <span className="font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Link sent, waiting for payment</span>
+                    ) : (
+                      <button onClick={() => requestPayment('downpayment')} disabled={busy || requestable <= 0}
+                        className={`${btn} !px-3 !py-1.5 !text-xs bg-emerald-600 hover:bg-emerald-700 text-white`}>
+                        Send downpayment link ({peso(Math.min(dp.due, requestable))})
+                      </button>
+                    )}
+                  </li>
+                  <li className="flex flex-wrap items-center justify-between gap-2 text-xs bg-white border border-slate-200 rounded-lg px-3 py-2">
+                    <span className="text-slate-700"><b>Balance</b> not yet paid or linked · <b>{peso(requestable)}</b></span>
+                    {requestable > 0 ? (
+                      <button onClick={() => requestPayment('balance')} disabled={busy}
+                        className={`${btn} !px-3 !py-1.5 !text-xs bg-slate-800 hover:bg-slate-900 text-white`}>Send balance link</button>
+                    ) : (
+                      <span className="text-slate-500">{balance > 0 ? 'Already has open links' : 'Nothing left to collect'}</span>
+                    )}
+                  </li>
+                </ul>
                 {requests.length > 0 && (
                   <ul className="m-0 mt-4 p-0 list-none space-y-2">
                     {requests.map((r) => (

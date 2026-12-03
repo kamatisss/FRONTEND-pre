@@ -172,6 +172,45 @@ function Visits({ jobs }) {
   );
 }
 
+/* Items the confirmed jobs of the next 7 days still need beyond today's stock (job_materials.short_for_upcoming).
+   A calculation, not a reservation: the shop can still sell them. Hidden when nothing is short. */
+function ShortForJobs() {
+  const [data, setData] = useState(null);
+  useEffect(() => {
+    let live = true;
+    api.get('/bookings/materials-short/').then((r) => { if (live) setData(r.data); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  if (!data?.rows?.length) return null;
+  return (
+    <section className="bg-white border border-amber-200 rounded-2xl p-4 md:p-5" aria-labelledby="short-title">
+      <div className="flex items-center gap-3">
+        <h2 id="short-title" className="m-0 text-base font-bold text-slate-900 flex-1 flex items-center gap-2">
+          <Package size={17} className="text-amber-600" /> Short for jobs in the next {data.days} days
+        </h2>
+        <Link to="/inventory" className="h-8 px-3 rounded-lg border border-slate-200 text-xs font-bold text-emerald-700 no-underline inline-flex items-center hover:border-emerald-300">Inventory</Link>
+      </div>
+      <p className="m-0 mt-0.5 text-xs text-slate-500">What the designs of confirmed jobs still need, against what's in stock now. Restock before the crew loads the truck.</p>
+      <ul className="m-0 mt-3 p-0 list-none divide-y divide-slate-100">
+        {data.rows.map((r) => (
+          <li key={r.item_id} className="py-2 flex items-center gap-3 text-sm">
+            <span className="flex-1 min-w-0">
+              <span className="block font-semibold text-slate-800">{r.name}</span>
+              <span className="block text-xs text-slate-500">
+                {r.jobs.map((j) => `#${j.booking} (${j.quantity}, ${new Date(`${j.date}T00:00`).toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })})`).join(' · ')}
+              </span>
+            </span>
+            <span className="text-right shrink-0 tabular-nums">
+              <span className="block font-extrabold text-amber-700">{r.short} short</span>
+              <span className="block text-[11px] text-slate-500">need {r.needed} · have {Math.max(r.in_stock, 0)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function OfficeOverview({ api: apiRoot, headers }) {
   const [overview, setOverview] = useState(null);   // from TodayAttention, so the page asks the server once
   return (
@@ -182,6 +221,7 @@ export default function OfficeOverview({ api: apiRoot, headers }) {
         <OfficeWorkMap api={apiRoot} headers={headers} />
       </div>
       <TodayAttention onLoaded={setOverview} />
+      <ShortForJobs />
       <CrewSyncPanel />
     </div>
   );

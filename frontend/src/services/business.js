@@ -16,6 +16,7 @@ const fromApi = (d) => ({
   email: d.email || '',
   address: d.address || '',
   serviceArea: d.service_area || '',
+  minLeadDays: Number.isInteger(d.min_lead_days) ? d.min_lead_days : BUSINESS.minLeadDays,
   social: { facebook: '', instagram: '', tiktok: '', ...(d.social || {}) },
 });
 

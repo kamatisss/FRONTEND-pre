@@ -9,6 +9,7 @@ export const BUSINESS = {
   email: '',                  // e.g. 'hello@yourdomain.ph'
   address: '',                // e.g. 'Brgy. ..., Pagbilao, Quezon'
   serviceArea: 'Quezon Province and nearby areas',
+  minLeadDays: 2,             // minimum days' notice for a booking (the server enforces the owner's real value)
   social: {
     facebook: '',             // full https:// links
     instagram: '',

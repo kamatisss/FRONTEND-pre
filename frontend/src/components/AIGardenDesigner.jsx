@@ -2,7 +2,7 @@ import React, { useState, useEffect, useEffectEvent, useRef, useMemo } from 'rea
 import { evaluatePlantCompatibility } from '../data/plantCompatibility';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Sparkles, ArrowLeft, Camera, Check, ShieldAlert, Upload, X, CalendarPlus, Info, Cpu, Wrench, RefreshCw, Box, ChevronLeft, ChevronRight, Leaf, Sun, CloudSun, Cloud, Droplet, Undo2, RotateCcw, Pencil, AlertTriangle, Wand2, Plus, FlipHorizontal2, Link2, Download, ImageDown, FileText, Grid3x3 } from 'lucide-react';
+import { Sparkles, ArrowLeft, Camera, Check, ShieldAlert, Upload, X, CalendarPlus, Info, Cpu, Wrench, RefreshCw, Box, ChevronLeft, ChevronRight, Leaf, Sun, CloudSun, Cloud, Droplet, Undo2, RotateCcw, Pencil, AlertTriangle, Wand2, Plus, FlipHorizontal2, Link2, Download, ImageDown, FileText, Grid3x3, CalendarDays } from 'lucide-react';
 import { useToast } from './ui/Toast';
 import { saveBlob, glbFileName, designFileName, fileSize } from './ui/download';
 import { productImage } from '../data/productImage';
@@ -41,6 +41,7 @@ import { editSummary } from '../data/designEdits';
 import { mirrorEdit } from '../data/mirrorEdit';
 
 import InstallOffer from './InstallOffer';
+import { workDaysText, capitalise } from '../data/projectLength';
 import { PHOTO_ACCEPT, photoProblem } from '../services/fileCheck';
 const LOADING_PHASES = [
   'Analyzing your garden space…',
@@ -3028,6 +3029,12 @@ export default function AIGardenDesigner() {
                                     </span>
                                   </div>
                                   <div style={{ fontSize: '0.68rem', color: '#64748B', marginTop: '3px' }}>Final price confirmed after a site inspection.</div>
+                                  {design.cost_estimate?.duration && (
+                                    <div style={{ fontSize: '0.74rem', color: '#047857', fontWeight: 700, marginTop: '6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                                      <CalendarDays size={13} aria-hidden="true" />
+                                      {capitalise(workDaysText(design.cost_estimate.duration))} with a crew of {design.cost_estimate.duration.crew_count}
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             ) : (

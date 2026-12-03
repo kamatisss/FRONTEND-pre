@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, CalendarClock } from 'lucide-react';
+import { workDaysText, capitalise } from '../data/projectLength';
 
 /* Project progress in the office's job panel (BookingQueue drawer).
    Two measures, shown side by side and never merged (BACKEND project_board.py):
@@ -41,16 +42,18 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
   const crewDone = CREW_STAGES.filter(([id]) => done.has(id)).length;
   const editable = t && OPEN.includes(booking.status);
 
-  const saveEnd = async () => {
-    if ((end || null) === (t.estimated_end_date || null)) return;
+  const applyEstimate = () => saveEnd(null);
+  const saveEnd = async (value = end) => {
+    const next = value || null;
+    if (value !== null && next === (t.estimated_end_date || null)) return;
     setSaving(true);
     try {
       const r = await fetch(`${api}/projects/${t.id}/`, {
         method: 'PATCH', headers: { ...authHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ estimated_end_date: end || null }),
+        body: JSON.stringify({ estimated_end_date: next }),
       });
       if (!r.ok) throw new Error();
-      toast(end ? 'Target end date saved.' : 'Target end date cleared.');
+      toast(next ? 'Target end date saved. It won’t change by itself now.' : 'The end date now follows the work estimate.');
       onChanged?.();
     } catch {
       toast('Could not save the target end date.', 'error');
@@ -95,12 +98,27 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
               className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-800 bg-white disabled:bg-slate-50 disabled:text-slate-500" />
           </label>
           {editable && (end || '') !== (t.estimated_end_date || '') && (
-            <button type="button" onClick={saveEnd} disabled={saving}
+            <button type="button" onClick={() => saveEnd()} disabled={saving}
               className="h-10 px-4 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border-none cursor-pointer disabled:opacity-50">
               {saving ? 'Saving…' : 'Save'}
             </button>
           )}
-          <p className="basis-full m-0 text-xs text-slate-500">A job past this date shows as overdue on the Projects page. With no date, the visit date counts.</p>
+          {editable && t.end_date_source === 'office' && t.work_estimate && (
+            <button type="button" onClick={applyEstimate} disabled={saving}
+              className="h-10 px-3 rounded-lg text-sm font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer hover:bg-slate-50 disabled:opacity-50">
+              Use the estimate
+            </button>
+          )}
+          <p className="basis-full m-0 text-xs text-slate-500">
+            {t.work_estimate ? (
+              <>
+                <b className="text-slate-700">{capitalise(workDaysText(t.work_estimate))}</b>
+                {t.work_estimate.crew_hours ? ` · ${t.work_estimate.crew_hours} crew-hours with ${t.work_estimate.crew_count} crew` : ''}.{' '}
+                {t.end_date_source === 'office' ? 'You set this date: it stays as it is.' : 'The date follows the estimate, skipping Sundays and blocked days, until you set your own.'}
+              </>
+            ) : 'No work estimate for this job (no design). '}
+            {' '}A job past this date shows as overdue on the Projects page.
+          </p>
         </div>
       )}
 

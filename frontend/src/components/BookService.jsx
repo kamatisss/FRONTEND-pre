@@ -11,6 +11,8 @@ import { addressReady, toPayload, rememberAddress, firstError } from '../data/ad
 import { useMe, phoneDiffers, saveMyPhone } from '../services/me';
 import SavePhoneToggle from './ui/SavePhoneToggle';
 import { normalizePhMobile } from '../services/checkout';
+import { useBusiness } from '../services/business';
+import { earliestBookingDate, leadTimeHint } from '../data/bookingDates';
 const BookService = () => {
     const { authTokens, applyTokens } = useAuth();
     const me = useMe();   // My account: the saved mobile number fills the contact number
@@ -19,6 +21,9 @@ const BookService = () => {
 
     const [blackoutDates, setBlackoutDates] = useState([]);
     const [selectedDate, setSelectedDate] = useState(null);
+    // The owner's minimum notice (Business profile): the earliest day this picker offers
+    const { minLeadDays } = useBusiness();
+    const earliestDate = earliestBookingDate(minLeadDays);
     const [serviceType, setServiceType] = useState('maintenance');
     const [contactNumber, setContactNumber] = useState(null);   // null = not typed: show the account's number
     const contactValue = contactNumber ?? me?.phone ?? '';
@@ -120,6 +125,10 @@ const BookService = () => {
         e.preventDefault();
         if (!selectedDate) {
             setMessage('Please select a valid date.');
+            return;
+        }
+        if (selectedDate < earliestDate) {
+            setMessage(leadTimeHint(minLeadDays));
             return;
         }
         if (!addressReady(siteAddress)) {
@@ -484,14 +493,18 @@ const BookService = () => {
                                         selected={selectedDate}
                                         onChange={(date) => setSelectedDate(date)}
                                         excludeDates={blackoutDates}
-                                        minDate={new Date()}
+                                        minDate={earliestDate}
                                         placeholderText="Select a date"
                                         className="book-date-input"
+                                        ariaDescribedBy="bookservice-lead-hint"
                                     />
                                     <div style={styles.selectArrow}>
                                         <CalendarPlus size={18} />
                                     </div>
                                 </div>
+                                {leadTimeHint(minLeadDays) && (
+                                    <span id="bookservice-lead-hint" style={{ display: 'block', marginTop: 6, fontSize: 12, color: '#64748b' }}>{leadTimeHint(minLeadDays)}</span>
+                                )}
                                 <style>{`
                                     .custom-datepicker-wrapper .react-datepicker-wrapper {
                                         width: 100%;

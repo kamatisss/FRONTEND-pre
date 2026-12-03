@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Navigation, Phone, StickyNote, Play, LogOut, Camera, Check, Lock, Layers, Eye, FileText, Loader2, AlertTriangle,
-  Car, MessageSquare, PackageCheck, ChevronDown, ChevronUp, RotateCcw, Flag, Crosshair, Ruler, CheckCircle2, CloudDownload, CloudOff,
-  Handshake,
+  Car, MessageSquare, ChevronDown, ChevronUp, RotateCcw, Flag, Crosshair, Ruler, CheckCircle2, CloudDownload, CloudOff,
+  Handshake, UserX,
 } from 'lucide-react';
 import ProgressPhotos from './ProgressPhotos';
 import ProblemSheet from './ui/ProblemSheet';
+import DeclineSheet from './ui/DeclineSheet';
+import LoadTheTruck from './LoadTheTruck';
 import { SERVICE, TIME, statusOf, dayLabel, clockTime, navUrl as mapsUrl, telOf, onMyWayText, smsLink, handOverItems } from '../data/crewJobs';
 import { BUSINESS } from '../data/business';
 import { useAuth } from '../context/AuthContext';
-import { productImage } from '../data/productImage';
 import { sendAction, sendPhoto, pendingPhotos, pendingStageChanges, pendingSignOff } from '../crew/outbox';
 import { useOutbox } from '../crew/useOutbox';
 import { PHOTO_ACCEPT, photoProblem } from '../services/fileCheck';
@@ -418,55 +419,6 @@ function HandOver({ items, ticks, onToggle, ready }) {
   );
 }
 
-/* ── What to bring: tick items off while loading the truck (remembered on this phone) ── */
-function WhatToBring({ booking }) {
-  const items = booking.materials || [];
-  const key = `crew-bring-${booking.id}`;
-  const [open, setOpen] = useState(booking.status !== 'Installing');
-  const [packed, setPacked] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
-  });
-  if (!items.length) return null;
-  const count = items.filter(i => packed[i.product_id]).length;
-  const toggle = (id) => setPacked(prev => {
-    const next = { ...prev, [id]: !prev[id] };
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* storage full or blocked: ticks just aren't kept */ }
-    return next;
-  });
-  return (
-    <div className="border border-slate-200 rounded-xl overflow-hidden">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-        className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 bg-white border-none cursor-pointer text-left">
-        <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
-          <PackageCheck size={16} className="text-emerald-600" /> What to bring
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${count === items.length ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
-            {count} of {items.length} packed
-          </span>
-        </span>
-        {open ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
-      </button>
-      {open && (
-        <ul className="m-0 p-0 list-none border-t border-slate-100 divide-y divide-slate-100">
-          {items.map(i => {
-            const img = productImage(i);
-            return (
-              <li key={i.product_id}>
-                <label className="flex items-center gap-3 px-3 min-h-[56px] cursor-pointer">
-                  <input type="checkbox" checked={!!packed[i.product_id]} onChange={() => toggle(i.product_id)} className="w-5 h-5 accent-emerald-600 shrink-0" />
-                  {img ? <img src={img} alt="" className="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0" loading="lazy" />
-                    : <span className="w-10 h-10 rounded-lg bg-emerald-50 shrink-0" />}
-                  <span className={`flex-1 text-[15px] ${packed[i.product_id] ? 'text-slate-400 line-through' : 'text-slate-900 font-semibold'}`}>{i.name}</span>
-                  <span className="text-[15px] font-extrabold text-slate-900 shrink-0">× {i.quantity}</span>
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 // Same reasons as the server (field_work.JOB_PROBLEMS)
 const JOB_PROBLEMS = ['Customer not home', 'Weather (rain or storm)', 'Missing plants or materials',
   'Site is different from the plan', 'Safety concern', 'Other'];
@@ -518,6 +470,7 @@ export default function CrewJobCard({
   const blockers = booking.sign_off_blockers || [];
   const design = booking.design_details;
   const [problem, setProblem] = useState(false);
+  const [declining, setDeclining] = useState(false);
   const outbox = useOutbox();
   const photosWaiting = pendingPhotos(outbox, booking.id).filter(e => e.state === 'waiting').length;
   const signOffWaiting = pendingSignOff(outbox, booking.id);
@@ -527,7 +480,10 @@ export default function CrewJobCard({
   const doneOnServer = Object.fromEntries((booking.project_milestones || []).map(m => [m.phase, m.completion_pct === 100]));
   const missingHere = STAGES.filter(st => !(stageChanges[st.key] ? stageChanges[st.key] === 'done' : doneOnServer[st.key]));
   const stagesHere = !missingHere.length;
-  const handOver = handOverItems(booking.service_type);
+  const [materials, setMaterials] = useState(null);   // LoadTheTruck's numbers: a reminder at hand-over, never a lock
+  const notAccounted = materials?.unaccounted || [];
+  const handOver = [...handOverItems(booking.service_type),
+    ...(materials?.taken_any ? [{ key: 'leftovers', label: 'Leftovers returned (or lost plants recorded) in Load the truck' }] : [])];
   const [handOverTicks, toggleHandOver] = useHandOverTicks(booking.id);
   const handOverLeft = handOver.filter(i => !handOverTicks[i.key]).length;
   const submitButton = (note) => (
@@ -536,7 +492,10 @@ export default function CrewJobCard({
         onClick={() => window.confirm(`Submit booking #${booking.id} as finished? The office will check it and sign it off.${handOverLeft
           ? `
 
-Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them with the customer if you still can.` : ''}`) && onSubmit(booking.id)}
+Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them with the customer if you still can.` : ''}${notAccounted.length
+          ? `
+
+Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Load the truck first, or the office will ask.` : ''}`) && onSubmit(booking.id)}
         className="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
         <Check size={18} strokeWidth={3} /> {submitting ? 'Submitting…' : 'Submit for sign-off'}
       </button>
@@ -599,7 +558,7 @@ Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them
           </div>
         )}
 
-        {booking.status !== 'Cancelled' && booking.status !== 'Finished' && <WhatToBring booking={booking} />}
+        {booking.status !== 'Cancelled' && booking.status !== 'Finished' && <LoadTheTruck booking={booking} toast={toast} onSummary={setMaterials} />}
 
         {(active || booking.status === 'Pending') && (
           <JobShift booking={booking} todayIso={todayIso} activeAttendance={activeAttendance} api={api} headers={headers}
@@ -677,6 +636,14 @@ Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them
             <Flag size={15} /> Report a problem
           </button>
         )}
+        {/* Not yet on site: they can still hand the job back (crew_schedule.decline_error mirrors this) */}
+        {['Pending', 'Preparing', 'Installing'].includes(booking.status) && !onTheJob && (
+          <button type="button" onClick={() => setDeclining(true)}
+            className="min-h-[44px] rounded-xl bg-transparent border border-slate-200 text-slate-600 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-slate-50">
+            <UserX size={15} /> Can’t take this job
+          </button>
+        )}
+        {declining && <DeclineSheet booking={booking} toast={toast} onDone={onChanged} onClose={() => setDeclining(false)} />}
         {problem && (
           <ProblemSheet subtitle={`Booking #${booking.id} · ${booking.customer_name || 'Customer'}`} reasons={JOB_PROBLEMS}
             url={`${api}/bookings/${booking.id}/report_problem/`} authHeaders={headers} toast={toast}

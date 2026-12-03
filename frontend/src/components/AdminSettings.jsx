@@ -24,6 +24,9 @@ const FIELDS = [
     ['email', 'Email', 'hello@yourbusiness.ph', { type: 'email' }],
     ['address', 'Address', 'Brgy. …, Lucena City, Quezon', { maxLength: 200 }],
   ] },
+  { title: 'Bookings', note: 'Customers can book from today plus this many days. 0 lets them book for today. Your office can still move a job to an earlier day with Reschedule.', fields: [
+    ['min_lead_days', 'Minimum days’ notice', 'e.g. 2', { required: true, inputMode: 'numeric', maxLength: 2, suffix: 'days' }],
+  ] },
   { title: 'Social pages', note: 'Paste the full link to the page. Leave empty to hide the button.', fields: [
     ['facebook', 'Facebook', 'https://www.facebook.com/…', { type: 'url' }],
     ['instagram', 'Instagram', 'https://www.instagram.com/…', { type: 'url' }],
@@ -35,6 +38,7 @@ const toForm = (d) => ({
   name: d.name || '', tagline: d.tagline || '', founded_year: d.founded_year ? String(d.founded_year) : '',
   service_area: d.service_area || '', phone: d.phone || '', email: d.email || '', address: d.address || '',
   facebook: d.social?.facebook || '', instagram: d.social?.instagram || '', tiktok: d.social?.tiktok || '',
+  min_lead_days: d.min_lead_days == null ? '' : String(d.min_lead_days),
 });
 
 const LABEL = 'block text-xs font-bold text-slate-600 mb-1';
@@ -109,12 +113,15 @@ export default function AdminSettings() {
                 <h2 className="m-0 text-[15px] font-extrabold text-slate-900">{group.title}</h2>
                 {group.note && <p className="m-0 mt-0.5 text-sm text-slate-500">{group.note}</p>}
                 <div className="grid sm:grid-cols-2 gap-4 mt-4">
-                  {group.fields.map(([key, label, placeholder, attrs]) => (
+                  {group.fields.map(([key, label, placeholder, { suffix, ...attrs }]) => (
                     <div key={key} className={key === 'tagline' || key === 'address' ? 'sm:col-span-2' : ''}>
                       <label className={LABEL} htmlFor={`bp-${key}`}>{label}{attrs.required ? '' : <span className="font-medium text-slate-400"> · optional</span>}</label>
-                      <input id={`bp-${key}`} className={`${INPUT} ${errors[key] ? 'border-red-400' : 'border-slate-300'}`}
-                        value={form[key]} placeholder={placeholder} onChange={e => set(key, e.target.value)}
-                        aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `bp-${key}-err` : undefined} {...attrs} />
+                      <div className={suffix ? 'flex items-center gap-2' : ''}>
+                        <input id={`bp-${key}`} className={`${INPUT} ${suffix ? 'max-w-[7rem]' : ''} ${errors[key] ? 'border-red-400' : 'border-slate-300'}`}
+                          value={form[key]} placeholder={placeholder} onChange={e => set(key, e.target.value)}
+                          aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `bp-${key}-err` : undefined} {...attrs} />
+                        {suffix && <span className="text-sm text-slate-500">{suffix}</span>}
+                      </div>
                       {errors[key] && <p id={`bp-${key}-err`} className="m-0 mt-1 text-xs font-semibold text-red-700">{errors[key]}</p>}
                     </div>
                   ))}
