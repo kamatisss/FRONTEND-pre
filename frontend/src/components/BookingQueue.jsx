@@ -7,7 +7,7 @@ import {
   CheckCircle2, Calendar, Download, Printer, SlidersHorizontal, ChevronDown,
 } from 'lucide-react';
 import CrewAvailabilityDialog from './CrewAvailabilityDialog';
-import { KIND_LABEL } from '../data/crewSchedule';
+import { KIND_LABEL, PART_SHORT, PART_WORD, offRulesOut, partOfTime } from '../data/crewSchedule';
 import Pager from './ui/Pager';
 import LiveBanner from './ui/LiveBanner';
 import { useLiveCounts } from './ui/useLiveCounts';
@@ -715,7 +715,11 @@ function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }
   const busy = day ? crewIds.map(id => ({
     name: (day.crew || []).find(c => c.id === id)?.name || 'Crew member',
     jobs: (day.bookings || []).filter(x => x.id !== b.id && x.crew.includes(id) && OPEN.includes(x.status)).length,
-    off: day.days?.[String(id)]?.[date]?.state === 'off' ? day.days[String(id)][date].label : '',
+    off: offRulesOut(day.days?.[String(id)]?.[date], time) ? day.days[String(id)][date].label : '',
+    half: (() => {   // off the other half, or off half a day and the visit is any time: a warning
+      const cell = day.days?.[String(id)]?.[date];
+      return cell?.state === 'off' && cell.part && !offRulesOut(cell, time) ? cell : null;
+    })(),
   })) : [];
 
   const save = async () => {
@@ -761,8 +765,11 @@ function RescheduleDialog({ api, authHeaders, booking, toast, onDone, onCancel }
       {crewIds.length > 0 && date && !isPast && (
         <ul className="mt-3 mb-0 p-0 list-none space-y-1.5 text-[13.5px]">
           {!day ? <li className="text-slate-500">Checking the crew’s day…</li> : busy.map(c => (
-            <CheckRow key={c.name} ok={!c.jobs && !c.off} warn={c.jobs > 0 || !!c.off}>
-              {c.name}: {c.off ? `${c.off}. Reassign after moving` : c.jobs ? `${c.jobs} other job${c.jobs === 1 ? '' : 's'} that day` : 'free that day'}
+            <CheckRow key={c.name} ok={!c.jobs && !c.off && !c.half} warn={c.jobs > 0 || !!c.off || !!c.half}>
+              {c.name}: {c.off ? `${c.off}. Reassign after moving`
+                : c.half ? `${PART_WORD[c.half.part]} off${partOfTime(time) ? '' : `: pick the ${c.half.part === 'am' ? 'afternoon' : 'morning'}`}`
+                  + (c.jobs ? `, ${c.jobs} other job${c.jobs === 1 ? '' : 's'}` : '')
+                : c.jobs ? `${c.jobs} other job${c.jobs === 1 ? '' : 's'} that day` : 'free that day'}
             </CheckRow>
           ))}
         </ul>
@@ -1360,8 +1367,10 @@ function printRunSheet(day, data) {
 function WeekLoad({ row, days, capacity }) {
   if (!capacity) return null;
   const workDays = new Set(row.crew.work_days || [0, 1, 2, 3, 4, 5]);
-  const open = days.filter(d => workDays.has((parseDay(d).getDay() + 6) % 7) && row.states?.[d]?.state !== 'off').length;
-  const booked = days.reduce((sum, d) => sum + (row.states?.[d]?.state !== 'off' ? (row.states?.[d]?.hours || 0) : 0), 0);
+  // A day off gives nothing, a half day off half a day (its hours still count)
+  const give = (d) => (row.states?.[d]?.state !== 'off' ? 1 : row.states[d].part ? 0.5 : 0);
+  const open = days.filter(d => workDays.has((parseDay(d).getDay() + 6) % 7)).reduce((sum, d) => sum + give(d), 0);
+  const booked = days.reduce((sum, d) => sum + (give(d) ? (row.states?.[d]?.hours || 0) : 0), 0);
   const can = open * capacity;
   if (!can) return <span className="block text-[10px] text-slate-400 font-normal">Off this week</span>;
   const pct = Math.min(100, Math.round((booked / can) * 100));
@@ -1465,23 +1474,31 @@ function WeekSchedule({ api, authHeaders, weekParam, stamp, toast, banner, onWee
                     const busyDay = !row.unassigned && jobs.filter(j => OPEN.includes(j.status)).length > 1;
                     const st = row.states?.[d];   // off · rest · busy (BACKEND crew_schedule.days)
                     const off = st?.state === 'off';
+                    const half = off && !!st.part;   // a half day off: only that half's visits clash
                     const full = st?.state === 'full';
-                    const bg = off ? 'bg-slate-100 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgba(148,163,184,.18)_6px_12px)]'
+                    // still on a job they can't do: one in their whole day off, or a one-day visit in their half off
+                    const clash = off && jobs.some(j => OPEN.includes(j.status) && (!half || (!(j.end && j.end !== j.date) && offRulesOut(st, j.time))));
+                    const bg = half ? 'bg-slate-50 [background-image:repeating-linear-gradient(135deg,transparent_0_10px,rgba(148,163,184,.14)_10px_14px)]'
+                      : off ? 'bg-slate-100 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgba(148,163,184,.18)_6px_12px)]'
                       : full ? 'bg-red-50' : busyDay ? 'bg-amber-50' : st?.state === 'rest' ? 'bg-slate-50' : d === today ? 'bg-emerald-50/40' : '';
                     return (
                       <td key={d} className={`px-1.5 py-1.5 border-b border-l border-slate-100 h-14 ${bg}`}>
                         {off && (
-                          <p className={`text-[10px] font-bold mb-1 inline-block px-1.5 py-0.5 rounded border ${jobs.length ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-slate-200 text-slate-600'}`}
-                            title={st.label}>{KIND_LABEL[st.kind] || 'Off'}{jobs.length ? ': still on a job' : ''}</p>
+                          <p className={`text-[10px] font-bold mb-1 inline-block px-1.5 py-0.5 rounded border ${clash ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-slate-200 text-slate-600'}`}
+                            title={st.label}>{KIND_LABEL[st.kind] || 'Off'}{half ? ` · ${PART_SHORT[st.part]}` : ''}{clash ? ': still on a job' : ''}</p>
                         )}
                         {st?.state === 'rest' && !jobs.length && <p className="text-[10px] text-slate-400 m-0">Rest day</p>}
                         {busyDay && <p className="text-[10px] font-bold text-amber-700 mb-1">{jobs.length} jobs</p>}
-                        {!off && st?.hours > 0 && (
-                          <p className={`text-[10px] font-bold mb-1 m-0 ${full ? 'text-red-700' : 'text-slate-500'}`}
-                            title={`${st.hours} of ${data.capacity} productive hours booked`}>
-                            {st.hours} h{full ? ' · full' : ` of ${data.capacity}`}
-                          </p>
-                        )}
+                        {(!off || half) && st?.hours > 0 && (() => {
+                          const cap = half ? data.capacity / 2 : data.capacity;   // half a day off, half the hours
+                          const over = full || st.hours >= cap - 0.05;
+                          return (
+                            <p className={`text-[10px] font-bold mb-1 m-0 ${over ? 'text-red-700' : 'text-slate-500'}`}
+                              title={`${st.hours} of ${cap} productive hours booked`}>
+                              {st.hours} h{over ? ' · full' : ` of ${cap}`}
+                            </p>
+                          );
+                        })()}
                         <div className="space-y-1">
                           {jobs.map(j => (
                             <button key={j.id} onClick={() => onOpen(j.id)} title={`${j.customer_name} · ${j.address || ''}`}

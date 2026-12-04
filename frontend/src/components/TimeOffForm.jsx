@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { AlertTriangle, Loader2 } from 'lucide-react';
 import {
-  TIME_OFF_KINDS, CREW_AHEAD_DAYS, CREW_MAX_DAYS, isoToday, isoPlus, daysInclusive, errorText,
+  TIME_OFF_KINDS, DAY_PARTS, PART_WORD, CREW_AHEAD_DAYS, CREW_MAX_DAYS, isoToday, isoPlus, daysInclusive, errorText,
 } from '../data/crewSchedule';
 
 /*
  * "Mark days unavailable" (panel revision 8): POST /api/crew-time-off/. No approval step.
  * Jobs already on those days come back as 409 {conflicts} and are shown before anything is saved:
  *   crew    → "Decline these jobs and save" (confirm_decline: true): the office sends someone else
- *   office  → "Take them off these jobs" or "Keep them on" (remove_from_jobs: true / false), e.g. a half day
+ *   office  → "Take them off these jobs" or "Keep them on" (remove_from_jobs: true / false)
+ * One date can be a half day (part 'am' / 'pm'): only that half's visits clash. Their any-time or several-day jobs
+ * that day aren't declined; they come back as heads_up, and the office is told to set the time or reassign.
  * crewId is set by the office (whose days); crew leave it out (their own).
  */
 export default function TimeOffForm({ api, headers, crewId = null, crewName = '', onSaved }) {
@@ -17,12 +19,15 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
   const [start, setStart] = useState(today);
   const [end, setEnd] = useState(today);
   const [kind, setKind] = useState('day_off');
+  const [part, setPart] = useState('');   // '' whole day · 'am' · 'pm' (one date only)
   const [note, setNote] = useState('');
   const [conflicts, setConflicts] = useState(null);   // jobs on those days, waiting for a choice
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const span = start && end && end >= start ? daysInclusive(start, end) : 0;
+  const half = span === 1 ? part : '';   // several days are always whole days
+  const when = half ? `that ${PART_WORD[half]}` : 'on those days';
   let problem = '';
   if (!start || !end) problem = 'Pick the first and last day.';
   else if (start < today) problem = 'Pick today or a later date.';
@@ -37,12 +42,12 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
     try {
       const r = await fetch(`${api}/crew-time-off/`, {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ start, end, kind, note, ...(office && { crew: crewId }), ...extra }),
+        body: JSON.stringify({ start, end, kind, part: half, note, ...(office && { crew: crewId }), ...extra }),
       });
       const d = await r.json().catch(() => ({}));
       if (r.status === 409 && d.conflicts) { setConflicts(d.conflicts); setBusy(false); return; }
       if (!r.ok) { setError(errorText(d, 'Could not save. Please try again.')); setBusy(false); return; }
-      setConflicts(null); setNote(''); setStart(today); setEnd(today);
+      setConflicts(null); setNote(''); setStart(today); setEnd(today); setPart('');
       onSaved?.(d);
     } catch {
       setError('No connection. Marking days off needs signal: try again when you have it.');
@@ -65,7 +70,21 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
             onChange={(e) => { setEnd(e.target.value); reset(); }} className={field} />
         </div>
       </div>
-      <fieldset className="m-0 p-0 border-none">
+      {span === 1 && (
+        <fieldset className="mx-0 p-0 border-none">
+          <legend className="block text-[13px] font-bold text-slate-600 mb-1">How long</legend>
+          <div className="grid grid-cols-3 gap-1.5">
+            {DAY_PARTS.map(([k, label, hours]) => (
+              <button key={k || 'day'} type="button" aria-pressed={part === k} onClick={() => { setPart(k); reset(); }} disabled={busy}
+                className={`min-h-[44px] px-2 rounded-lg border text-sm font-bold cursor-pointer leading-tight ${part === k ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 text-slate-700'}`}>
+                {label}
+                {hours && <span className={`block text-[11px] font-semibold ${part === k ? 'text-slate-300' : 'text-slate-500'}`}>{hours}</span>}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <fieldset className="mx-0 p-0 border-none">
         <legend className="block text-[13px] font-bold text-slate-600 mb-1">Why</legend>
         <div className="flex flex-wrap gap-1.5">
           {TIME_OFF_KINDS.map(([k, label]) => (
@@ -87,8 +106,8 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
       {conflicts ? (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           <p className="m-0 font-bold flex items-center gap-1.5"><AlertTriangle size={15} />
-            {office ? `${crewName || 'They'} ${conflicts.length === 1 ? 'has a job' : `have ${conflicts.length} jobs`} on those days`
-              : `You have ${conflicts.length === 1 ? 'a job' : `${conflicts.length} jobs`} on those days`}
+            {office ? `${crewName || 'They'} ${conflicts.length === 1 ? 'has a job' : `have ${conflicts.length} jobs`} ${when}`
+              : `You have ${conflicts.length === 1 ? 'a job' : `${conflicts.length} jobs`} ${when}`}
           </p>
           <ul className="m-0 mt-1.5 pl-5">
             {conflicts.map(j => <li key={j.id}>#{j.id} {j.service_label} · {j.customer_name} · {j.when}</li>)}
@@ -98,7 +117,7 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
               <button type="button" disabled={busy} onClick={() => save({ remove_from_jobs: true })}
                 className="min-h-[44px] rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold border-none cursor-pointer disabled:opacity-50">Take them off these jobs</button>
               <button type="button" disabled={busy} onClick={() => save({ remove_from_jobs: false })}
-                className="min-h-[44px] rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer disabled:opacity-50">Keep them on (e.g. half day)</button>
+                className="min-h-[44px] rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer disabled:opacity-50">Keep them on</button>
             </div>
           ) : (
             <>
@@ -116,7 +135,7 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
           <button type="submit" disabled={busy || !!problem}
             className="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold border-none cursor-pointer disabled:opacity-40 inline-flex items-center justify-center gap-2">
             {busy && <Loader2 size={16} className="animate-spin" />}
-            {span > 1 ? `Mark ${span} days unavailable` : 'Mark this day unavailable'}
+            {span > 1 ? `Mark ${span} days unavailable` : half ? `Mark the ${PART_WORD[half]} unavailable` : 'Mark this day unavailable'}
           </button>
         </>
       )}

@@ -12,6 +12,30 @@ export const TIME_OFF_KINDS = [
 ];
 export const KIND_LABEL = Object.fromEntries(TIME_OFF_KINDS);
 
+// A half day off (one date): the morning visits (8AM–12PM) or the afternoon ones (1PM–5PM). '' = the whole day.
+export const DAY_PARTS = [
+  ['', 'Whole day'],
+  ['am', 'Morning', '8AM–12PM'],
+  ['pm', 'Afternoon', '1PM–5PM'],
+];
+export const PART_SHORT = { am: 'AM', pm: 'PM' };
+export const PART_WORD = { am: 'morning', pm: 'afternoon' };
+
+/* A visit's half from its preferred time, as the server reads it (crew_schedule.booking_part):
+ * 'morning' / 'afternoon', or an older slot like '1:00 PM - 3:00 PM' by its start; '' for any time. */
+export const partOfTime = (time) => {
+  const t = String(time || '').trim().toLowerCase();
+  if (t === 'morning') return 'am';
+  if (t === 'afternoon') return 'pm';
+  const m = t.match(/^(\d{1,2})(?::\d{2})?\s*([ap])\.?m/);
+  if (!m) return '';
+  const hour = (Number(m[1]) % 12) + (m[2] === 'p' ? 12 : 0);
+  return hour < 12 ? 'am' : 'pm';
+};
+
+/* Does a day off (a schedule cell: {state: 'off', part}) rule out a one-day visit at this time? */
+export const offRulesOut = (cell, time) => cell?.state === 'off' && (!cell.part || cell.part === partOfTime(time));
+
 export const DECLINE_REASONS = [
   ['sick', 'Sick or emergency'],
   ['other_job', 'Already have another job'],

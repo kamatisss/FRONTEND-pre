@@ -20,9 +20,12 @@ export default function CrewDaysOff({ api, headers, toast, onChanged }) {
   useEffect(load, [load]);
 
   const saved = (d) => {
-    toast?.(d.declined?.length
+    const still = d.heads_up?.length
+      ? ` You're still on ${d.heads_up.map(j => `#${j.id}`).join(', ')} that day: the office was told to set the time or reassign.`
+      : '';
+    toast?.((d.declined?.length
       ? `Saved: ${d.label}. You were taken off ${d.declined.map(id => `#${id}`).join(', ')} and the office was told.`
-      : `Saved: ${d.label}. The office can see it.`);
+      : `Saved: ${d.label}. The office can see it.`) + still);
     setAdding(false);
     load();
     if (d.declined?.length) onChanged?.();   // jobs left the list

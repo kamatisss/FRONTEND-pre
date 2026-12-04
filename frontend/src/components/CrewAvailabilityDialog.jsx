@@ -59,7 +59,10 @@ export default function CrewAvailabilityDialog({ api, headers, crew, toast, onCl
   const saved = (d) => {
     const extra = d.removed?.length ? ` Taken off ${d.removed.map(id => `#${id}`).join(', ')}: assign someone else.`
       : d.kept?.length ? ` Kept on ${d.kept.map(id => `#${id}`).join(', ')}.` : '';
-    toast(`${crew.name}: ${d.label}. They have been told.${extra}`);
+    const still = d.heads_up?.length
+      ? ` Still on ${d.heads_up.map(j => `#${j.id}`).join(', ')} that day: set the ${d.part === 'am' ? 'afternoon' : 'morning'} or reassign.`
+      : '';
+    toast(`${crew.name}: ${d.label}. They have been told.${extra}${still}`);
     changed();
   };
 
