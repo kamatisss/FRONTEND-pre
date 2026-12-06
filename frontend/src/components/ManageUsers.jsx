@@ -390,7 +390,8 @@ const ManageUsers = () => {
                 password: formData.password,
                 role: formData.role,
                 input_role: formData.role.toLowerCase() === 'super_admin' ? 'admin' : (formData.role.toLowerCase() === 'customer' ? 'customer' : 'staff'),
-                input_staff_role: formData.role
+                // The server accepts only OFFICE_ADMIN / FIELD_CREW / '' here: sending SUPER_ADMIN or CUSTOMER made it refuse the account
+                input_staff_role: ['OFFICE_ADMIN', 'FIELD_CREW'].includes(formData.role) ? formData.role : ''
             });
             
             // Reload user list and close modal
