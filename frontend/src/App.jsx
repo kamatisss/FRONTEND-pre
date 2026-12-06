@@ -14,6 +14,7 @@ import PwaStatus from "./components/ui/PwaStatus";
 import AppHome from "./components/AppHome";
 import { CartProvider } from "./context/CartContext";
 import { ToastProvider } from "./components/ui/Toast";
+import DialogHost from "./components/ui/DialogHost";
 import "./App.css";
 
 // Pages load on demand: the landing page stays light, and three.js / the dashboards
@@ -55,8 +56,8 @@ const ModelCredits = lazy(() => import("./components/ModelCredits"));
 function PageLoading() {
   return (
     // Light, full-screen: App.css paints the body dark navy, which flashes between light pages
-    <div style={{ position: "fixed", inset: 0, zIndex: 1, background: "#f8fafc", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: 36, height: 36, border: "4px solid #10b981", borderTopColor: "transparent", borderRadius: "50%", animation: "app-spin 0.9s linear infinite" }} />
+    <div style={{ position: "fixed", inset: 0, zIndex: 1, background: "#F5EFE3", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 36, height: 36, border: "4px solid #2A4F3A", borderTopColor: "transparent", borderRadius: "50%", animation: "app-spin 0.9s linear infinite" }} />
       <style>{`@keyframes app-spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
@@ -81,6 +82,7 @@ function App() {
     <Router>
       <ScrollManager />
       <ToastProvider>
+      <DialogHost />
       <AuthProvider>
         <CartProvider>
           <DesignProvider>

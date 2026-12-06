@@ -57,16 +57,16 @@ export default function YardShapeStep({ W, L, outline, onOutline }) {
       {shape && (
         <div className="mt-2 max-w-[460px] mx-auto">
           {hint && (
-            <div role="status" className="mb-1.5 flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs">
+            <div role="status" className="mb-1.5 flex items-center gap-2 px-2.5 py-1.5 rounded-control bg-accent text-white text-xs">
               <Hand size={15} aria-hidden="true" className="shrink-0" />
               <span className="flex-1"><b>Tip:</b> drag a round dot to move that corner of your yard.</span>
               <button type="button" onClick={doneHint}
-                className="min-h-[30px] px-2.5 rounded-md border border-white/60 bg-transparent text-white text-xs font-bold cursor-pointer hover:bg-white/10">
+                className="min-h-[30px] px-2.5 rounded-md border border-white/60 bg-transparent text-white text-xs font-bold cursor-pointer hover:bg-surface/10">
                 Got it
               </button>
             </div>
           )}
-          <div className="p-1.5 rounded-xl border border-slate-200 bg-white">
+          <div className="p-1.5 rounded-card border border-line bg-surface">
             <YardShapePlan W={W} L={L} outline={shape} selected={picked} onSelect={setPicked} onChange={changeOnPlan}
               hintCorner={hint ? hintCornerOf(shape) : null} />
           </div>

@@ -262,12 +262,12 @@ function DynamicAmbience({ timeOfDay }) {
 const S = {
   root: {
     position: 'relative', width: '100%', height: '100%', overflow: 'hidden',
-    background: '#F9FAFB', fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+    background: '#F5EFE3', fontFamily: "'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif",
     display: 'flex',
   },
   /* ── Slim sidebar ── */
   sidebar: {
-    width: 60, flexShrink: 0, background: '#fff', borderRight: '1px solid #E5E7EB',
+    width: 60, flexShrink: 0, background: '#FBF8F2', borderRight: '1px solid #E3D9C6',
     display: 'flex', flexDirection: 'column', alignItems: 'center',
     padding: '24px 0', zIndex: 30, boxShadow: '1px 0 4px rgba(0,0,0,0.04)',
   },
@@ -276,13 +276,13 @@ const S = {
     width: 44, height: 44, borderRadius: 12, border: 'none', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
     transition: 'all 0.2s',
-    background: active ? '#059669' : 'transparent',
-    color: active ? '#fff' : '#9CA3AF',
+    background: active ? '#1F3D2C' : 'transparent',
+    color: active ? '#FBF8F2' : '#857B6E',
   }),
   /* ── Drawer ── */
   drawer: (open) => ({
     position: 'absolute', top: 0, left: 60, height: '100%', width: 300,
-    background: '#fff', borderRight: '1px solid #E5E7EB', zIndex: 20,
+    background: '#FBF8F2', borderRight: '1px solid #E3D9C6', zIndex: 20,
     boxShadow: open ? '4px 0 24px rgba(0,0,0,0.08)' : 'none',
     transform: open ? 'translateX(0)' : 'translateX(-100%)',
     transition: 'transform 0.3s ease-in-out',
@@ -292,41 +292,41 @@ const S = {
   drawerHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24,
   },
-  drawerTitle: { fontSize: '1.1rem', fontWeight: 700, color: '#1f2937', margin: 0 },
+  drawerTitle: { fontFamily: "'Fraunces', 'Fraunces Fallback', Georgia, serif", fontSize: 22, fontWeight: 400, lineHeight: 1.15, letterSpacing: '-0.01em', color: '#1F3D2C', margin: 0, fontVariationSettings: "'opsz' 48, 'SOFT' 30" },
   drawerCloseBtn: {
     width: 32, height: 32, borderRadius: 8, border: 'none', cursor: 'pointer',
-    background: '#F3F4F6', color: '#6B7280', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: '#EFE8DA', color: '#6B6155', display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   drawerContent: { flex: 1, overflowY: 'auto', paddingRight: 4 },
   /* ── Environment drawer sliders ── */
   sliderGroup: { marginBottom: 28 },
   sliderHeader: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    fontSize: '0.85rem', fontWeight: 600, color: '#374151', marginBottom: 12,
+    fontSize: '0.85rem', fontWeight: 600, color: '#3A332C', marginBottom: 12,
   },
   sliderLabel: { display: 'flex', alignItems: 'center', gap: 8 },
-  sliderValue: { color: '#059669', fontWeight: 700 },
+  sliderValue: { color: '#1F3D2C', fontWeight: 700 },
   sliderInput: {
     width: '100%', height: 6, borderRadius: 4, appearance: 'none', cursor: 'pointer',
-    background: '#E5E7EB', accentColor: '#10b981', outline: 'none',
+    background: '#E3D9C6', accentColor: '#2A4F3A', outline: 'none',
   },
   /* ── Top toolbar ── */
   toolbar: {
-    height: 52, background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)',
-    borderBottom: '1px solid #E5E7EB', padding: '0 24px',
+    height: 52, background: 'rgba(251,248,242,0.85)', backdropFilter: 'blur(12px)',
+    borderBottom: '1px solid #E3D9C6', padding: '0 24px',
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     zIndex: 10, flexShrink: 0,
   },
   toolbarLeft: { display: 'flex', alignItems: 'center', gap: 16 },
   projectBadge: {
-    background: '#F3F4F6', padding: '2px 8px', borderRadius: 4,
-    fontSize: 10, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase',
+    background: '#EFE8DA', padding: '2px 8px', borderRadius: 4,
+    fontSize: 12, fontWeight: 700, color: '#5E554A',
   },
-  projectName: { color: '#1f2937', fontWeight: 700, fontSize: '0.9rem' },
+  projectName: { color: '#1E1A16', fontWeight: 700, fontSize: '0.9rem' },
   uploadBtn: {
     display: 'flex', alignItems: 'center', gap: 8,
-    padding: '6px 14px', background: '#F0FDF4', border: '1px solid #BBF7D0',
-    borderRadius: 8, cursor: 'pointer', color: '#059669',
+    padding: '6px 14px', background: '#F2F3EC', border: '1px solid #C9D0BE',
+    borderRadius: 8, cursor: 'pointer', color: '#1F3D2C',
     fontSize: '0.8rem', fontWeight: 600, transition: 'all 0.15s',
   },
   toolbarRight: { display: 'flex', alignItems: 'center', gap: 8 },
@@ -337,13 +337,13 @@ const S = {
   loadingOverlay: {
     position: 'absolute', inset: 0, zIndex: 50,
     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-    background: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(4px)',
+    background: 'rgba(251,248,242,0.6)', backdropFilter: 'blur(4px)',
   },
   spinner: {
-    width: 48, height: 48, border: '4px solid #10b981', borderTopColor: 'transparent',
+    width: 48, height: 48, border: '4px solid #2A4F3A', borderTopColor: 'transparent',
     borderRadius: '50%', animation: 'spin 1s linear infinite', marginBottom: 16,
   },
-  loadingText: { color: '#1f2937', fontWeight: 700, fontSize: '1.1rem' },
+  loadingText: { color: '#1E1A16', fontWeight: 700, fontSize: '1.1rem' },
   fabWrap: {
     position: 'absolute', bottom: 24, right: 24, zIndex: 10,
     display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 16,
@@ -352,24 +352,24 @@ const S = {
   transformWrap: { position: 'absolute', top: 16, right: 16, zIndex: 10, pointerEvents: 'auto' },
   errorBar: {
     position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 50,
-    background: '#FEF2F2', border: '1px solid #FECACA', color: '#B91C1C',
+    background: '#F8E6DF', border: '1px solid #EBC3B6', color: '#9C3424',
     padding: '8px 16px', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
     display: 'flex', alignItems: 'center', gap: 12, fontSize: '0.85rem', fontWeight: 600,
   },
   analysisBar: {
     position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 50,
-    background: '#fff', border: '1px solid #BBF7D0', color: '#065F46',
+    background: '#FBF8F2', border: '1px solid #C9D0BE', color: '#16301F',
     padding: '16px 24px', borderRadius: 12, boxShadow: '0 8px 24px rgba(0,0,0,0.1)',
   },
   analysisTitle: { fontWeight: 700, marginBottom: 4, display: 'flex', alignItems: 'center', fontSize: '1.05rem' },
-  analysisBody: { color: '#4B5563', fontSize: '0.9rem' },
-  analysisWarn: { color: '#D97706', fontSize: '0.8rem', fontWeight: 500, marginTop: 4 },
+  analysisBody: { color: '#5E554A', fontSize: '0.9rem' },
+  analysisWarn: { color: '#7A4E00', fontSize: '0.8rem', fontWeight: 500, marginTop: 4 },
   imgPreviewWrap: { display: 'flex', gap: 8 },
   /* ── Phones: tools in a bottom tab bar, libraries in a bottom sheet ── */
   phoneRoot: { flexDirection: 'column' },
   phoneSidebar: {
     order: 2, width: '100%', height: 64, flexDirection: 'row', justifyContent: 'space-around',
-    padding: '0 8px', borderRight: 'none', borderTop: '1px solid #E5E7EB', boxShadow: '0 -1px 4px rgba(0,0,0,0.04)',
+    padding: '0 8px', borderRight: 'none', borderTop: '1px solid #E3D9C6', boxShadow: '0 -1px 4px rgba(0,0,0,0.04)',
   },
   phoneSidebarTop: { flexDirection: 'row', flex: 'none', gap: 0, justifyContent: 'space-around', width: '60%' },
   canvasTopLeft: {
@@ -378,26 +378,26 @@ const S = {
   },
   lotChip: {
     pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 6,
-    minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid #A7F3D0',
-    background: 'rgba(255,255,255,0.94)', color: '#065F46', fontSize: 12.5, fontWeight: 800, cursor: 'pointer',
+    minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid #A8B5A0',
+    background: 'rgba(251,248,242,0.94)', color: '#16301F', fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
     boxShadow: '0 2px 10px rgba(0,0,0,0.1)', backdropFilter: 'blur(6px)',
   },
   tabBtn: (active) => ({
     minWidth: 64, height: 54, borderRadius: 12, border: 'none', cursor: 'pointer', padding: '4px 6px',
     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3,
-    background: active ? '#ECFDF5' : 'transparent', color: active ? '#047857' : '#6B7280',
+    background: active ? '#ECEEE4' : 'transparent', color: active ? '#1F3D2C' : '#6B6155',
   }),
   tabLabel: { fontSize: 11, fontWeight: 700, lineHeight: 1 },
   phoneDrawer: (open, fit) => ({
     top: 'auto', left: 0, right: 0, bottom: 64, width: '100%', height: fit ? 'auto' : '62%', maxHeight: '62%',
-    borderRight: 'none', borderTop: '1px solid #E5E7EB', borderRadius: '20px 20px 0 0',
+    borderRight: 'none', borderTop: '1px solid #E3D9C6', borderRadius: '20px 20px 0 0',
     boxShadow: open ? '0 -8px 32px rgba(0,0,0,0.12)' : 'none',
     transform: open ? 'translateY(0)' : 'translateY(110%)',
   }),
   phoneToolbar: { padding: '0 10px', gap: 8 },
   imgPreview: {
     width: '50%', height: 96, objectFit: 'cover', borderRadius: 8,
-    border: '1px solid #F3F4F6', boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+    border: '1px solid #EFE8DA', boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
   },
 };
 
@@ -690,7 +690,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
   const drawerTitle = openDrawer === 'environment'
     ? 'Environment Settings'
     : openDrawer === 'lot' ? 'Lot Size'
-    : openDrawer ? `${openDrawer.charAt(0).toUpperCase() + openDrawer.slice(1)} Library` : '';
+    : openDrawer ? `${openDrawer.charAt(0).toUpperCase() + openDrawer.slice(1)} library` : '';
 
   return (
     <div style={phone ? { ...S.root, ...S.phoneRoot } : S.root}>
@@ -733,7 +733,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                 {/* Reference image previews */}
                 {state.originalImageUrl && (
                   <div style={{ marginBottom: 24 }}>
-                    <p style={{ fontSize: 11, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8 }}>
+                    <p style={{ fontSize: 11, fontWeight: 700, color: '#6B6155', letterSpacing: 0, marginBottom: 8 }}>
                       Reference Images
                     </p>
                     <div style={S.imgPreviewWrap}>
@@ -750,7 +750,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                 <div style={S.sliderGroup}>
                   <div style={S.sliderHeader}>
                     <span style={S.sliderLabel}>
-                      <Mountain size={14} style={{ color: '#10b981' }} /> Terrain Depth
+                      <Mountain size={14} style={{ color: '#2A4F3A' }} /> Terrain Depth
                     </span>
                     <span style={S.sliderValue}>{terrainDepth.toFixed(1)}</span>
                   </div>
@@ -762,7 +762,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                 <div style={S.sliderGroup}>
                   <div style={S.sliderHeader}>
                     <span style={S.sliderLabel}>
-                      <Mountain size={14} style={{ color: '#10b981' }} /> Terrain Height
+                      <Mountain size={14} style={{ color: '#2A4F3A' }} /> Terrain Height
                     </span>
                     <span style={S.sliderValue}>{state.terrainHeight.toFixed(1)}m</span>
                   </div>
@@ -775,7 +775,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                 <div style={S.sliderGroup}>
                   <div style={S.sliderHeader}>
                     <span style={S.sliderLabel}>
-                      <Sun size={14} style={{ color: '#10b981' }} /> Time of Day
+                      <Sun size={14} style={{ color: '#2A4F3A' }} /> Time of Day
                     </span>
                     <span style={S.sliderValue}>{formattedTime}</span>
                   </div>
@@ -789,14 +789,14 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                         <button key={x.key} type="button" role="radio" aria-checked={on} aria-label={x.label}
                           onClick={() => setSunSeason(x.key)}
                           style={{ flex: 1, minHeight: 36, borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
-                            border: on ? '1.5px solid #6ee7b7' : '1px solid #E5E7EB', background: on ? '#ECFDF5' : '#fff',
-                            color: on ? '#065F46' : '#4B5563' }}>
+                            border: on ? '1.5px solid #1F3D2C' : '1px solid #E3D9C6', background: on ? '#ECEEE4' : '#FBF8F2',
+                            color: on ? '#16301F' : '#5E554A' }}>
                           {x.short}
                         </button>
                       );
                     })}
                   </div>
-                  <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.45, color: '#6B7280' }}>
+                  <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.45, color: '#6B6155' }}>
                     {sunFacing != null
                       ? 'The real sun over your yard: its shadows fall where they will. Move the years slider to see the shade grow.'
                       : 'The real sun at our latitude, with the back of the yard taken to face north. Designs from the AI Designer bring the direction you marked.'}
@@ -808,8 +808,8 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                         <button key={p.label} type="button" aria-pressed={on}
                           onClick={() => dispatch({ type: 'SET_TIME_OF_DAY', payload: p.hour })}
                           style={{ minHeight: 36, borderRadius: 10, fontSize: 12.5, fontWeight: 700, cursor: 'pointer',
-                            border: on ? '1.5px solid #6ee7b7' : '1px solid #E5E7EB', background: on ? '#ECFDF5' : '#fff',
-                            color: on ? '#065F46' : '#4B5563' }}>
+                            border: on ? '1.5px solid #1F3D2C' : '1px solid #E3D9C6', background: on ? '#ECEEE4' : '#FBF8F2',
+                            color: on ? '#16301F' : '#5E554A' }}>
                           {p.label}
                         </button>
                       );
@@ -840,14 +840,14 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                   placeholder="Untitled Design"
                   style={{
                     background: 'transparent', border: 'none', outline: 'none',
-                    color: '#1f2937', fontWeight: 700, fontSize: '0.9rem',
+                    color: '#1E1A16', fontWeight: 700, fontSize: '0.9rem',
                     padding: '4px 8px', borderRadius: 6, width: phone ? '100%' : 180, minWidth: 0,
                     transition: 'box-shadow 0.2s, background 0.2s',
                   }}
-                  onFocus={e => { e.target.style.boxShadow = '0 0 0 2px #10b981'; e.target.style.background = '#fff'; }}
+                  onFocus={e => { e.target.style.boxShadow = '0 0 0 2px #2A4F3A'; e.target.style.background = '#FBF8F2'; }}
                   onBlur={e => { e.target.style.boxShadow = 'none'; e.target.style.background = 'transparent'; }}
                 />
-                {!phone && <Pencil size={14} style={{ color: '#9CA3AF', flexShrink: 0 }} />}
+                {!phone && <Pencil size={14} style={{ color: '#6B6155', flexShrink: 0 }} />}
               </div>
             </div>
             {guest ? (
@@ -857,11 +857,11 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
                 {phone ? 'Photo' : 'Use my yard photo'}
               </button>
             ) : (
-              <label style={{ ...S.uploadBtn, flexShrink: 0 }} title="Upload Photo" aria-label="Upload Photo">
-                <Upload size={16} />
-                {!phone && 'Upload Photo'}
-                <input ref={fileInputRef} type="file" accept={PHOTO_ACCEPT}
-                  onChange={handleImageUpload} disabled={state.loading} hidden />
+              <label style={{ ...S.uploadBtn, flexShrink: 0 }} title="Upload photo">
+                <Upload size={16} aria-hidden="true" />
+                {!phone && 'Upload photo'}
+                <input ref={fileInputRef} type="file" accept={PHOTO_ACCEPT} aria-label="Upload a photo of your yard"
+                  onChange={handleImageUpload} disabled={state.loading} className="sr-only" />
               </label>
             )}
           </div>
@@ -869,14 +869,14 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
             {guest ? (
               <>
                 {!phone && (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6B7280', fontWeight: 600 }}
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#6B6155', fontWeight: 600 }}
                         title="Your design is kept in this browser until you save it to an account">
                     <CloudOff size={14} /> Draft on this device
                   </span>
                 )}
                 <button onClick={() => onGate('save')} style={{
                   display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px', borderRadius: 8, border: 'none',
-                  background: '#059669', color: '#fff', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                  background: '#1F3D2C', color: '#FBF8F2', fontSize: 12, fontWeight: 700, cursor: 'pointer',
                 }}>
                   <Save size={14} /> {phone ? 'Save' : 'Save to my account'}
                 </button>
@@ -963,19 +963,19 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
             <div role="status" style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 12,
               width: phone ? 'calc(100% - 24px)' : 'auto', maxWidth: 560, boxSizing: 'border-box',
               display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: 14,
-              background: '#FFFBEB', border: '1px solid #FCD34D', boxShadow: '0 6px 20px rgba(0,0,0,0.12)' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#92400E', flex: '1 1 200px', minWidth: 0 }}>
+              background: '#F7ECD2', border: '1px solid #D9A54A', boxShadow: '0 6px 20px rgba(0,0,0,0.12)' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#5E3C00', flex: '1 1 200px', minWidth: 0 }}>
                 <AlertTriangle size={16} style={{ flexShrink: 0 }} />
                 {outside.length} item{outside.length > 1 ? 's are' : ' is'} outside your {lot.outline ? "yard's shape" : `${lot.width} × ${lot.length} m lot`}
               </span>
               <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                 <button type="button" onClick={() => dispatch({ type: 'MOVE_ITEMS_INTO_LOT' })}
-                  style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: 'none', background: '#059669', color: '#fff', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
+                  style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: 'none', background: '#1F3D2C', color: '#FBF8F2', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                   Move inside
                 </button>
                 {(!lot.outline || outsideBox) && (
                   <button type="button" onClick={() => dispatch({ type: 'FIT_LOT_TO_ITEMS' })}
-                    style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid #FCD34D', background: '#fff', color: '#92400E', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
+                    style={{ minHeight: 36, padding: '0 12px', borderRadius: 10, border: '1px solid #D9A54A', background: '#FBF8F2', color: '#5E3C00', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}>
                     Enlarge lot
                   </button>
                 )}
@@ -1030,11 +1030,11 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
           {/* Signed in after starting as a guest: the draft was moved in */}
           {showImportBanner && (
             <div style={{ ...S.analysisBar, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px' }}>
-              <span style={{ fontSize: '0.9rem', color: '#065F46', fontWeight: 600 }}>
+              <span style={{ fontSize: '0.9rem', color: '#16301F', fontWeight: 600 }}>
                 We brought over the design you started. Click <b>Save</b> to keep it in your account.
               </span>
               <button onClick={() => setShowImportBanner(false)} aria-label="Dismiss"
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B7280', padding: 0 }}>
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B6155', padding: 0 }}>
                 <X size={16} />
               </button>
             </div>
@@ -1051,7 +1051,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
               <AlertTriangle size={16} />
               <span>{state.error}</span>
               <button onClick={() => dispatch({ type: 'SET_ERROR', payload: '' })}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991B1B', padding: 0 }}>
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#7E2A1D', padding: 0 }}>
                 <X size={16} />
               </button>
             </div>
@@ -1061,7 +1061,7 @@ export default function GardenDesigner({ guest = false, onGate = () => {} }) {
           {analysisResult && (
             <div style={S.analysisBar}>
               <p style={S.analysisTitle}>
-                <svg style={{ width: 20, height: 20, marginRight: 8, color: '#10b981' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg style={{ width: 20, height: 20, marginRight: 8, color: '#2A4F3A' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
                 </svg>
                 Terrain Analysis Complete

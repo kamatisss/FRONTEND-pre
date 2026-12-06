@@ -30,10 +30,10 @@ function ShapeThumb({ pts, W, L }) {
   const x = (p) => 4 + p.x * s + (44 - w) / 2, y = (p) => 4 + p.z * s + (44 - h) / 2;
   return (
     <svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true" className="shrink-0">
-      <polygon points={box.map(p => `${x(p)},${y(p)}`).join(' ')} fill="#d1fae5" stroke="#059669" strokeWidth="1.5" strokeLinejoin="round" />
+      <polygon points={box.map(p => `${x(p)},${y(p)}`).join(' ')} fill="#E4E8DA" stroke="#1F3D2C" strokeWidth="1.5" strokeLinejoin="round" />
       {box.map((p, i) => {
         const q = box[(i + 1) % box.length];
-        return p.house ? <line key={i} x1={x(p)} y1={y(p)} x2={x(q)} y2={y(q)} stroke="#1e293b" strokeWidth="3.5" strokeLinecap="round" /> : null;
+        return p.house ? <line key={i} x1={x(p)} y1={y(p)} x2={x(q)} y2={y(q)} stroke="#1E1A16" strokeWidth="3.5" strokeLinecap="round" /> : null;
       })}
     </svg>
   );
@@ -61,14 +61,14 @@ export default function YardShapePanel({ W, L, outline, editing, onEditing, sele
   const area = pts ? polygonArea(pts) : W * L;
 
   return (
-    <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 sm:p-3">
+    <div className="mt-2 rounded-card border border-line bg-canvas/70 p-2.5 sm:p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="m-0 text-sm font-extrabold text-slate-900">What shape is your yard?</p>
-        <p className="m-0 text-xs font-semibold text-slate-600" role="status">
+        <p className="m-0 text-sm font-bold text-ink">What shape is your yard?</p>
+        <p className="m-0 text-xs font-semibold text-ink-muted" role="status">
           {pts ? `${pts.length} corners · ${area.toFixed(1)} m²` : `${m(W)} × ${m(L)} · ${area.toFixed(0)} m²`}
         </p>
       </div>
-      <p className="m-0 mt-0.5 text-xs text-slate-500">
+      <p className="m-0 mt-0.5 text-xs text-ink-muted">
         Pick the one that looks most like it. The dark line is the house. Close enough is fine: you can drag the corners next.
       </p>
 
@@ -80,19 +80,19 @@ export default function YardShapePanel({ W, L, outline, editing, onEditing, sele
           return (
             <button key={p.key} type="button" role="radio" aria-checked={on}
               onClick={() => { update(p.make(W, L)); onEditing(p.key !== 'rect'); onSelect(null); }}
-              className={`relative flex flex-col sm:flex-row items-center gap-1 sm:gap-2 p-1.5 sm:pr-2 rounded-xl border text-center sm:text-left cursor-pointer transition-colors ${on
-                ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20' : 'border-slate-200 bg-white hover:border-emerald-300'}`}>
+              className={`relative flex flex-col sm:flex-row items-center gap-1 sm:gap-2 p-1.5 sm:pr-2 rounded-card border text-center sm:text-left cursor-pointer transition-colors ${on
+                ? 'border-accent bg-sage-wash ring-2 ring-accent/20' : 'border-line bg-surface hover:border-sage'}`}>
               <ShapeThumb pts={p.make(W, L)} W={W} L={L} />
-              <span className={`text-xs leading-snug ${on ? 'font-extrabold text-emerald-900' : 'font-semibold text-slate-700'}`}>{SHAPE_NAMES[p.key] || p.label}</span>
-              {on && <Check size={14} className="absolute top-1.5 right-1.5 sm:static sm:ml-auto shrink-0 text-emerald-600" aria-hidden="true" />}
+              <span className={`text-xs leading-snug ${on ? 'font-bold text-forest-deep' : 'font-semibold text-ink-2'}`}>{SHAPE_NAMES[p.key] || p.label}</span>
+              {on && <Check size={14} className="absolute top-1.5 right-1.5 sm:static sm:ml-auto shrink-0 text-accent" aria-hidden="true" />}
             </button>
           );
         })}
         {current === 'custom' && (
-          <div className="relative flex flex-col sm:flex-row items-center gap-1 sm:gap-2 p-1.5 sm:pr-2 rounded-xl border border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20 text-center sm:text-left" role="radio" aria-checked="true">
+          <div className="relative flex flex-col sm:flex-row items-center gap-1 sm:gap-2 p-1.5 sm:pr-2 rounded-card border border-accent bg-sage-wash ring-2 ring-accent/20 text-center sm:text-left" role="radio" aria-checked="true">
             <ShapeThumb pts={pts} W={W} L={L} />
-            <span className="text-xs font-extrabold leading-snug text-emerald-900">Your own shape</span>
-            <Check size={14} className="absolute top-1.5 right-1.5 sm:static sm:ml-auto shrink-0 text-emerald-600" aria-hidden="true" />
+            <span className="text-xs font-bold leading-snug text-forest-deep">Your own shape</span>
+            <Check size={14} className="absolute top-1.5 right-1.5 sm:static sm:ml-auto shrink-0 text-accent" aria-hidden="true" />
           </div>
         )}
       </div>
@@ -101,58 +101,58 @@ export default function YardShapePanel({ W, L, outline, editing, onEditing, sele
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {showToggle && (
             <button type="button" aria-pressed={editing} onClick={() => { onEditing(!editing); onSelect(null); }}
-              className={`min-h-[36px] px-3 rounded-lg border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 ${editing
-                ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700' : 'bg-white border-slate-300 text-slate-800 hover:border-emerald-400'}`}>
+              className={`min-h-[36px] px-3 rounded-control border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 ${editing
+                ? 'bg-accent border-accent text-white hover:bg-accent' : 'bg-surface border-line-2 text-ink hover:border-sage'}`}>
               {editing ? <><Check size={14} /> Done: the shape fits</> : <><Pencil size={13} /> Adjust the corners</>}
             </button>
           )}
           {onUndo && (
             <button type="button" onClick={onUndo} disabled={!canUndo}
-              className="min-h-[36px] px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+              className="min-h-[36px] px-3 rounded-control border border-line bg-surface text-xs font-semibold text-ink-2 cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
               <Undo2 size={13} /> Undo
             </button>
           )}
-          {!editing && showToggle && <span className="text-[11px] text-slate-500">Plants stay inside this outline.</span>}
+          {!editing && showToggle && <span className="text-[11px] text-ink-muted">Plants stay inside this outline.</span>}
         </div>
       )}
 
       {pts && editing && (
-        <ol className="m-0 mt-2 pl-0 list-none grid gap-1 text-xs text-slate-700" aria-label="How to fit the shape">
+        <ol className="m-0 mt-2 pl-0 list-none grid gap-1 text-xs text-ink-2" aria-label="How to fit the shape">
           {[
             <>Drag a <b>round dot</b> on the plan to where your fence or wall turns.</>,
             <>Tap a <b>side's length</b> to mark it as a house wall or add a corner on it. Tap a dot to remove that corner.</>,
             showToggle ? <>Press <b>Done</b> when it matches your yard. Then mark what's already there.</> : <>The plan updates as you go.</>,
           ].map((t, i) => (
             <li key={i} className="flex items-start gap-2">
-              <span className="w-5 h-5 shrink-0 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center justify-center">{i + 1}</span>
+              <span className="w-5 h-5 shrink-0 rounded-full bg-accent text-white text-[11px] font-bold flex items-center justify-center">{i + 1}</span>
               <span className="leading-snug pt-0.5">{t}</span>
             </li>
           ))}
         </ol>
       )}
-      {problem && <p className="m-0 mt-1.5 text-xs font-semibold text-red-700" role="alert">{problem}</p>}
+      {problem && <p className="m-0 mt-1.5 text-xs font-semibold text-danger" role="alert">{problem}</p>}
 
       {pts && editing && selected?.type === 'side' && pts[selected.i] && (
-        <div className="mt-2 p-2 rounded-lg border border-emerald-200 bg-white flex flex-wrap items-center gap-2 text-xs text-slate-700">
+        <div className="mt-2 p-2 rounded-control border border-sage-soft bg-surface flex flex-wrap items-center gap-2 text-xs text-ink-2">
           <b>Side {selected.i + 1}</b> · {m(sideLen(selected.i))}
           <label className="inline-flex items-center gap-1.5 cursor-pointer min-h-[32px]">
-            <input type="checkbox" className="w-4 h-4 accent-slate-800" checked={!!pts[selected.i].house} onChange={() => toggleHouse(selected.i)} />
+            <input type="checkbox" className="w-4 h-4 accent-ink" checked={!!pts[selected.i].house} onChange={() => toggleHouse(selected.i)} />
             <Home size={13} /> This side is a wall of the house
           </label>
           {pts.length < 16 && (
             <button type="button" onClick={() => addCorner(selected.i)}
-              className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white font-semibold cursor-pointer inline-flex items-center gap-1">
+              className="min-h-[32px] px-2.5 rounded-control border border-line bg-surface font-semibold cursor-pointer inline-flex items-center gap-1">
               <Plus size={13} /> Add a corner here
             </button>
           )}
         </div>
       )}
       {pts && editing && selected?.type === 'corner' && pts[selected.i] && (
-        <div className="mt-2 p-2 rounded-lg border border-emerald-200 bg-white flex flex-wrap items-center gap-2 text-xs text-slate-700">
+        <div className="mt-2 p-2 rounded-control border border-sage-soft bg-surface flex flex-wrap items-center gap-2 text-xs text-ink-2">
           <b>Corner {selected.i + 1}</b> · {m(pts[selected.i].x)} from the left, {m(L - pts[selected.i].z)} from the house side
           {pts.length > 3 && (
             <button type="button" onClick={() => removeCorner(selected.i)}
-              className="min-h-[32px] px-2.5 rounded-lg border border-red-200 bg-white text-red-700 font-semibold cursor-pointer inline-flex items-center gap-1">
+              className="min-h-[32px] px-2.5 rounded-control border border-danger-border/50 bg-surface text-danger font-semibold cursor-pointer inline-flex items-center gap-1">
               <Trash2 size={13} /> Remove this corner
             </button>
           )}

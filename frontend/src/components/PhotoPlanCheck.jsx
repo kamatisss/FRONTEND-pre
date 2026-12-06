@@ -20,27 +20,27 @@ export default function PhotoPlanCheck({ pose, photoW, photoH, W, L, good }) {
   }, [pose, photoW, photoH, W, L]);
   const { box, cam, dir } = view;
   const fs = Math.max(box.w, box.h) * 0.05;          // text size in metres, so it reads the same on any yard
-  const accent = good ? '#059669' : '#d97706';
+  const accent = good ? '#1F3D2C' : '#7A4E00';
   const clipId = `pc-${Math.round(W * 10)}-${Math.round(L * 10)}`;
   return (
     <figure className="m-0 flex flex-col items-center gap-1" style={{ width: 'min(100%, 220px)' }}>
       <svg viewBox={`${box.x0} ${box.z0} ${box.w} ${box.h}`} role="img" preserveAspectRatio="xMidYMid meet"
         aria-label={`Your yard from above: the photo was taken about ${pose.cameraHeight.toFixed(1)} m up and shows ${Math.round(view.share * 100)}% of it`}
-        style={{ width: '100%', maxHeight: 240, background: '#f8fafc', borderRadius: 12, border: '1px solid #e2e8f0' }}>
+        style={{ width: '100%', maxHeight: 240, background: '#F5EFE3', borderRadius: 12, border: '1px solid #E3D9C6' }}>
         <defs><clipPath id={clipId}><rect x={box.x0} y={box.z0} width={box.w} height={box.h} /></clipPath></defs>
-        <rect x={0} y={0} width={W} height={L} fill="#ecfdf5" stroke="#059669" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <rect x={0} y={0} width={W} height={L} fill="#ECEEE4" stroke="#1F3D2C" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <polygon clipPath={`url(#${clipId})`} points={view.footprint.map((p) => `${p.x},${p.z}`).join(' ')}
-          fill={good ? 'rgba(16,185,129,0.22)' : 'rgba(251,191,36,0.28)'} stroke={accent} strokeWidth="1.2" vectorEffect="non-scaling-stroke" strokeDasharray="4 3" />
-        <text x={W / 2} y={fs * 1.15} textAnchor="middle" fontSize={fs * 0.8} fontWeight="700" fill="#64748b">Back</text>
-        <text x={W / 2} y={L - fs * 0.4} textAnchor="middle" fontSize={fs * 0.8} fontWeight="700" fill="#64748b">House side</text>
-        <line x1={cam.x} y1={cam.z} x2={cam.x + dir.x * fs * 2.2} y2={cam.z + dir.z * fs * 2.2} stroke="#0f172a" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-        <circle cx={cam.x} cy={cam.z} r={fs * 0.55} fill="#0f172a" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-        <text x={cam.x + fs * 0.85} y={cam.z + fs * 0.3} textAnchor="start" fontSize={fs * 0.8} fontWeight="800" fill="#0f172a"
-          stroke="#f8fafc" strokeWidth={fs * 0.18} paintOrder="stroke">
+          fill={good ? 'rgba(31,61,44,0.22)' : 'rgba(251,191,36,0.28)'} stroke={accent} strokeWidth="1.2" vectorEffect="non-scaling-stroke" strokeDasharray="4 3" />
+        <text x={W / 2} y={fs * 1.15} textAnchor="middle" fontSize={fs * 0.8} fontWeight="700" fill="#5E554A">Back</text>
+        <text x={W / 2} y={L - fs * 0.4} textAnchor="middle" fontSize={fs * 0.8} fontWeight="700" fill="#5E554A">House side</text>
+        <line x1={cam.x} y1={cam.z} x2={cam.x + dir.x * fs * 2.2} y2={cam.z + dir.z * fs * 2.2} stroke="#1E1A16" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <circle cx={cam.x} cy={cam.z} r={fs * 0.55} fill="#1E1A16" stroke="#fff" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <text x={cam.x + fs * 0.85} y={cam.z + fs * 0.3} textAnchor="start" fontSize={fs * 0.8} fontWeight="800" fill="#1E1A16"
+          stroke="#F5EFE3" strokeWidth={fs * 0.18} paintOrder="stroke">
           {view.far ? 'You (far away)' : 'You'}
         </text>
       </svg>
-      <figcaption className="text-[11px] leading-snug text-slate-600 text-center">
+      <figcaption className="text-[11px] leading-snug text-ink-muted text-center">
         From above: you took the photo here, about <b>{pose.cameraHeight.toFixed(1)} m</b> up. Shaded: the ground it shows
         ({Math.round(view.share * 100)}% of your yard{view.share < 0.95 ? '; mark the rest on the plan next' : ''}).
       </figcaption>

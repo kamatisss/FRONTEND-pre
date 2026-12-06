@@ -17,13 +17,13 @@ const CREW_STAGES = [
 const OPEN = ['Pending', 'Preparing', 'Installing', 'For Review'];
 
 
-export function Bar({ pct, tone = 'bg-blue-600' }) {
+export function Bar({ pct, tone = 'bg-info' }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-        <div className={`h-full rounded-full ${pct >= 100 ? 'bg-emerald-500' : tone}`} style={{ width: `${Math.min(100, pct || 0)}%` }} />
+      <div className="flex-1 h-1.5 bg-sunken rounded-full overflow-hidden">
+        <div className={`h-full rounded-full ${pct >= 100 ? 'bg-accent-hover' : tone}`} style={{ width: `${Math.min(100, pct || 0)}%` }} />
       </div>
-      <span className="text-[11px] font-bold text-slate-500 w-8 text-right">{pct || 0}%</span>
+      <span className="text-[11px] font-bold text-ink-muted w-8 text-right">{pct || 0}%</span>
     </div>
   );
 }
@@ -66,21 +66,21 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-slate-200 p-3">
-          <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">Office stage</p>
+        <div className="rounded-card border border-line p-3">
+          <p className="m-0 text-caption font-bold text-ink-subtle">Office stage</p>
           {t ? (
             <>
-              <p className="m-0 mt-1 mb-2 text-sm font-bold text-slate-800">{t.status_display}</p>
+              <p className="m-0 mt-1 mb-2 text-sm font-bold text-ink">{t.status_display}</p>
               <Bar pct={t.progress_percentage} />
             </>
-          ) : <p className="m-0 mt-1 text-sm text-slate-500">No project set up yet.</p>}
+          ) : <p className="m-0 mt-1 text-sm text-ink-muted">No project set up yet.</p>}
         </div>
-        <div className="rounded-xl border border-slate-200 p-3">
-          <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">Crew stages · {crewDone}/{CREW_STAGES.length}</p>
+        <div className="rounded-card border border-line p-3">
+          <p className="m-0 text-caption font-bold text-ink-subtle">Crew stages · {crewDone}/{CREW_STAGES.length}</p>
           <ul className="m-0 mt-1.5 p-0 list-none space-y-1">
             {CREW_STAGES.map(([id, label]) => (
-              <li key={id} className={`flex items-center gap-2 text-sm ${done.has(id) ? 'text-emerald-700 font-semibold' : 'text-slate-500'}`}>
-                <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done.has(id) ? 'bg-emerald-500 text-white' : 'border border-slate-300'}`}>
+              <li key={id} className={`flex items-center gap-2 text-sm ${done.has(id) ? 'text-accent font-semibold' : 'text-ink-muted'}`}>
+                <span className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${done.has(id) ? 'bg-accent-hover text-white' : 'border border-line-2'}`}>
                   {done.has(id) && <Check size={11} strokeWidth={3} />}
                 </span>
                 {label}
@@ -93,26 +93,26 @@ export default function ProjectTimeline({ api, authHeaders, toast, booking, onCh
       {t && (
         <div className="flex flex-wrap items-end gap-2">
           <label className="flex-1 min-w-[180px]">
-            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1"><CalendarClock size={12} /> Target end date</span>
+            <span className="flex items-center gap-1.5 text-caption font-bold text-ink-subtle mb-1"><CalendarClock size={12} /> Target end date</span>
             <input type="date" value={end || ''} disabled={!editable || saving} onChange={e => setEnd(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm text-slate-800 bg-white disabled:bg-slate-50 disabled:text-slate-500" />
+              className="w-full h-10 px-3 rounded-control border border-line-2 text-sm text-ink bg-surface disabled:bg-canvas disabled:text-ink-muted" />
           </label>
           {editable && (end || '') !== (t.estimated_end_date || '') && (
             <button type="button" onClick={() => saveEnd()} disabled={saving}
-              className="h-10 px-4 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white border-none cursor-pointer disabled:opacity-50">
+              className="h-10 px-4 rounded-control text-sm font-bold bg-accent hover:bg-accent-hover text-white border-none cursor-pointer disabled:opacity-50">
               {saving ? 'Saving…' : 'Save'}
             </button>
           )}
           {editable && t.end_date_source === 'office' && t.work_estimate && (
             <button type="button" onClick={applyEstimate} disabled={saving}
-              className="h-10 px-3 rounded-lg text-sm font-bold bg-white border border-slate-300 text-slate-700 cursor-pointer hover:bg-slate-50 disabled:opacity-50">
+              className="h-10 px-3 rounded-control text-sm font-bold bg-surface border border-line-2 text-ink-2 cursor-pointer hover:bg-canvas disabled:opacity-50">
               Use the estimate
             </button>
           )}
-          <p className="basis-full m-0 text-xs text-slate-500">
+          <p className="basis-full m-0 text-xs text-ink-muted">
             {t.work_estimate ? (
               <>
-                <b className="text-slate-700">{capitalise(workDaysText(t.work_estimate))}</b>
+                <b className="text-ink-2">{capitalise(workDaysText(t.work_estimate))}</b>
                 {t.work_estimate.crew_hours ? ` · ${t.work_estimate.crew_hours} crew-hours with ${t.work_estimate.crew_count} crew` : ''}.{' '}
                 {t.end_date_source === 'office' ? 'You set this date: it stays as it is.' : 'The date follows the estimate, skipping Sundays and blocked days, until you set your own.'}
               </>

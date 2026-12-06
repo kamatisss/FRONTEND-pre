@@ -15,22 +15,22 @@ const normalizeDeg = (deg) => ((deg % 360) + 360) % 360;
 
 const O = {
   panel: {
-    width: 300, background: '#fff', borderRadius: 16,
-    boxShadow: '0 4px 24px rgba(0,0,0,0.1)', border: '1px solid #E5E7EB',
+    width: 300, background: '#FBF8F2', borderRadius: 16,
+    boxShadow: '0 4px 24px rgba(0,0,0,0.1)', border: '1px solid #E3D9C6',
     overflow: 'hidden',
   },
   header: {
-    padding: '14px 20px', borderBottom: '1px solid #E5E7EB',
+    padding: '14px 20px', borderBottom: '1px solid #E3D9C6',
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    background: '#FAFAFA',
+    background: '#F5EFE3',
   },
   headerTitle: {
-    fontSize: '0.85rem', fontWeight: 700, color: '#1f2937',
+    fontSize: '0.85rem', fontWeight: 700, color: '#1E1A16',
     display: 'flex', alignItems: 'center', gap: 8, margin: 0,
   },
   closeBtn: {
     width: 28, height: 28, borderRadius: 6, border: 'none',
-    background: 'transparent', cursor: 'pointer', color: '#9CA3AF',
+    background: 'transparent', cursor: 'pointer', color: '#6B6155',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   body: { padding: 20 },
@@ -39,38 +39,38 @@ const O = {
     marginBottom: 20,
   },
   itemName: {
-    fontSize: '0.85rem', fontWeight: 700, color: '#1f2937',
+    fontSize: '0.85rem', fontWeight: 700, color: '#1E1A16',
     maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
   },
   autoBadge: {
-    padding: '2px 8px', background: '#F0FDF4', color: '#059669',
-    fontSize: 10, fontWeight: 700, borderRadius: 4, textTransform: 'uppercase',
-    letterSpacing: '0.05em',
+    padding: '2px 8px', background: '#F2F3EC', color: '#1F3D2C',
+    fontSize: 12, fontWeight: 700, borderRadius: 4,
+    letterSpacing: 0,
   },
   /* Section labels — HIGHER CONTRAST */
   sectionLabel: {
     display: 'flex', alignItems: 'center', gap: 8,
-    fontSize: '0.7rem', fontWeight: 700, color: '#4B5563',
-    textTransform: 'uppercase', letterSpacing: '0.08em',
+    fontSize: '0.7rem', fontWeight: 700, color: '#5E554A',
+ letterSpacing: 0,
   },
   degValue: {
-    color: '#059669', fontFamily: 'monospace', fontWeight: 700, fontSize: '0.85rem',
+    color: '#1F3D2C', fontFamily: "'Instrument Sans', system-ui, sans-serif", fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '0.85rem',
   },
   sliderInput: {
     width: '100%', height: 6, borderRadius: 4, appearance: 'none',
-    cursor: 'pointer', background: '#E5E7EB', accentColor: '#10b981',
+    cursor: 'pointer', background: '#E3D9C6', accentColor: '#2A4F3A',
     outline: 'none', marginTop: 8,
   },
   sliderLabels: {
     display: 'flex', justifyContent: 'space-between',
-    fontSize: 10, color: '#9CA3AF', fontWeight: 700, padding: '4px 2px 0',
+    fontSize: 10, color: '#6B6155', fontWeight: 700, padding: '4px 2px 0',
   },
   quickGrid: {
     display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginTop: 12,
   },
   quickBtn: {
-    padding: '6px 0', background: '#F9FAFB', border: '1px solid #E5E7EB',
-    borderRadius: 8, fontSize: 11, fontWeight: 700, color: '#4B5563',
+    padding: '6px 0', background: '#F5EFE3', border: '1px solid #E3D9C6',
+    borderRadius: 8, fontSize: 11, fontWeight: 700, color: '#5E554A',
     cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
     transition: 'all 0.15s',
   },
@@ -79,36 +79,36 @@ const O = {
     display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 20,
   },
   detailLabel: {
-    fontSize: 10, fontWeight: 700, color: '#4B5563',
-    textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8,
+    fontSize: 12, fontWeight: 700, color: '#5E554A',
+ letterSpacing: 0, marginBottom: 8,
   },
   detailBox: {
-    background: '#F9FAFB', borderRadius: 10, padding: 12,
+    background: '#F5EFE3', borderRadius: 10, padding: 12,
   },
   coordRow: {
     display: 'flex', justifyContent: 'space-between',
     fontSize: 11, fontWeight: 700, marginBottom: 4,
   },
-  coordLabel: { color: '#6B7280' },
-  coordValue: { color: '#374151', fontFamily: 'monospace' },
+  coordLabel: { color: '#6B6155' },
+  coordValue: { color: '#3A332C', fontFamily: "'Instrument Sans', system-ui, sans-serif", fontVariantNumeric: 'tabular-nums' },
   scaleBox: {
-    background: '#F9FAFB', borderRadius: 10, padding: 12,
+    background: '#F5EFE3', borderRadius: 10, padding: 12,
     display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
     minHeight: 76,
   },
-  scaleValue: { fontSize: '1.25rem', fontWeight: 900, color: '#1f2937', fontFamily: 'monospace' },
-  scaleLabel: { fontSize: 9, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 },
+  scaleValue: { fontSize: '1.25rem', fontWeight: 700, color: '#1E1A16', fontFamily: "'Instrument Sans', system-ui, sans-serif", fontVariantNumeric: 'tabular-nums' },
+  scaleLabel: { fontSize: 12, fontWeight: 700, color: '#6B6155', letterSpacing: 0, marginTop: 4 },
   /* Save button — VISIBLE BORDER & PROPER STYLING */
   saveBtn: (status) => ({
     width: '100%', padding: '12px 0', borderRadius: 10,
     fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     marginTop: 20, transition: 'all 0.15s',
-    background: status === 'saved' ? '#F0FDF4' : '#fff',
-    border: status === 'saved' ? '1px solid #BBF7D0' : '1px solid #D1D5DB',
-    color: status === 'saved' ? '#059669' : '#374151',
+    background: status === 'saved' ? '#F2F3EC' : '#FBF8F2',
+    border: status === 'saved' ? '1px solid #C9D0BE' : '1px solid #D8CCB6',
+    color: status === 'saved' ? '#1F3D2C' : '#3A332C',
   }),
-  errorMsg: { fontSize: 10, color: '#EF4444', fontWeight: 700, textAlign: 'center', marginTop: 8 },
+  errorMsg: { fontSize: 10, color: '#C0442E', fontWeight: 700, textAlign: 'center', marginTop: 8 },
 };
 
 export default function ObjectTransformPanel() {
@@ -194,12 +194,12 @@ export default function ObjectTransformPanel() {
       {/* Header */}
       <div style={O.header}>
         <h3 style={O.headerTitle}>
-          <Compass size={16} style={{ color: '#10b981' }} />
+          <Compass size={16} style={{ color: '#2A4F3A' }} />
           Object Transform
         </h3>
         <button onClick={() => dispatch({ type: 'DESELECT_ALL' })} style={O.closeBtn}
-          onMouseEnter={e => e.currentTarget.style.color = '#374151'}
-          onMouseLeave={e => e.currentTarget.style.color = '#9CA3AF'}>
+          onMouseEnter={e => e.currentTarget.style.color = '#3A332C'}
+          onMouseLeave={e => e.currentTarget.style.color = '#857B6E'}>
           <X size={16} />
         </button>
       </div>
@@ -231,8 +231,8 @@ export default function ObjectTransformPanel() {
           <div style={O.quickGrid}>
             {quickBtns.map((btn, idx) => (
               <button key={idx} onClick={() => rotateBy(btn.delta)} style={O.quickBtn}
-                onMouseEnter={e => { e.currentTarget.style.background = '#F0FDF4'; e.currentTarget.style.borderColor = '#BBF7D0'; e.currentTarget.style.color = '#059669'; }}
-                onMouseLeave={e => { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.color = '#4B5563'; }}>
+                onMouseEnter={e => { e.currentTarget.style.background = '#F2F3EC'; e.currentTarget.style.borderColor = '#C9D0BE'; e.currentTarget.style.color = '#1F3D2C'; }}
+                onMouseLeave={e => { e.currentTarget.style.background = '#F5EFE3'; e.currentTarget.style.borderColor = '#E3D9C6'; e.currentTarget.style.color = '#5E554A'; }}>
                 {btn.Icon && <btn.Icon size={10} />}
                 {btn.label}
               </button>
@@ -261,8 +261,8 @@ export default function ObjectTransformPanel() {
 
         {/* ── Save Button ── */}
         <button onClick={handleSaveRotation} disabled={saving} style={O.saveBtn(saveStatus)}
-          onMouseEnter={e => { if (saveStatus !== 'saved') { e.currentTarget.style.background = '#F9FAFB'; e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.color = '#059669'; } }}
-          onMouseLeave={e => { if (saveStatus !== 'saved') { e.currentTarget.style.background = '#fff'; e.currentTarget.style.borderColor = '#D1D5DB'; e.currentTarget.style.color = '#374151'; } }}>
+          onMouseEnter={e => { if (saveStatus !== 'saved') { e.currentTarget.style.background = '#F5EFE3'; e.currentTarget.style.borderColor = '#2A4F3A'; e.currentTarget.style.color = '#1F3D2C'; } }}
+          onMouseLeave={e => { if (saveStatus !== 'saved') { e.currentTarget.style.background = '#FBF8F2'; e.currentTarget.style.borderColor = '#D8CCB6'; e.currentTarget.style.color = '#3A332C'; } }}>
           {saving ? (
             <><RotateCw size={14} style={{ animation: 'spin 1s linear infinite' }} /> Saving Changes...</>
           ) : saveStatus === 'saved' ? (

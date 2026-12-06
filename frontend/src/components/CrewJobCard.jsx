@@ -16,6 +16,7 @@ import { useOutbox } from '../crew/useOutbox';
 import { PHOTO_ACCEPT, photoProblem } from '../services/fileCheck';
 
 import { CrewDesignStatus } from './DesignApproval';
+import { ask } from './ui/dialogs';
 /*
  * One crew job, phone-first. Top to bottom: who and when → where (Navigate / Call) → the customer's
  * notes → start or end the shift on this job → the crew's three stages (one photo each) → photos →
@@ -62,7 +63,7 @@ export function JobShift({ booking, todayIso, activeAttendance, toast, onChanged
   });
 
   const clockOut = (id) => run(async () => {
-    if (!window.confirm(`Clock out of booking #${id}? Do this when you leave the site for the day.`)) return;
+    if (!(await ask({ title: `Clock out of booking #${id}?`, text: 'Do this when you leave the site for the day.', confirmLabel: 'Clock out', tone: 'primary' }))) return;
     const pos = await locate(6000);
     const res = await sendAction({ label: `Clock out of job #${id}`, path: '/attendance/clock_out/', kind: 'clock_out', body: pos || {} });
     if (res.queued) { toast?.('No signal: clock-out saved with the time you tapped. It will be sent when you have signal.'); return; }
@@ -73,26 +74,26 @@ export function JobShift({ booking, todayIso, activeAttendance, toast, onChanged
   let body;
   if (here) {
     body = (
-      <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-        <p className="flex-1 m-0 text-sm text-emerald-900"><b>On the job</b> since {clockTime(session.clock_in_time)}{session.pending && <span className="block text-xs text-amber-800 font-semibold">Waiting for signal to send</span>}</p>
+      <div className="flex items-center gap-3 bg-sage-wash border border-sage-soft rounded-card p-3">
+        <span className="w-2.5 h-2.5 rounded-full bg-accent-hover shrink-0 animate-pulse" />
+        <p className="flex-1 m-0 text-sm text-forest-deep"><b>On the job</b> since {clockTime(session.clock_in_time)}{session.pending && <span className="block text-xs text-warning font-semibold">Waiting for signal to send</span>}</p>
         <button type="button" disabled={busy} onClick={() => clockOut(booking.id)}
-          className="min-h-[44px] px-4 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50">
+          className="min-h-[44px] px-4 rounded-card bg-surface border border-sage text-accent text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50">
           <LogOut size={15} /> Clock out
         </button>
       </div>
     );
   } else if (booking.status === 'Pending') {
     // The job's own state comes first: being clocked in elsewhere only matters for a job you could start now
-    body = <p className="m-0 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">Waiting for the office to confirm this booking.</p>;
+    body = <p className="m-0 text-sm text-ink-muted bg-canvas border border-line rounded-card p-3">Waiting for the office to confirm this booking.</p>;
   } else if (booking.status === 'Preparing' && booking.scheduled_date > todayIso) {
-    body = <p className="m-0 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3">Starts {dayLabel(booking.scheduled_date, todayIso)}. You can start it that day.</p>;
+    body = <p className="m-0 text-sm text-ink-muted bg-canvas border border-line rounded-card p-3">Starts {dayLabel(booking.scheduled_date, todayIso)}. You can start it that day.</p>;
   } else if (elsewhere) {
     body = (
-      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-        <p className="m-0 text-sm text-amber-900">You are clocked in to <b>booking #{session.booking}</b>. Clock out there before starting this one.</p>
+      <div className="bg-warning-bg border border-warning-border/50 rounded-card p-3">
+        <p className="m-0 text-sm text-warning">You are clocked in to <b>booking #{session.booking}</b>. Clock out there before starting this one.</p>
         <button type="button" disabled={busy} onClick={() => clockOut(session.booking)}
-          className="mt-2 min-h-[44px] px-4 rounded-xl bg-white border border-amber-300 text-amber-900 text-sm font-bold cursor-pointer disabled:opacity-50">
+          className="mt-2 min-h-[44px] px-4 rounded-card bg-surface border border-warning-border text-warning text-sm font-bold cursor-pointer disabled:opacity-50">
           Clock out of #{session.booking}
         </button>
       </div>
@@ -100,7 +101,7 @@ export function JobShift({ booking, todayIso, activeAttendance, toast, onChanged
   } else {
     body = (
       <button type="button" disabled={busy} onClick={start}
-        className="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
+        className="w-full min-h-[52px] rounded-card bg-accent hover:bg-accent-hover text-white text-base font-bold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
         {busy ? <Loader2 size={18} className="animate-spin" /> : <Play size={18} />}
         {busy ? 'Checking your location…' : booking.status === 'Installing' ? 'Continue job (clock in)' : 'Start job (clock in)'}
       </button>
@@ -109,7 +110,7 @@ export function JobShift({ booking, todayIso, activeAttendance, toast, onChanged
   return (
     <div>
       {body}
-      {error && <p className="text-sm text-red-700 font-semibold mt-2 mb-0" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger font-semibold mt-2 mb-0" role="alert">{error}</p>}
     </div>
   );
 }
@@ -176,14 +177,14 @@ function FieldStages({ booking, onChanged, onTheJob }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <p className="m-0 text-xs font-extrabold tracking-wider uppercase text-slate-500">Your stages</p>
-        <p className="m-0 text-sm font-bold text-slate-700">{done} of {STAGES.length} done</p>
+        <p className="m-0 text-xs font-bold text-ink-muted">Your stages</p>
+        <p className="m-0 text-sm font-bold text-ink-2">{done} of {STAGES.length} done</p>
       </div>
-      <div className="h-1.5 bg-slate-200 rounded-full overflow-hidden">
-        <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(done / STAGES.length) * 100}%` }} />
+      <div className="h-1.5 bg-sand-deep rounded-full overflow-hidden">
+        <div className="h-full bg-accent-hover transition-all" style={{ width: `${(done / STAGES.length) * 100}%` }} />
       </div>
-      <p className="m-0 text-xs text-slate-500 flex items-center gap-1.5">
-        {office ? <Check size={13} className="text-emerald-600" /> : <Lock size={12} />}
+      <p className="m-0 text-xs text-ink-muted flex items-center gap-1.5">
+        {office ? <Check size={13} className="text-accent" /> : <Lock size={12} />}
         Design & contract {office ? 'confirmed by the office' : 'not yet confirmed by the office'}
       </p>
       {STAGES.map((stage, i) => {
@@ -193,27 +194,27 @@ function FieldStages({ booking, onChanged, onTheJob }) {
         const undoWaiting = changes[stage.key] === 'undone' && m?.completion_pct === 100;
         const saving = busy === stage.key;
         return (
-          <div key={stage.key} className={`rounded-xl border p-3 ${isDone ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200'}`}>
+          <div key={stage.key} className={`rounded-card border p-3 ${isDone ? 'bg-sage-wash border-sage-soft' : 'bg-surface border-line'}`}>
             <div className="flex items-center gap-3">
-              <span className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-sm font-black ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              <span className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-sm font-bold ${isDone ? 'bg-accent text-white' : 'bg-sunken text-ink-muted'}`}>
                 {isDone ? <Check size={15} strokeWidth={3} /> : i + 1}
               </span>
               <div className="flex-1 min-w-0">
-                <p className={`m-0 text-[15px] font-bold ${isDone ? 'text-emerald-900' : 'text-slate-900'}`}>{stage.label}</p>
-                {!isDone && <p className="m-0 text-xs text-slate-500">{stage.hint}</p>}
-                {waiting && <p className="m-0 text-xs font-semibold text-amber-700">Photo saved on this phone. Sends when you have signal.</p>}
-                {undoWaiting && <p className="m-0 text-xs font-semibold text-amber-700">Undo saved on this phone. Sends when you have signal.</p>}
-                {waitingStage[stage.key] === 'failed' && !isDone && <p className="m-0 text-xs font-semibold text-red-700">Photo not accepted. See “not accepted” at the top.</p>}
+                <p className={`m-0 text-[15px] font-bold ${isDone ? 'text-forest-deep' : 'text-ink'}`}>{stage.label}</p>
+                {!isDone && <p className="m-0 text-xs text-ink-muted">{stage.hint}</p>}
+                {waiting && <p className="m-0 text-xs font-semibold text-warning">Photo saved on this phone. Sends when you have signal.</p>}
+                {undoWaiting && <p className="m-0 text-xs font-semibold text-warning">Undo saved on this phone. Sends when you have signal.</p>}
+                {waitingStage[stage.key] === 'failed' && !isDone && <p className="m-0 text-xs font-semibold text-danger">Photo not accepted. See “not accepted” at the top.</p>}
               </div>
               {isDone && !waiting && onTheJob && (
                 <button type="button" disabled={saving} onClick={() => undo(stage)}
-                  className="min-h-[40px] px-2 bg-transparent border-none text-xs font-semibold text-slate-500 underline cursor-pointer">
+                  className="min-h-[40px] px-2 bg-transparent border-none text-xs font-semibold text-ink-muted underline cursor-pointer">
                   {saving ? 'Saving…' : 'Undo'}
                 </button>
               )}
               {isDone && m?.proof_photo_url && (
                 <a href={m.proof_photo_url} target="_blank" rel="noopener noreferrer"
-                  className="min-h-[40px] px-3 inline-flex items-center gap-1 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-xs font-bold no-underline">
+                  className="min-h-[40px] px-3 inline-flex items-center gap-1 rounded-control bg-surface border border-sage-soft text-accent text-xs font-bold no-underline">
                   <Camera size={13} /> Photo
                 </a>
               )}
@@ -223,18 +224,18 @@ function FieldStages({ booking, onChanged, onTheJob }) {
                 <input ref={el => { inputs.current[stage.key] = el; }} type="file" accept={PHOTO_ACCEPT} capture="environment" hidden
                   onChange={e => { finishWithPhoto(stage, e.target.files?.[0]); e.target.value = ''; }} />
                 <button type="button" disabled={saving} onClick={() => inputs.current[stage.key]?.click()}
-                  className="mt-3 w-full min-h-[48px] rounded-xl bg-slate-900 hover:bg-slate-700 text-white text-sm font-bold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
+                  className="mt-3 w-full min-h-[48px] rounded-card bg-ink hover:bg-ink-2 text-white text-sm font-bold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
                   {saving ? <><Loader2 size={16} className="animate-spin" /> Uploading photo…</> : <><Camera size={16} /> Take photo &amp; finish</>}
                 </button>
               </>
             )}
             {!isDone && !onTheJob && (
-              <p className="m-0 mt-2 text-xs text-slate-500 flex items-center gap-1.5"><Lock size={12} /> Start the job to finish this stage</p>
+              <p className="m-0 mt-2 text-xs text-ink-muted flex items-center gap-1.5"><Lock size={12} /> Start the job to finish this stage</p>
             )}
-            {error[stage.key] && <p className="m-0 mt-2 text-sm text-red-700 font-semibold" role="alert">{error[stage.key]}</p>}
+            {error[stage.key] && <p className="m-0 mt-2 text-sm text-danger font-semibold" role="alert">{error[stage.key]}</p>}
             {failed[stage.key] && !isDone && onTheJob && (
               <button type="button" disabled={saving} onClick={() => finishWithPhoto(stage, failed[stage.key])}
-                className="mt-2 w-full min-h-[48px] rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
+                className="mt-2 w-full min-h-[48px] rounded-card bg-surface border border-line-2 text-ink text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
                 <RotateCcw size={15} /> Retry upload
               </button>
             )}
@@ -259,8 +260,8 @@ export function JobSteps({ booking, onTheJob }) {
     <ol className="flex items-start gap-1 m-0 p-0 list-none" aria-label="Job progress">
       {steps.map((st, i) => (
         <li key={st.label} className="flex-1 flex flex-col items-center gap-1 min-w-0">
-          <span className={`w-full h-1.5 rounded-full ${st.ok ? 'bg-emerald-500' : i === current ? 'bg-emerald-200' : 'bg-slate-200'}`} />
-          <span className={`text-xs font-bold truncate max-w-full ${st.ok ? 'text-emerald-700' : i === current ? 'text-slate-900' : 'text-slate-400'}`}>
+          <span className={`w-full h-1.5 rounded-full ${st.ok ? 'bg-accent-hover' : i === current ? 'bg-sage-soft' : 'bg-sand-deep'}`} />
+          <span className={`text-xs font-bold truncate max-w-full ${st.ok ? 'text-accent' : i === current ? 'text-ink' : 'text-ink-subtle'}`}>
             {st.ok ? '✓ ' : ''}{st.label}
           </span>
         </li>
@@ -317,23 +318,23 @@ export function OnMyWay({ booking, todayIso, api, headers, toast, onChanged }) {
   if (smsFor) {
     const body = onMyWayText({ customerName: booking.customer_name, crewName: user?.first_name, businessName: BUSINESS.name, eta: smsFor });
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3" role="status">
-        <p className="m-0 text-sm font-bold text-amber-900">No data signal: the app can't tell {booking.customer_name}.</p>
+      <div className="rounded-card border border-warning-border/50 bg-warning-bg p-3" role="status">
+        <p className="m-0 text-sm font-bold text-warning">No data signal: the app can't tell {booking.customer_name}.</p>
         {phone ? (
           <>
-            <p className="m-0 mt-1 text-sm text-amber-900">A text message often still gets through. It opens your messages app with this filled in:</p>
-            <p className="m-0 mt-2 text-sm text-slate-800 bg-white border border-amber-200 rounded-lg p-2">{body}</p>
+            <p className="m-0 mt-1 text-sm text-warning">A text message often still gets through. It opens your messages app with this filled in:</p>
+            <p className="m-0 mt-2 text-sm text-ink bg-surface border border-warning-border/50 rounded-control p-2">{body}</p>
             <a href={smsLink(phone, body)} onClick={texted}
-              className="mt-2 w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold no-underline inline-flex items-center justify-center gap-2">
+              className="mt-2 w-full min-h-[48px] rounded-card bg-accent hover:bg-accent-hover text-white text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
               <MessageSquare size={16} /> Text {booking.customer_name.split(' ')[0]}
             </a>
           </>
         ) : (
-          <p className="m-0 mt-1 text-sm text-amber-900">There's no phone number on this booking. Try again when you have signal, or ask the office.</p>
+          <p className="m-0 mt-1 text-sm text-warning">There's no phone number on this booking. Try again when you have signal, or ask the office.</p>
         )}
         <div className="flex gap-2 mt-1">
-          <button type="button" onClick={() => { setSmsFor(null); setPicking(true); }} className="min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-sky-800 cursor-pointer">Try the app again</button>
-          <button type="button" onClick={() => setSmsFor(null)} className="min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-slate-600 cursor-pointer">Cancel</button>
+          <button type="button" onClick={() => { setSmsFor(null); setPicking(true); }} className="min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-info cursor-pointer">Try the app again</button>
+          <button type="button" onClick={() => setSmsFor(null)} className="min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-ink-muted cursor-pointer">Cancel</button>
         </div>
       </div>
     );
@@ -341,28 +342,28 @@ export function OnMyWay({ booking, todayIso, api, headers, toast, onChanged }) {
 
   if (picking) {
     return (
-      <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-        <p className="m-0 text-sm font-bold text-sky-900">You arrive in about…</p>
+      <div className="rounded-card border border-info-border/50 bg-info-bg p-3">
+        <p className="m-0 text-sm font-bold text-info">You arrive in about…</p>
         <div className="grid grid-cols-4 gap-2 mt-2">
           {ETAS.map(m => (
             <button key={m} type="button" disabled={busy} onClick={() => send(m)}
-              className="min-h-[48px] rounded-xl bg-white border border-sky-300 text-sky-900 text-sm font-extrabold cursor-pointer disabled:opacity-50">
+              className="min-h-[48px] rounded-card bg-surface border border-info-border text-info text-sm font-bold cursor-pointer disabled:opacity-50">
               {m} min
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setPicking(false)} className="mt-1 min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-slate-600 cursor-pointer">Cancel</button>
+        <button type="button" onClick={() => setPicking(false)} className="mt-1 min-h-[40px] px-1 bg-transparent border-none text-sm font-semibold text-ink-muted cursor-pointer">Cancel</button>
       </div>
     );
   }
   return (
     <div className="flex items-center gap-3">
       <button type="button" onClick={() => setPicking(true)}
-        className="flex-1 min-h-[48px] rounded-xl bg-white border border-sky-300 text-sky-800 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-sky-50">
+        className="flex-1 min-h-[48px] rounded-card bg-surface border border-info-border text-info text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-info-bg">
         <Car size={16} /> {lastTold ? 'Tell again' : "I'm on my way"}
       </button>
       {lastTold && (
-        <p className="m-0 text-sm text-slate-600 shrink-0">
+        <p className="m-0 text-sm text-ink-muted shrink-0">
           {lastTold.how === 'text' ? 'Texted at' : 'Customer told at'} <b>{clockTime(lastTold.at)}</b>
         </p>
       )}
@@ -392,24 +393,24 @@ function HandOver({ items, ticks, onToggle, ready }) {
   const [opened, setOpen] = useState(null);   // null: follow `ready`; true/false once the crew taps it
   const open = opened ?? (ready && !all);
   return (
-    <div className={`border rounded-xl overflow-hidden ${all ? 'border-emerald-200' : 'border-slate-200'}`}>
+    <div className={`border rounded-card overflow-hidden ${all ? 'border-sage-soft' : 'border-line'}`}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
-        className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 bg-white border-none cursor-pointer text-left">
-        <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
-          <Handshake size={16} className="text-emerald-600" /> Hand-over with the customer
-          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${all ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+        className="w-full min-h-[48px] flex items-center justify-between gap-2 px-3 bg-surface border-none cursor-pointer text-left">
+        <span className="flex items-center gap-2 text-sm font-bold text-ink">
+          <Handshake size={16} className="text-accent" /> Hand-over with the customer
+          <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${all ? 'bg-sage-tint text-accent' : 'bg-sunken text-ink-muted'}`}>
             {count} of {items.length}
           </span>
         </span>
-        {open ? <ChevronUp size={16} className="text-slate-400" /> : <ChevronDown size={16} className="text-slate-400" />}
+        {open ? <ChevronUp size={16} className="text-ink-subtle" /> : <ChevronDown size={16} className="text-ink-subtle" />}
       </button>
       {open && (
-        <ul className="m-0 p-0 list-none border-t border-slate-100 divide-y divide-slate-100">
+        <ul className="m-0 p-0 list-none border-t border-line divide-y divide-line">
           {items.map(i => (
             <li key={i.key}>
               <label className="flex items-center gap-3 px-3 py-2 min-h-[56px] cursor-pointer">
-                <input type="checkbox" checked={!!ticks[i.key]} onChange={() => onToggle(i.key)} className="w-5 h-5 accent-emerald-600 shrink-0" />
-                <span className={`flex-1 text-[15px] leading-snug ${ticks[i.key] ? 'text-slate-400 line-through' : 'text-slate-900 font-semibold'}`}>{i.label}</span>
+                <input type="checkbox" checked={!!ticks[i.key]} onChange={() => onToggle(i.key)} className="w-5 h-5 accent-accent shrink-0" />
+                <span className={`flex-1 text-[15px] leading-snug ${ticks[i.key] ? 'text-ink-subtle line-through' : 'text-ink font-semibold'}`}>{i.label}</span>
               </label>
             </li>
           ))}
@@ -423,7 +424,7 @@ function HandOver({ items, ticks, onToggle, ready }) {
 const JOB_PROBLEMS = ['Customer not home', 'Weather (rain or storm)', 'Missing plants or materials',
   'Site is different from the plan', 'Safety concern', 'Other'];
 
-const SECONDARY = 'flex-1 min-h-[44px] rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 hover:bg-slate-50';
+const SECONDARY = 'flex-1 min-h-[44px] rounded-card bg-surface border border-line text-ink-2 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-1.5 hover:bg-canvas';
 
 /* ── Saved for offline (crew/jobPack.js): can the buttons above open with no signal? ── */
 function PackStatus({ pack, design, onPackNow }) {
@@ -433,21 +434,21 @@ function PackStatus({ pack, design, onPackNow }) {
     (design?.reference_image_url || design?.image_url) && 'AR', 'work order'].filter(Boolean);
   const what = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : 'Work order';
   if (pack.saving) {
-    return <p className="m-0 -mt-2 text-xs text-slate-500 inline-flex items-center gap-1.5" role="status"><CloudDownload size={13} /> Saving for offline…</p>;
+    return <p className="m-0 -mt-2 text-xs text-ink-muted inline-flex items-center gap-1.5" role="status"><CloudDownload size={13} /> Saving for offline…</p>;
   }
   if (pack.ready) {
     return (
-      <p className="m-0 -mt-2 text-xs font-semibold text-emerald-700 inline-flex items-center gap-1.5">
+      <p className="m-0 -mt-2 text-xs font-semibold text-accent inline-flex items-center gap-1.5">
         <CheckCircle2 size={13} /> Saved for offline: {what} open{parts.length > 1 ? '' : 's'} without signal
       </p>
     );
   }
   return (
-    <div className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-amber-800">
+    <div className="-mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-warning">
       <span className="inline-flex items-center gap-1.5 font-semibold"><CloudOff size={13} /> Not all saved for offline: {(pack.missing || []).join(', ')}</span>
       {onPackNow && (
         <button type="button" onClick={onPackNow}
-          className="min-h-[32px] px-2 rounded-lg bg-transparent border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer hover:bg-amber-50">
+          className="min-h-[32px] px-2 rounded-control bg-transparent border border-warning-border text-warning text-xs font-bold cursor-pointer hover:bg-warning-bg">
           Try again
         </button>
       )}
@@ -489,72 +490,72 @@ export default function CrewJobCard({
   const submitButton = (note) => (
     <div className="flex flex-col gap-1.5">
       <button type="button" disabled={submitting}
-        onClick={() => window.confirm(`Submit booking #${booking.id} as finished? The office will check it and sign it off.${handOverLeft
+        onClick={async () => (await ask({ title: `Submit booking #${booking.id} as finished?`, confirmLabel: 'Submit for sign-off', tone: 'primary', text: `The office will check it and sign it off.${handOverLeft
           ? `
 
 Hand-over: ${handOverLeft} of ${handOver.length} not ticked yet. Go through them with the customer if you still can.` : ''}${notAccounted.length
           ? `
 
-Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Load the truck first, or the office will ask.` : ''}`) && onSubmit(booking.id)}
-        className="w-full min-h-[52px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
+Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Load the truck first, or the office will ask.` : ''}` })) && onSubmit(booking.id)}
+        className="w-full min-h-[52px] rounded-card bg-accent hover:bg-accent-hover text-white text-base font-bold border-none cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60">
         <Check size={18} strokeWidth={3} /> {submitting ? 'Submitting…' : 'Submit for sign-off'}
       </button>
-      {note && <p className="m-0 text-xs text-slate-600 text-center">{note}</p>}
+      {note && <p className="m-0 text-xs text-ink-muted text-center">{note}</p>}
     </div>
   );
   const hasAr = !!(design?.reference_image_url || design?.image_url);
 
   return (
-    <article className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <article className="bg-surface border border-line rounded-card shadow-sm overflow-hidden">
       <div className={`${bar.bar} px-4 py-2 flex items-center justify-between text-white`}>
-        <span className="text-xs font-black tracking-widest uppercase">{bar.label}</span>
+        <span className="text-xs font-bold ">{bar.label}</span>
         <span className="text-xs font-bold opacity-80">#{booking.id}</span>
       </div>
 
       <div className="p-4 flex flex-col gap-4">
         {/* Who and when */}
         <div>
-          <p className="m-0 text-lg font-extrabold text-slate-900 leading-tight">{booking.customer_name || 'Customer'}</p>
-          <p className="m-0 mt-0.5 text-sm text-slate-600">
-            {SERVICE[booking.service_type] || booking.service_type} · <b className="text-slate-800">{dayLabel(booking.scheduled_date, todayIso)}</b>, {TIME[booking.preferred_time] || booking.preferred_time || 'Any time'}
+          <p className="m-0 text-lg font-bold text-ink leading-tight">{booking.customer_name || 'Customer'}</p>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">
+            {SERVICE[booking.service_type] || booking.service_type} · <b className="text-ink">{dayLabel(booking.scheduled_date, todayIso)}</b>, {TIME[booking.preferred_time] || booking.preferred_time || 'Any time'}
           </p>
         </div>
 
         {/* Where: one tap to directions or a call */}
         <div className="flex flex-col gap-2">
-          <p className="m-0 text-[15px] text-slate-800 leading-snug">{booking.service_address || 'No address on file. Call the customer.'}</p>
+          <p className="m-0 text-[15px] text-ink leading-snug">{booking.service_address || 'No address on file. Call the customer.'}</p>
           <div className={`grid gap-2 ${onFindIt ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {navUrl ? (
               <a href={navUrl} target="_blank" rel="noopener noreferrer"
-                className="min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
+                className="min-h-[48px] rounded-card bg-ink hover:bg-ink-2 text-white text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
                 <Navigation size={16} /> Navigate
               </a>
             ) : <span />}
             {/* The last stretch, in our own map: the pin, the landmark, you, how far, "I've arrived" */}
             {onFindIt && (
               <button type="button" onClick={() => onFindIt(booking)}
-                className="min-h-[48px] rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2">
+                className="min-h-[48px] rounded-card bg-surface border border-line-2 hover:bg-canvas text-ink text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2">
                 <Crosshair size={16} /> Find it
               </button>
             )}
             {phone ? (
               <a href={`tel:${phone}`}
-                className="min-h-[48px] rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-900 text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
+                className="min-h-[48px] rounded-card bg-surface border border-line-2 hover:bg-canvas text-ink text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
                 <Phone size={16} /> Call
               </a>
             ) : <span />}
           </div>
           {booking.crew_arrived_at && (
-            <p className="m-0 text-xs font-semibold text-emerald-700">Arrived at {clockTime(booking.crew_arrived_at)}</p>
+            <p className="m-0 text-xs font-semibold text-accent">Arrived at {clockTime(booking.crew_arrived_at)}</p>
           )}
         </div>
 
         {!onTheJob && <OnMyWay booking={booking} todayIso={todayIso} api={api} headers={headers} toast={toast} onChanged={onChanged} />}
 
         {booking.notes?.trim() && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <p className="m-0 text-xs font-extrabold tracking-wider uppercase text-amber-800 flex items-center gap-1.5"><StickyNote size={13} /> Customer notes</p>
-            <p className="m-0 mt-1 text-[15px] text-amber-950 leading-snug whitespace-pre-line">{booking.notes.trim()}</p>
+          <div className="bg-warning-bg border border-warning-border/50 rounded-card p-3">
+            <p className="m-0 text-xs font-bold text-warning flex items-center gap-1.5"><StickyNote size={13} /> Customer notes</p>
+            <p className="m-0 mt-1 text-[15px] text-warning leading-snug whitespace-pre-line">{booking.notes.trim()}</p>
           </div>
         )}
 
@@ -580,7 +581,7 @@ Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Loa
 
         {booking.status === 'Installing' && (
           signOffWaiting ? (
-            <p className="m-0 text-sm text-violet-800 bg-violet-50 border border-violet-200 rounded-xl p-3">
+            <p className="m-0 text-sm text-info bg-info-bg border border-info-border/50 rounded-card p-3">
               <b>Submitted on this phone.</b> It goes to the office for sign-off when you have signal{photosWaiting ? ', after your photos' : ''}.
             </p>
           ) : stagesHere && (photosWaiting > 0 || !blockers.length) ? (
@@ -588,26 +589,26 @@ Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Loa
               ? `${photosWaiting === 1 ? '1 photo is' : `${photosWaiting} photos are`} still on this phone: the sign-off goes after them.`
               : null)
           ) : photosWaiting > 0 ? (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-              <p className="m-0 text-sm font-bold text-amber-900 flex items-center gap-1.5"><AlertTriangle size={15} /> {photosWaiting === 1 ? '1 photo' : `${photosWaiting} photos`} still on this phone</p>
-              <p className="m-0 mt-1 text-sm text-amber-900">They go by themselves when you have signal. Finish every stage to submit for sign-off.</p>
+            <div className="rounded-card border border-warning-border/50 bg-warning-bg p-3">
+              <p className="m-0 text-sm font-bold text-warning flex items-center gap-1.5"><AlertTriangle size={15} /> {photosWaiting === 1 ? '1 photo' : `${photosWaiting} photos`} still on this phone</p>
+              <p className="m-0 mt-1 text-sm text-warning">They go by themselves when you have signal. Finish every stage to submit for sign-off.</p>
             </div>
           ) : (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <p className="m-0 text-sm font-bold text-slate-800 flex items-center gap-1.5"><AlertTriangle size={15} className="text-amber-600" /> Before you can submit for sign-off</p>
-              <ul className="m-0 mt-1.5 pl-5 text-sm text-slate-700">
+            <div className="rounded-card border border-line bg-canvas p-3">
+              <p className="m-0 text-sm font-bold text-ink flex items-center gap-1.5"><AlertTriangle size={15} className="text-warning" /> Before you can submit for sign-off</p>
+              <ul className="m-0 mt-1.5 pl-5 text-sm text-ink-2">
                 {(stagesHere ? blockers : [`Finish: ${missingHere.map(st => st.label).join(', ')}.`]).map(b => <li key={b}>{b}</li>)}
               </ul>
             </div>
           )
         )}
         {booking.status === 'For Review' && (
-          <p className="m-0 text-sm text-violet-800 bg-violet-50 border border-violet-200 rounded-xl p-3">Submitted. The office will check the work and sign it off.</p>
+          <p className="m-0 text-sm text-info bg-info-bg border border-info-border/50 rounded-card p-3">Submitted. The office will check the work and sign it off.</p>
         )}
 
         {/* Secondary: the plan and the paperwork (only what this job has, sharing the row evenly) */}
         {design && <CrewDesignStatus review={booking.design_review} />}
-        <div className="flex gap-2 pt-3 border-t border-slate-100">
+        <div className="flex gap-2 pt-3 border-t border-line">
           {design && (
             <button type="button" onClick={() => onOpenDesign(design, false)} className={SECONDARY}>
               <Layers size={15} /> 3D
@@ -632,14 +633,14 @@ Materials not accounted for: ${notAccounted.join(', ')}. Record leftovers in Loa
 
         {['Pending', 'Preparing', 'Installing'].includes(booking.status) && (
           <button type="button" onClick={() => setProblem(true)}
-            className="min-h-[44px] rounded-xl bg-transparent border border-red-200 text-red-700 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-red-50">
+            className="min-h-[44px] rounded-card bg-transparent border border-danger-border/50 text-danger text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-danger-bg">
             <Flag size={15} /> Report a problem
           </button>
         )}
         {/* Not yet on site: they can still hand the job back (crew_schedule.decline_error mirrors this) */}
         {['Pending', 'Preparing', 'Installing'].includes(booking.status) && !onTheJob && (
           <button type="button" onClick={() => setDeclining(true)}
-            className="min-h-[44px] rounded-xl bg-transparent border border-slate-200 text-slate-600 text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-slate-50">
+            className="min-h-[44px] rounded-card bg-transparent border border-line text-ink-muted text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 hover:bg-canvas">
             <UserX size={15} /> Can’t take this job
           </button>
         )}

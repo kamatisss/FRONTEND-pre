@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Mountain, Sprout, SunMedium, Receipt, HardHat, ArrowRight, Sparkles, Check, Box, Route } from 'lucide-react';
-import SectionEyebrow from './SectionEyebrow';
+import { Check } from 'lucide-react';
 import { getInventoryItems, getEstimate } from '../services/api';
 import { prefetchStudio } from '../services/prefetch';
 import { SAMPLE_LOT, sampleGarden } from '../data/sampleGarden';
@@ -11,20 +10,24 @@ import { SAMPLE_LOT, sampleGarden } from '../data/sampleGarden';
  * One pinned illustration builds up chapter by chapter while the text scrolls past. It is drawn in
  * SVG (not a third WebGL canvas) so it stays smooth on any phone. The garden mirrors the hero's
  * Lush sample, and the estimate is the real /pricing/estimate/ for that garden.
+ *
+ * Layout: the picture pins on the left, the numbered steps scroll on the right (on phones the
+ * picture pins under the header and the steps scroll beneath it). Earthy palette from the public
+ * site tokens in index.css; the illustration's own colours are botanical, not UI green.
  */
 
 const CHAPTERS = [
-  { key: 'photo',    Icon: Camera,    title: 'Start with your yard',
+  { key: 'photo',        title: 'Start with your yard',
     body: 'Snap a photo of your outdoor space and upload it with a free account. No photo yet? Start on our sample yard right away.' },
-  { key: 'terrain',  Icon: Mountain,  title: 'It becomes 3D ground',
+  { key: 'terrain',    title: 'It becomes 3D ground',
     body: 'The Studio reads the slope and shape from your photo and builds terrain you can turn and look around. Set your lot size in metres.' },
-  { key: 'plants',   Icon: Sprout,    title: 'Place real plants',
+  { key: 'plants',       title: 'Place real plants',
     body: 'Every plant comes from our own nursery, shown at its real size. Place them yourself, or let the AI lay out a garden for your budget.' },
-  { key: 'light',    Icon: SunMedium, title: 'See it from sunrise to night',
+  { key: 'light',     title: 'See it from sunrise to night',
     body: 'Slide through the day to check shade, catch the golden hour, and see the garden lights come on after dark.' },
-  { key: 'estimate', Icon: Receipt,   title: 'Know the price as you go',
+  { key: 'estimate',    title: 'Know the price as you go',
     body: 'The estimate updates with every plant you add: plants, labour, soil, site prep and delivery. No surprises when the quote comes.' },
-  { key: 'crew',     Icon: HardHat,   title: 'Our crew builds it',
+  { key: 'crew',        title: 'Our crew builds it',
     body: 'Book a date and we assign a crew. They check in on site, post progress photos, and you sign off when it is done.' },
 ];
 
@@ -57,7 +60,7 @@ const GRID = [
 const PLANTS = [
   { x: 2, z: 1.5, kind: 'tree' }, { x: 5, z: 1.2, kind: 'tree' }, { x: 8, z: 1.5, kind: 'tree' },
   { x: 1.5, z: 4, kind: 'shrub' }, { x: 8.5, z: 4, kind: 'shrub' },
-  { x: 3, z: 6.5, kind: 'flower', color: '#f472b6' }, { x: 5, z: 6.8, kind: 'flower', color: '#facc15' }, { x: 7, z: 6.5, kind: 'flower', color: '#fb923c' },
+  { x: 3, z: 6.5, kind: 'flower', color: '#C9577E' }, { x: 5, z: 6.8, kind: 'flower', color: '#E2AE3E' }, { x: 7, z: 6.5, kind: 'flower', color: '#D9773F' },
 ].map((p, i) => ({ ...p, i, pos: iso(p.x, p.z) })).sort((a, b) => a.pos[1] - b.pos[1]);
 const STONES = [[4, 7.6], [4.25, 6.85], [4.1, 6.05], [3.8, 5.3], [3.95, 4.55]];
 const LAMPS = [[2.6, 7.4], [6.3, 7.3], [6, 3.4]];
@@ -80,7 +83,7 @@ const nightness = (h) => Math.min(1, Math.max(0, (h - 17.8) / 1.7));
 function lightLabel(h) {
   const clock = `${((Math.floor(h) + 11) % 12) + 1}:${String(Math.floor((h % 1) * 4) * 15).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
   const name = h < 7.5 ? 'Sunrise' : h < 11 ? 'Morning' : h < 15 ? 'Midday' : h < 18 ? 'Golden hour' : h < 19 ? 'Dusk' : 'Night';
-  return `${clock} · ${name}`;
+  return `${name}, ${clock}`;
 }
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -91,30 +94,33 @@ function Plant({ p, shown, h }) {
   const night = nightness(h);
   const shadowDx = (13 - h) * 2.4;
   const style = {
-    transform: shown ? 'scale(1)' : 'scale(0)', transformOrigin: `${sx}px ${sy}px`,
-    transition: `transform .55s cubic-bezier(.34,1.56,.64,1) ${shown ? p.i * 0.08 : 0}s`,
+    // From half size and transparent, never from nothing; leaving is quicker than arriving
+    transform: shown ? 'scale(1)' : 'scale(0.5)', opacity: shown ? 1 : 0, transformOrigin: `${sx}px ${sy}px`,
+    transition: shown
+      ? `transform .5s cubic-bezier(.23,1,.32,1) ${p.i * 0.06}s, opacity .3s ease ${p.i * 0.06}s`
+      : 'transform .2s ease-out, opacity .15s ease-out',
   };
   return (
     <g style={style}>
       <ellipse cx={sx + shadowDx} cy={sy + 1} rx={p.kind === 'tree' ? 16 + Math.abs(shadowDx) * 0.4 : 10} ry={p.kind === 'tree' ? 5 : 3.5}
-        fill="#14532d" opacity={0.28 * (1 - night)} />
+        fill="#1F3D2C" opacity={0.28 * (1 - night)} />
       {p.kind === 'tree' && (
         <>
-          <rect x={sx - 2.5} y={sy - 22} width="5" height="22" rx="2" fill="#7c4a2a" />
-          <circle cx={sx} cy={sy - 36} r="17" fill="#15803d" />
-          <circle cx={sx - 8} cy={sy - 28} r="11" fill="#16a34a" />
-          <circle cx={sx + 7} cy={sy - 42} r="9" fill="#22c55e" />
+          <rect x={sx - 2.5} y={sy - 22} width="5" height="22" rx="2" fill="#6E4A2E" />
+          <circle cx={sx} cy={sy - 36} r="17" fill="#2F5D3A" />
+          <circle cx={sx - 8} cy={sy - 28} r="11" fill="#3E7048" />
+          <circle cx={sx + 7} cy={sy - 42} r="9" fill="#5E8C55" />
         </>
       )}
       {p.kind === 'shrub' && (
         <>
-          <ellipse cx={sx} cy={sy - 9} rx="13" ry="10" fill="#15803d" />
-          <ellipse cx={sx - 4} cy={sy - 13} rx="7" ry="6" fill="#22c55e" />
+          <ellipse cx={sx} cy={sy - 9} rx="13" ry="10" fill="#2F5D3A" />
+          <ellipse cx={sx - 4} cy={sy - 13} rx="7" ry="6" fill="#5E8C55" />
         </>
       )}
       {p.kind === 'flower' && (
         <>
-          <ellipse cx={sx} cy={sy - 4} rx="11" ry="5.5" fill="#16a34a" />
+          <ellipse cx={sx} cy={sy - 4} rx="11" ry="5.5" fill="#3E7048" />
           {[-7, -2, 3, 8].map((dx, k) => <circle key={k} cx={sx + dx} cy={sy - 6 - (k % 2) * 2.5} r="2.6" fill={p.color} />)}
         </>
       )}
@@ -142,7 +148,7 @@ function Stage({ chapter, hour }) {
           <stop offset="0" stopColor={skyTop} /><stop offset="1" stopColor={skyBottom} />
         </linearGradient>
         <linearGradient id="ss-lawn" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a3d977" /><stop offset="1" stopColor="#6fbf5a" />
+          <stop offset="0" stopColor="#A4BE7E" /><stop offset="1" stopColor="#7FA060" />
         </linearGradient>
         <radialGradient id="ss-glow"><stop offset="0" stopColor="#fde68a" stopOpacity=".95" /><stop offset="1" stopColor="#fde68a" stopOpacity="0" /></radialGradient>
         <linearGradient id="ss-photo-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bfdbfe" /><stop offset="1" stopColor="#eff6ff" /></linearGradient>
@@ -156,11 +162,11 @@ function Stage({ chapter, hour }) {
       {/* Terrain */}
       <g style={fade(c >= 1)}>
         <polygon points={SIDE.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')} fill="#8b5e3c" />
-        <polygon points={pts(OUTLINE)} fill={c >= 2 ? 'url(#ss-lawn)' : '#e7efe3'} style={{ transition: 'fill .6s' }} />
-        <g className={c >= 1 ? 'ss-grid on' : 'ss-grid'} stroke={c >= 2 ? '#ffffff' : '#059669'} strokeOpacity={c >= 2 ? 0.28 : 0.7} strokeWidth="0.9" fill="none">
+        <polygon points={pts(OUTLINE)} fill={c >= 2 ? 'url(#ss-lawn)' : '#EFE7D6'} style={{ transition: 'fill .6s' }} />
+        <g className={c >= 1 ? 'ss-grid on' : 'ss-grid'} stroke={c >= 2 ? '#ffffff' : '#1F3D2C'} strokeOpacity={c >= 2 ? 0.28 : 0.7} strokeWidth="0.9" fill="none">
           {GRID.map((line, k) => <polyline key={k} points={pts(line)} pathLength="1" />)}
         </g>
-        <g style={fade(c === 1, 0.4)} fontSize="10" fontWeight="700" fill="#065f46" fontFamily="Inter, system-ui, sans-serif">
+        <g style={fade(c === 1, 0.4)} fontSize="10" fontWeight="600" fill="#1F3D2C" fontFamily="'Instrument Sans', system-ui, sans-serif">
           <text x={iso(W / 2, L)[0] + 66} y={iso(W / 2, L)[1] + 30} textAnchor="middle">10 m</text>
           <text x={iso(0, L / 2)[0] - 34} y={iso(0, L / 2)[1] + 30} textAnchor="middle">8 m</text>
         </g>
@@ -169,7 +175,7 @@ function Stage({ chapter, hour }) {
       {/* Garden */}
       <g style={fade(c >= 2)}>
         {STONES.map(([x, z], k) => { const [sx, sy] = iso(x, z); return <ellipse key={k} cx={sx} cy={sy} rx="7" ry="3.4" fill="#e7e5e4" stroke="#a8a29e" strokeWidth=".6" />; })}
-        {LAMPS.map(([x, z], k) => { const [sx, sy] = iso(x, z); return <rect key={k} x={sx - 1.2} y={sy - 12} width="2.4" height="12" rx="1" fill="#334155" />; })}
+        {LAMPS.map(([x, z], k) => { const [sx, sy] = iso(x, z); return <rect key={k} x={sx - 1.2} y={sy - 12} width="2.4" height="12" rx="1" fill="#3A3530" />; })}
       </g>
       {PLANTS.map(p => <Plant key={p.i} p={p} shown={c >= 2} h={hour} />)}
 
@@ -184,7 +190,7 @@ function Stage({ chapter, hour }) {
 
       {/* The visitor's photo */}
       <g style={photoStyle}>
-        <rect x="84" y="54" width="232" height="182" rx="6" fill="#fff" stroke="#e2e8f0" />
+        <rect x="84" y="54" width="232" height="182" rx="6" fill="#FBF8F2" stroke="#D8CCB6" />
         <g clipPath="url(#ss-photo-clip)">
           <rect x="92" y="62" width="216" height="150" fill="url(#ss-photo-sky)" />
           <rect x="92" y="62" width="58" height="150" fill="#e5d3b3" />
@@ -195,10 +201,10 @@ function Stage({ chapter, hour }) {
           <ellipse cx="262" cy="196" rx="30" ry="7" fill="#b59a6b" opacity=".6" />
           <ellipse cx="128" cy="200" rx="22" ry="6" fill="#86a865" />
         </g>
-        <g stroke="#10b981" strokeWidth="3" fill="none" strokeLinecap="round" style={fade(c === 0)}>
+        <g stroke="#B4532A" strokeWidth="3" fill="none" strokeLinecap="round" style={fade(c === 0)}>
           <path d="M100 82v-12h12" /><path d="M300 82v-12h-12" /><path d="M100 192v12h12" /><path d="M300 192v12h-12" />
         </g>
-        <text x="200" y="228" textAnchor="middle" fontSize="11" fontWeight="700" fill="#475569" fontFamily="Inter, system-ui, sans-serif">your-yard.jpg</text>
+        <text x="200" y="228" textAnchor="middle" fontSize="11" fontWeight="500" fill="#5E554A" fontFamily="'Instrument Sans', system-ui, sans-serif">your-yard.jpg</text>
       </g>
     </svg>
   );
@@ -268,154 +274,164 @@ export default function ScrollStory() {
   const lines = useMemo(() => (estimate ? estimate.lines.filter(l => l.amount > 0).slice(0, 4) : []), [estimate]);
 
   return (
-    <section id="how-it-works" ref={sectionRef} className="ss">
+    <section id="how-it-works" ref={sectionRef} className="ss" aria-labelledby="ss-title">
       <style>{`
-        .ss { padding: clamp(64px, 9vw, 110px) 0 clamp(56px, 8vw, 96px); background: #fff; }
-        .ss-grid-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: start; }
-        .ss-stage-wrap { position: sticky; top: 104px; order: 2; }
-        .ss-stage { position: relative; border-radius: 24px; overflow: hidden; border: 1px solid #e2e8f0;
-          box-shadow: 0 24px 60px rgba(15,23,42,0.12); background: #eaf4fb; aspect-ratio: 4 / 3; }
+        .ss { background: var(--gs-sand); padding: clamp(80px, 11vw, 144px) 0 clamp(48px, 6vw, 80px); }
+        .ss-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: clamp(40px, 6vw, 96px);
+          grid-template-areas: "stage head" "stage steps"; align-items: start; }
+        .ss-head { grid-area: head; padding-bottom: clamp(24px, 4vw, 40px); }
+        .ss-head h2 { margin: 0; font-family: var(--gs-font-display); font-weight: 380; font-size: var(--gs-text-h2); line-height: 1.08;
+          letter-spacing: -0.015em; color: var(--gs-forest); font-variation-settings: 'opsz' 96, 'SOFT' 30; text-wrap: balance; max-width: 16ch; }
+        .ss-stage-wrap { grid-area: stage; position: sticky; top: calc(var(--site-nav-h) + 40px); align-self: start; }
+        .ss-stage { position: relative; border-radius: var(--gs-radius-lg); overflow: hidden; border: 1px solid var(--gs-line);
+          background: var(--gs-sand-deep); aspect-ratio: 4 / 3; }
         .ss-svg { display: block; width: 100%; height: 100%; }
-        .ss-grid polyline { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s ease .15s; }
+        .ss-grid polyline { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s var(--gs-ease-out) .15s; }
         .ss-grid.on polyline { stroke-dashoffset: 0; }
+
+        /* On the picture: what you're looking at, and dots to jump between steps */
         .ss-rail { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
-        .ss-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: rgba(2,6,23,0.78);
-          color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; min-width: 0; overflow: hidden; }
-        .ss-dots { display: flex; gap: 4px; pointer-events: auto; flex-shrink: 0; }
-        .ss-dots button { width: 22px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .ss-dots span { width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.6); box-shadow: 0 0 0 1px rgba(2,6,23,0.25); transition: width .3s, background .3s; }
-        .ss-dots button[aria-current="step"] span { width: 20px; background: #10b981; }
-        .ss-card { position: absolute; right: 12px; bottom: 12px; width: min(260px, calc(100% - 24px)); padding: 14px 16px; border-radius: 16px;
-          background: rgba(255,255,255,0.96); box-shadow: 0 12px 32px rgba(15,23,42,0.18); transition: opacity .45s, transform .45s cubic-bezier(.22,1,.36,1); }
-        .ss-card[data-on="false"] { opacity: 0; transform: translateY(14px); pointer-events: none; }
-        .ss-card h4 { margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #059669; }
-        .ss-line { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: #475569; padding: 3px 0; }
-        .ss-line b { color: #0f172a; font-variant-numeric: tabular-nums; }
-        .ss-total { margin-top: 6px; padding-top: 8px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-        .ss-total span { font-size: 12px; color: #475569; font-weight: 600; }
-        .ss-total b { font-size: 17px; font-weight: 900; color: #065f46; font-variant-numeric: tabular-nums; white-space: nowrap; }
-        .ss-skel { height: 9px; border-radius: 4px; background: #e2e8f0; width: 34%; align-self: center; }
+        .ss-pill { padding: 6px 10px; border-radius: var(--gs-radius); background: var(--gs-sand); color: var(--gs-ink);
+          font-size: var(--gs-text-xs); font-weight: 500; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+          font-variant-numeric: tabular-nums; }
+        .ss-dots { display: flex; pointer-events: auto; flex-shrink: 0; background: var(--gs-sand); border-radius: var(--gs-radius); padding: 0 4px; }
+        .ss-dots button { width: 22px; height: 28px; padding: 0; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .ss-dots span { width: 6px; height: 6px; border-radius: 99px; background: var(--gs-line); transition: background-color var(--gs-dur-ui) ease, transform var(--gs-dur-ui) var(--gs-ease-out); }
+        .ss-dots button[aria-current="step"] span { background: var(--gs-forest); transform: scale(1.35); }
+
+        .ss-card { position: absolute; right: 12px; bottom: 12px; width: min(264px, calc(100% - 24px)); padding: 14px 16px; border-radius: var(--gs-radius-lg);
+          background: var(--gs-sand); box-shadow: 0 1px 2px rgba(30,26,22,0.08), 0 10px 28px rgba(30,26,22,0.12);
+          transition: opacity 300ms ease, transform 400ms var(--gs-ease-out); }
+        .ss-card[data-on="false"] { opacity: 0; transform: translateY(10px); pointer-events: none; transition-duration: 180ms; }
+        .ss-card h4 { margin: 0 0 8px; font-size: var(--gs-text-xs); font-weight: 500; color: var(--gs-ink-muted); }
+        .ss-line { display: flex; justify-content: space-between; gap: 10px; font-size: var(--gs-text-xs); color: var(--gs-ink-muted); padding: 3px 0; }
+        .ss-line b { color: var(--gs-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+        .ss-total { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--gs-line); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .ss-total span { font-size: var(--gs-text-xs); color: var(--gs-ink-muted); }
+        .ss-total b { font-family: var(--gs-font-display); font-size: 19px; font-weight: 450; color: var(--gs-forest); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+        .ss-skel { height: 8px; border-radius: 4px; background: var(--gs-sand-deep); width: 34%; align-self: center; }
         .ss-crew { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
-        .ss-crew li { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; color: #334155; }
-        .ss-crew .tick { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-          background: #e2e8f0; color: #fff; transition: background .3s; }
-        .ss-crew li.done .tick { background: #10b981; }
-        .ss-text { order: 1; }
-        .ss-chapter { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
-        .ss-chapter:first-child { min-height: 40vh; justify-content: flex-start; padding-top: 8vh; }
-        .ss-chapter-inner { transition: opacity .4s; }
-        .ss-chapter[data-active="false"] .ss-chapter-inner { opacity: .38; }
-        .ss-num { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #059669; margin-bottom: 12px; }
-        .ss-num i { width: 34px; height: 34px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
-        .ss-chapter h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -0.5px; color: #0f172a; margin: 0 0 10px; line-height: 1.2; }
-        .ss-chapter p { font-size: 16px; color: #475569; line-height: 1.7; margin: 0; max-width: 460px; }
-        .ss-note { margin-top: 10px !important; font-size: 14px !important; color: #065f46 !important; font-weight: 600; }
-        .ss-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-        .ss-primary { display: inline-flex; align-items: center; gap: 8px; padding: 15px 26px; border-radius: 100px; background: #10b981; color: #fff; font-weight: 800; text-decoration: none; box-shadow: 0 8px 30px rgba(16,185,129,0.35); }
-        .ss-primary:hover { background: #059669; }
-        .ss-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 15px 22px; border-radius: 100px; border: 1.5px solid #cbd5e1; color: #0f172a; font-weight: 700; text-decoration: none; }
-        .ss-secondary:hover { border-color: #10b981; color: #047857; }
+        .ss-crew li { display: flex; align-items: center; gap: 9px; font-size: var(--gs-text-xs); color: var(--gs-ink); }
+        .ss-crew .tick { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+          background: var(--gs-sand-deep); color: var(--gs-sand); transition: background-color 300ms ease; }
+        .ss-crew li.done .tick { background: var(--gs-forest); }
+
+        /* The steps: a real sequence, so a numeral each; the one in view is set in clay */
+        .ss-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; }
+        .ss-chapter { min-height: 34vh; display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-content: center; padding: 28px 0;
+          border-top: 1px solid var(--gs-line); }
+        .ss-chapter:first-child { min-height: 30vh; align-content: start; }
+        .ss-chapter:last-child { min-height: 46vh; }
+        .ss-n { font-family: var(--gs-font-display); font-weight: 350; font-size: 48px; line-height: 0.9; color: var(--gs-line);
+          font-variant-numeric: lining-nums; font-variation-settings: 'opsz' 144; transition: color 300ms ease; }
+        .ss-chapter[data-active="true"] .ss-n { color: var(--gs-clay); }
+        /* Steps out of view recede by colour, not opacity, so they still pass contrast (4.76:1) */
+        .ss-chapter h3, .ss-chapter p { transition: color 300ms ease; }
+        .ss-chapter[data-active="false"] h3, .ss-chapter[data-active="false"] p { color: var(--gs-ink-faint); }
+        .ss-chapter h3 { margin: 6px 0 8px; font-family: var(--gs-font-display); font-weight: 400; font-size: var(--gs-text-h3); line-height: 1.2;
+          letter-spacing: -0.01em; color: var(--gs-ink); font-variation-settings: 'opsz' 48; }
+        .ss-chapter p { margin: 0; max-width: 42ch; font-size: var(--gs-text-base); line-height: 1.6; color: var(--gs-ink-muted); }
+        .ss-chapter p.ss-note { margin-top: 12px; font-size: var(--gs-text-sm); color: var(--gs-forest); }
+        .ss-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
+        .ss-actions .gs-textlink { font-size: var(--gs-text-sm); color: var(--gs-ink); }
+
         @media (max-width: 900px) {
-          .ss-grid-layout { grid-template-columns: 1fr; gap: 0; }
-          /* Phones: the picture pins under the navbar and the chapters scroll up beneath it */
-          .ss-stage-wrap { order: 0; top: calc(var(--site-nav-h, 60px) - 8px); z-index: 2; background: #fff; padding: 16px 0 10px; margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
-          .ss-stage { max-height: 42vh; margin: 0 auto; border-radius: 18px; }
-          .ss-text { order: 1; }
-          .ss-chapter, .ss-chapter:first-child { min-height: 44vh; padding: 28px 0; justify-content: flex-start; }
-          .ss-chapter:last-child { min-height: 52vh; }
-          /* Phones: the estimate card shrinks to its total (the full sentence is in the chapter text) */
+          .ss-layout { grid-template-columns: 1fr; grid-template-areas: "head" "stage" "steps"; }
+          /* Phones: the picture pins under the header and the steps scroll up beneath it */
+          .ss-stage-wrap { top: var(--site-nav-h); z-index: 2; background: var(--gs-sand); padding: 12px 0;
+            margin-inline: calc(-1 * var(--gs-gutter)); padding-inline: var(--gs-gutter); border-bottom: 1px solid var(--gs-line); }
+          .ss-stage { max-height: 38vh; margin: 0 auto; }
+          .ss-chapter, .ss-chapter:first-child { min-height: 32vh; align-content: start; padding: 24px 0; grid-template-columns: 44px 1fr; }
+          .ss-chapter:first-child { border-top: none; }
+          .ss-chapter:last-child { min-height: 44vh; }
+          .ss-n { font-size: 38px; }
+          /* The estimate card shrinks to its total (the full sentence is in the step text) */
           .ss-card { padding: 9px 12px; width: auto; left: 10px; right: 10px; bottom: 10px; }
           .ss-card .ss-line { display: none; }
-          .ss-card h4 { margin-bottom: 2px; font-size: 10px; }
+          .ss-card h4 { margin-bottom: 2px; }
           .ss-total { margin-top: 0; padding-top: 0; border-top: none; }
-          .ss-total b { font-size: 15px; }
-          .ss-crew { grid-template-columns: 1fr 1fr; }
-          .ss-crew li { font-size: 12px; } .ss-crew { gap: 4px; }
+          .ss-total b { font-size: 17px; }
+          .ss-crew { grid-template-columns: 1fr 1fr; gap: 4px; }
           .ss-pill .ss-pill-text { display: none; }
+          .ss-actions .gs-btn { flex: 1 1 100%; }
         }
         @media (prefers-reduced-motion: reduce) {
           .ss *, .ss-grid polyline { transition: none !important; }
         }
       `}</style>
 
-      <div className="gs-container">
-        <div className="gs-section-header">
-          <SectionEyebrow icon={Route} label="How it works" center />
-          <h2 className="gs-section-title">From a photo to a finished garden</h2>
-          <p style={{ fontSize: 17, color: '#64748b', maxWidth: 520, margin: '12px auto 0', lineHeight: 1.65 }}>
-            Scroll to watch a garden come together, the same way yours will.
-          </p>
+      <div className="gs-wrap ss-layout">
+        <div className="ss-head">
+          <h2 id="ss-title">From a photo of your yard to a planted garden.</h2>
         </div>
 
-        <div className="ss-grid-layout">
-          <div className="ss-stage-wrap">
-            <div className="ss-stage">
-              <Stage chapter={chapter} hour={hour} />
+        <div className="ss-stage-wrap">
+          <div className="ss-stage">
+            <Stage chapter={chapter} hour={hour} />
 
-              <div className="ss-rail">
-                <span className="ss-pill">
-                  {chapter === 3
-                    ? <><SunMedium size={13} /> {lightLabel(hour)}</>
-                    : <>{chapter + 1} / {CHAPTERS.length}<span className="ss-pill-text"> · {CHAPTERS[chapter].title}</span></>}
-                </span>
-                <div className="ss-dots" role="group" aria-label="Story chapters">
-                  {CHAPTERS.map((ch, i) => (
-                    <button key={ch.key} onClick={() => goTo(i)} aria-label={ch.title} aria-current={i === chapter ? 'step' : undefined}><span /></button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="ss-card" data-on={chapter === 4} aria-hidden="true">
-                <h4>Estimate · this garden</h4>
-                {estimate ? lines.map(l => (
-                  <div key={l.key} className="ss-line"><span>{l.label.replace(/ \(.*\)$/, '')}</span><b>{peso(l.amount)}</b></div>
-                )) : ['Plants', 'Labour', 'Site preparation'].map(t => (
-                  <div key={t} className="ss-line"><span>{t}</span><span className="ss-skel" /></div>
+            <div className="ss-rail">
+              <span className="ss-pill" aria-hidden="true">
+                {chapter === 3
+                  ? lightLabel(hour)
+                  : <>Step {chapter + 1} of {CHAPTERS.length}<span className="ss-pill-text">: {CHAPTERS[chapter].title}</span></>}
+              </span>
+              <div className="ss-dots" role="group" aria-label="Jump to a step">
+                {CHAPTERS.map((ch, i) => (
+                  <button key={ch.key} type="button" onClick={() => goTo(i)} aria-label={`Step ${i + 1}: ${ch.title}`} aria-current={i === chapter ? 'step' : undefined}><span /></button>
                 ))}
-                {estimate && (
-                  <div className="ss-total"><span>Installed</span><b>{peso(estimate.low)} – {peso(estimate.high)}</b></div>
-                )}
-              </div>
-
-              <div className="ss-card" data-on={chapter === 5} aria-hidden="true">
-                <h4>Your project</h4>
-                <ul className="ss-crew">
-                  {CREW_STEPS.map((s, i) => (
-                    <li key={s} className={chapter === 5 && i < 4 ? 'done' : ''} style={{ transitionDelay: `${i * 0.25}s` }}>
-                      <span className="tick" style={{ transitionDelay: `${0.2 + i * 0.3}s` }}><Check size={12} strokeWidth={3} /></span>{s}
-                    </li>
-                  ))}
-                </ul>
               </div>
             </div>
-          </div>
 
-          <ol className="ss-text" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-            {CHAPTERS.map((ch, i) => (
-              <li key={ch.key} ref={el => { chapterRefs.current[i] = el; }} data-chapter={i} data-active={i === chapter} className="ss-chapter">
-                <div className="ss-chapter-inner">
-                  <div className="ss-num"><i><ch.Icon size={17} /></i> Step {i + 1}</div>
-                  <h3>{ch.title}</h3>
-                  <p>{ch.body}</p>
-                  {ch.key === 'estimate' && estimate && (
-                    <p className="ss-note">
-                      This sample garden ({SAMPLE_LOT.width} m × {SAMPLE_LOT.length} m, 8 plants): about {peso(estimate.low)} – {peso(estimate.high)} installed
-                      {estimate.is_sample_rates ? ', at sample rates' : ''}.
-                    </p>
-                  )}
-                  {ch.key === 'crew' && (
-                    <div className="ss-actions" style={{ marginTop: 24 }}>
-                      <Link to="/try-studio" className="ss-primary" onPointerEnter={prefetchStudio} onFocus={prefetchStudio} onTouchStart={prefetchStudio}>
-                        <Box size={18} /> Start designing free <ArrowRight size={16} />
-                      </Link>
-                      <Link to="/ai-designer" className="ss-secondary"><Sparkles size={16} /> Let AI design it</Link>
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+            <div className="ss-card" data-on={chapter === 4} aria-hidden="true">
+              <h4>Estimate for this garden</h4>
+              {estimate ? lines.map(l => (
+                <div key={l.key} className="ss-line"><span>{l.label.replace(/ \(.*\)$/, '')}</span><b>{peso(l.amount)}</b></div>
+              )) : ['Plants', 'Labour', 'Site preparation'].map(t => (
+                <div key={t} className="ss-line"><span>{t}</span><span className="ss-skel" /></div>
+              ))}
+              {estimate && (
+                <div className="ss-total"><span>Installed</span><b>{peso(estimate.low)} – {peso(estimate.high)}</b></div>
+              )}
+            </div>
+
+            <div className="ss-card" data-on={chapter === 5} aria-hidden="true">
+              <h4>Your project</h4>
+              <ul className="ss-crew">
+                {CREW_STEPS.map((s, i) => (
+                  <li key={s} className={chapter === 5 && i < 4 ? 'done' : ''}>
+                    <span className="tick" style={{ transitionDelay: `${0.15 + i * 0.2}s` }}><Check size={11} strokeWidth={3} /></span>{s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
+
+        <ol className="ss-steps">
+          {CHAPTERS.map((ch, i) => (
+            <li key={ch.key} ref={el => { chapterRefs.current[i] = el; }} data-chapter={i} data-active={i === chapter} className="ss-chapter">
+              <span className="ss-n" aria-hidden="true">{i + 1}</span>
+              <div className="ss-chapter-inner">
+                <h3>{ch.title}</h3>
+                <p>{ch.body}</p>
+                {ch.key === 'estimate' && estimate && (
+                  <p className="ss-note">
+                    This sample garden ({SAMPLE_LOT.width} m × {SAMPLE_LOT.length} m, 8 plants): about {peso(estimate.low)} – {peso(estimate.high)} installed
+                    {estimate.is_sample_rates ? ', at sample rates' : ''}.
+                  </p>
+                )}
+                {ch.key === 'crew' && (
+                  <div className="ss-actions">
+                    <Link to="/try-studio" className="gs-btn gs-btn-primary" onPointerEnter={prefetchStudio} onFocus={prefetchStudio} onTouchStart={prefetchStudio}>
+                      Design your garden free
+                    </Link>
+                    <Link to="/ai-designer" className="gs-textlink">Or let the AI draft one</Link>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

@@ -31,21 +31,21 @@ import { productImage } from '../data/productImage';
 
 const CATEGORIES = { plant: 'Plant', hardscape: 'Hardscape', furniture: 'Furniture' };
 const CATEGORY_CHIP = {
-  plant: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  hardscape: 'bg-stone-100 text-stone-700 border-stone-200',
-  furniture: 'bg-sky-50 text-sky-700 border-sky-200',
+  plant: 'bg-sage-wash text-accent border-sage-soft',
+  hardscape: 'bg-sunken text-ink-2 border-line',
+  furniture: 'bg-info-bg text-info border-info-border/50',
 };
 const peso = (n) => `₱${Number(n || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const needsPhoto = (item) => !productImage(item) && !!resolveModelUrl(item.model_file);
 
-const input = 'w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-[15px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400';
-const label = 'block text-sm font-semibold text-slate-700 mb-1.5';
-const iconBtn = 'w-10 h-10 rounded-lg border-none bg-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer inline-flex items-center justify-center disabled:opacity-40';
+const input = 'w-full h-11 px-3 rounded-card border border-line bg-surface text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-sage';
+const label = 'block text-sm font-semibold text-ink-2 mb-1.5';
+const iconBtn = 'w-10 h-10 rounded-control border-none bg-transparent text-ink-muted hover:bg-sunken hover:text-ink cursor-pointer inline-flex items-center justify-center disabled:opacity-40';
 
 function StockBadge({ item }) {
-  if (item.stock_quantity <= 0) return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-red-50 text-red-700 border-red-200">Out of stock</span>;
-  if (item.is_low_stock) return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-amber-50 text-amber-800 border-amber-200">Low · {item.stock_quantity}</span>;
-  return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-emerald-50 text-emerald-700 border-emerald-200">{item.stock_quantity} in stock</span>;
+  if (item.stock_quantity <= 0) return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-danger-bg text-danger border-danger-border/50">Out of stock</span>;
+  if (item.is_low_stock) return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-warning-bg text-warning border-warning-border/50">Low · {item.stock_quantity}</span>;
+  return <span className="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold bg-sage-wash text-accent border-sage-soft">{item.stock_quantity} in stock</span>;
 }
 
 function Modal({ title, subtitle, onClose, children, wide = false, xl = false }) {
@@ -56,12 +56,12 @@ function Modal({ title, subtitle, onClose, children, wide = false, xl = false })
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-slate-900/50" onClick={onClose} />
-      <div className={`relative w-full ${xl ? 'sm:max-w-2xl lg:max-w-5xl' : wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'} bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col`}>
-        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-100">
+      <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <div className={`relative w-full ${xl ? 'sm:max-w-2xl lg:max-w-5xl' : wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'} bg-surface rounded-t-card sm:rounded-card shadow-2xl max-h-[92vh] flex flex-col`}>
+        <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-line">
           <div className="min-w-0">
-            <h3 className="m-0 text-lg font-extrabold text-slate-900">{title}</h3>
-            {subtitle && <p className="m-0 mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <h3 className="m-0 text-lg font-bold text-ink">{title}</h3>
+            {subtitle && <p className="m-0 mt-0.5 text-sm text-ink-muted">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className={iconBtn}><X size={18} /></button>
         </div>
@@ -97,14 +97,14 @@ function ModelImage({ option, photo, className = '' }) {
       .catch(() => alive && setRendered({ file: option.file, url: null, failed: true }));
     return () => { alive = false; };
   }, [option, photo]);
-  if (!option) return <div className={`flex items-center justify-center bg-slate-50 ${className}`}><Box size={24} className="text-slate-300" /></div>;
+  if (!option) return <div className={`flex items-center justify-center bg-canvas ${className}`}><Box size={24} className="text-line-2" /></div>;
   const mine = rendered.file === option.file ? rendered : { url: null, failed: false };
   const src = photo || mine.url;
   return (
-    <div className={`flex items-center justify-center bg-slate-50 overflow-hidden ${className}`}>
+    <div className={`flex items-center justify-center bg-canvas overflow-hidden ${className}`}>
       {src ? <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" />
-        : mine.failed ? <span className="text-[11px] text-slate-400 text-center px-1">No preview</span>
-          : <Loader2 size={18} className="text-slate-300 animate-spin" />}
+        : mine.failed ? <span className="text-[11px] text-ink-subtle text-center px-1">No preview</span>
+          : <Loader2 size={18} className="text-line-2 animate-spin" />}
     </div>
   );
 }
@@ -179,37 +179,37 @@ function ModelUpload({ file, category, space, onDone, onCancel, onChooseAnother,
     return undefined;
   };
   const uploading = progress !== null;
-  const smallBtn = 'h-9 px-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 cursor-pointer disabled:opacity-50';
+  const smallBtn = 'h-9 px-3 rounded-control border border-line bg-surface text-sm font-semibold text-ink-2 cursor-pointer disabled:opacity-50';
 
   return (
-    <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 flex flex-col gap-3" aria-live="polite">
+    <div className="rounded-card border border-sage-soft bg-sage-wash/40 p-3 flex flex-col gap-3" aria-live="polite">
       <div className="flex items-start gap-3">
-        <div className="w-24 h-24 rounded-lg bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+        <div className="w-24 h-24 rounded-control bg-surface border border-line overflow-hidden flex items-center justify-center shrink-0">
           {ready ? <img src={ready.preview} alt={`Preview of ${name || 'the model'}`} className="w-full h-full object-contain" />
-            : prepError ? <AlertTriangle size={22} className="text-red-400" />
-              : <Loader2 size={22} className="text-emerald-500 animate-spin" />}
+            : prepError ? <AlertTriangle size={22} className="text-danger" />
+              : <Loader2 size={22} className="text-accent animate-spin" />}
         </div>
         <div className="min-w-0 flex-1 text-sm">
-          <p className="m-0 font-bold text-slate-900 truncate">{file.name}</p>
+          <p className="m-0 font-bold text-ink truncate">{file.name}</p>
           {prepError ? (
             <div role="alert" className="mt-1 text-xs leading-snug">
-              <p className="m-0 font-semibold text-red-700">{prepError.message}</p>
+              <p className="m-0 font-semibold text-danger">{prepError.message}</p>
               {prepError.howTo && (
-                <details className="mt-1 text-slate-600">
-                  <summary className="cursor-pointer font-bold text-emerald-700 underline">How to convert it</summary>
+                <details className="mt-1 text-ink-muted">
+                  <summary className="cursor-pointer font-bold text-accent underline">How to convert it</summary>
                   <p className="m-0 mt-1">{prepError.howTo}</p>
                 </details>
               )}
             </div>
           )
-            : !ready ? <p className="m-0 mt-1 text-xs text-slate-600">{STEP_TEXT[step]} <span className="text-slate-400">({mb(file.size)})</span></p>
+            : !ready ? <p className="m-0 mt-1 text-xs text-ink-muted">{STEP_TEXT[step]} <span className="text-ink-subtle">({mb(file.size)})</span></p>
               : (
-                <p className="m-0 mt-1 text-xs text-slate-600 leading-snug">
+                <p className="m-0 mt-1 text-xs text-ink-muted leading-snug">
                   {ready.after < ready.before
-                    ? <>Compressed <b className="text-emerald-800">{mb(ready.before)} → {mb(ready.after)}</b>{ready.textures ? ` (${ready.textures} texture${ready.textures > 1 ? 's' : ''} to WebP)` : ''}. </>
+                    ? <>Compressed <b className="text-accent">{mb(ready.before)} → {mb(ready.after)}</b>{ready.textures ? ` (${ready.textures} texture${ready.textures > 1 ? 's' : ''} to WebP)` : ''}. </>
                     : <>{mb(ready.after)}, already compact. </>}
                   {tooBig
-                    ? <span className="text-red-700 font-semibold">That’s still over the {mb(maxFile)} limit. In Blender, lower the polygon count (Decimate) or texture sizes, then try again.</span>
+                    ? <span className="text-danger font-semibold">That’s still over the {mb(maxFile)} limit. In Blender, lower the polygon count (Decimate) or texture sizes, then try again.</span>
                     : 'It opens in the 3D Studio.'}
                 </p>
               )}
@@ -224,21 +224,21 @@ function ModelUpload({ file, category, space, onDone, onCancel, onChooseAnother,
           </select>
         </div>
       )}
-      {error && <p role="alert" className="m-0 text-xs font-semibold text-red-700 flex gap-1.5"><AlertTriangle size={14} className="shrink-0 mt-px" />{error}</p>}
+      {error && <p role="alert" className="m-0 text-xs font-semibold text-danger flex gap-1.5"><AlertTriangle size={14} className="shrink-0 mt-px" />{error}</p>}
       {uploading && (
-        <div className="h-1.5 rounded-full bg-white overflow-hidden" role="progressbar" aria-label="Upload progress"
+        <div className="h-1.5 rounded-full bg-surface overflow-hidden" role="progressbar" aria-label="Upload progress"
           aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-emerald-500 transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+          <div className="h-full bg-accent-hover transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       )}
       <div className="flex flex-wrap justify-end gap-2">
-        <label className={`${smallBtn} inline-flex items-center focus-within:ring-2 focus-within:ring-emerald-400/50 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
+        <label className={`${smallBtn} inline-flex items-center focus-within:ring-2 focus-within:ring-focus/50 ${uploading ? 'opacity-50 pointer-events-none' : ''}`}>
           Choose another file
           <input type="file" accept={MODEL_ACCEPT} className="sr-only" disabled={uploading} onChange={(e) => { onChooseAnother(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
         <button type="button" onClick={onCancel} disabled={uploading} className={smallBtn}>Cancel</button>
         <button type="button" onClick={upload} disabled={!ready || tooBig || uploading}
-          className="h-9 px-3 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default">
+          className="h-9 px-3 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-default">
           {uploading ? <><Loader2 size={14} className="animate-spin" /> Uploading {Math.round(progress * 100)}%</> : <><Upload size={14} /> Upload and use</>}
         </button>
       </div>
@@ -274,16 +274,16 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
     <div className="flex flex-col gap-2">
       <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
-        className={`rounded-xl border-2 border-dashed p-2 transition-colors ${over ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 bg-white'}`}>
+        className={`rounded-card border-2 border-dashed p-2 transition-colors ${over ? 'border-sage bg-sage-wash' : 'border-line bg-surface'}`}>
         <div className="flex items-center gap-3">
-          <ModelImage option={selected} photo={selected ? photoOf[selected.file] : null} className="w-16 h-16 rounded-lg shrink-0" />
+          <ModelImage option={selected} photo={selected ? photoOf[selected.file] : null} className="w-16 h-16 rounded-control shrink-0" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-sm font-bold text-slate-900 truncate">{selected ? selected.label : 'No 3D model'}</p>
-            <p className="m-0 text-xs text-slate-500 leading-snug">
+            <p className="m-0 text-sm font-bold text-ink truncate">{selected ? selected.label : 'No 3D model'}</p>
+            <p className="m-0 text-xs text-ink-muted leading-snug">
               {selected ? (selected.category !== category
-                ? <span className="text-amber-700 font-semibold">This is a {CATEGORIES[selected.category].toLowerCase()} model, but the item is a {CATEGORIES[category].toLowerCase()}.</span>
+                ? <span className="text-warning font-semibold">This is a {CATEGORIES[selected.category].toLowerCase()} model, but the item is a {CATEGORIES[category].toLowerCase()}.</span>
                 : usedBy[selected.file]
-                ? <span className="text-amber-700 font-semibold">{usedBy[selected.file]} already uses this model.</span>
+                ? <span className="text-warning font-semibold">{usedBy[selected.file]} already uses this model.</span>
                 : 'Customers can place it in the 3D Studio and AI Designer.')
                 : 'Sold in the shop only: it can’t be placed in 3D.'}
             </p>
@@ -291,16 +291,16 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" id="inv-model" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="inv-model-grid"
-            className="min-h-10 px-3 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 inline-flex items-center justify-center gap-1.5">
+            className="min-h-10 px-3 rounded-control border border-line bg-surface text-sm font-semibold text-ink-2 cursor-pointer hover:bg-canvas inline-flex items-center justify-center gap-1.5">
             <Box size={15} /> {open ? <>Close<span className="hidden sm:inline">&nbsp;library</span></>
               : <><span className="sm:hidden">Library</span><span className="hidden sm:inline">Choose from library</span></>}
           </button>
-          <label className="min-h-10 px-3 rounded-lg border border-emerald-200 bg-emerald-50 text-sm font-bold text-emerald-800 cursor-pointer hover:bg-emerald-100 inline-flex items-center justify-center gap-1.5 focus-within:ring-2 focus-within:ring-emerald-400/50">
+          <label className="min-h-10 px-3 rounded-control border border-sage-soft bg-sage-wash text-sm font-bold text-accent cursor-pointer hover:bg-sage-tint inline-flex items-center justify-center gap-1.5 focus-within:ring-2 focus-within:ring-focus/50">
             <Upload size={15} /> <span className="sm:hidden">Upload .glb</span><span className="hidden sm:inline">Upload from device</span>
             <input type="file" accept={MODEL_ACCEPT} className="sr-only" onChange={(e) => { take(e.target.files?.[0]); e.target.value = ''; }} />
           </label>
         </div>
-        <p className="m-0 mt-1.5 text-[11px] text-slate-500 text-center">
+        <p className="m-0 mt-1.5 text-[11px] text-ink-muted text-center">
           {over ? 'Drop the .glb to upload it.' : <><span className="hidden sm:inline">Or drag a .glb file here. </span>Large models are compressed for you.</>}
         </p>
       </div>
@@ -309,21 +309,21 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
           onCancel={() => setPending(null)} onChooseAnother={take} onDone={uploaded} onStatus={onStatusChange} />
       )}
       {open && (
-        <div id="inv-model-grid" className="rounded-xl border border-slate-200 bg-slate-50/60 p-2.5">
+        <div id="inv-model-grid" className="rounded-card border border-line bg-canvas/60 p-2.5">
           <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-ink-muted">
               {showAll ? 'All models' : `${CATEGORIES[category]} models`} · {list.length}
             </span>
             <button type="button" onClick={() => setShowAll(s => !s)}
-              className="text-xs font-bold text-emerald-700 bg-transparent border-none cursor-pointer p-1 underline">
+              className="text-xs font-bold text-accent bg-transparent border-none cursor-pointer p-1 underline">
               {showAll ? `Only ${CATEGORIES[category].toLowerCase()} models` : 'Show all categories'}
             </button>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-2" role="radiogroup" aria-label="3D model">
             <button type="button" role="radio" aria-checked={!selected} onClick={() => pick(null)}
-              className={`rounded-xl border bg-white p-1.5 cursor-pointer text-left ${!selected ? 'border-emerald-500 ring-2 ring-emerald-400/30' : 'border-slate-200 hover:border-slate-300'}`}>
-              <div className="aspect-square rounded-lg bg-slate-50 flex items-center justify-center"><ImageOff size={22} className="text-slate-300" /></div>
-              <span className="block mt-1 text-[11px] font-semibold text-slate-700 leading-tight">No 3D model</span>
+              className={`rounded-card border bg-surface p-1.5 cursor-pointer text-left ${!selected ? 'border-accent ring-2 ring-sage/30' : 'border-line hover:border-line-2'}`}>
+              <div className="aspect-square rounded-control bg-canvas flex items-center justify-center"><ImageOff size={22} className="text-line-2" /></div>
+              <span className="block mt-1 text-[11px] font-semibold text-ink-2 leading-tight">No 3D model</span>
             </button>
             {list.map(option => {
               const on = option.file === value;
@@ -334,18 +334,18 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
                 <div key={option.file} className="relative">
                   <button type="button" role="radio" aria-checked={on} onClick={() => pick(option)}
                     title={user ? `${option.label}: used by ${user}` : option.label}
-                    className={`relative w-full rounded-xl border bg-white p-1.5 cursor-pointer text-left ${on ? 'border-emerald-500 ring-2 ring-emerald-400/30' : 'border-slate-200 hover:border-slate-300'}`}>
-                    <ModelImage option={option} photo={photoOf[option.file]} className="aspect-square rounded-lg" />
-                    <span className="block mt-1 text-[11px] font-semibold text-slate-700 leading-tight truncate">{option.label}</span>
-                    {user && <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold px-1.5 py-0.5">In use</span>}
-                    {option.uploaded && <span className="block text-[10px] text-slate-400">Uploaded · {mb(option.size)}</span>}
+                    className={`relative w-full rounded-card border bg-surface p-1.5 cursor-pointer text-left ${on ? 'border-accent ring-2 ring-sage/30' : 'border-line hover:border-line-2'}`}>
+                    <ModelImage option={option} photo={photoOf[option.file]} className="aspect-square rounded-control" />
+                    <span className="block mt-1 text-[11px] font-semibold text-ink-2 leading-tight truncate">{option.label}</span>
+                    {user && <span className="absolute top-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-full bg-warning-bg text-warning text-[10px] font-bold px-1.5 py-0.5">In use</span>}
+                    {option.uploaded && <span className="block text-[10px] text-ink-subtle">Uploaded · {mb(option.size)}</span>}
                     {showAll && option.category !== category && (
-                      <span className="block text-[10px] text-slate-400">{CATEGORIES[option.category]}</span>
+                      <span className="block text-[10px] text-ink-subtle">{CATEGORIES[option.category]}</span>
                     )}
                   </button>
                   {deletable && (
                     <button type="button" onClick={() => onDeleteModel(option)} aria-label={`Delete the uploaded model ${option.label}`} title="Delete this uploaded model"
-                      className="absolute top-2 right-2 w-7 h-7 rounded-full border-none bg-white/90 shadow text-slate-500 hover:text-red-600 cursor-pointer inline-flex items-center justify-center">
+                      className="absolute top-2 right-2 w-7 h-7 rounded-full border-none bg-surface/90 shadow text-ink-muted hover:text-danger cursor-pointer inline-flex items-center justify-center">
                       <Trash2 size={13} />
                     </button>
                   )}
@@ -353,7 +353,7 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
               );
             })}
           </div>
-          {space && <p className="m-0 mt-2 text-[11px] text-slate-500">Uploaded models: {mb(space.used_bytes)} of {mb(space.limit_bytes)} used.</p>}
+          {space && <p className="m-0 mt-2 text-[11px] text-ink-muted">Uploaded models: {mb(space.used_bytes)} of {mb(space.limit_bytes)} used.</p>}
         </div>
       )}
     </div>
@@ -364,15 +364,15 @@ function ModelPicker({ value, category, onPick, usedBy, photoOf, options, space,
 function ChipGroup({ id, label: text, options, value, onChange }) {
   return (
     <div>
-      <span className={label} id={`${id}-label`}>{text}<span className="text-red-600" aria-hidden="true"> *</span></span>
+      <span className={label} id={`${id}-label`}>{text}<span className="text-danger" aria-hidden="true"> *</span></span>
       <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-labelledby={`${id}-label`} id={id}>
         {options.map(({ value: v, label: l, icon }) => {
           const on = value === v;
           return (
             <button key={v} type="button" role="radio" aria-checked={on} onClick={() => onChange(v)}
-              className={`min-h-[52px] rounded-xl border px-1.5 py-1.5 cursor-pointer flex flex-col items-center justify-center gap-0.5 text-center ${on
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/30' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
-              <span className={`inline-flex ${on ? 'text-emerald-700' : 'text-slate-400'}`}>{icon}</span>
+              className={`min-h-[52px] rounded-card border px-1.5 py-1.5 cursor-pointer flex flex-col items-center justify-center gap-0.5 text-center ${on
+                ? 'border-accent bg-sage-wash text-forest-deep ring-2 ring-sage/30' : 'border-line bg-surface text-ink-muted hover:border-line-2'}`}>
+              <span className={`inline-flex ${on ? 'text-accent' : 'text-ink-subtle'}`}>{icon}</span>
               <span className="text-xs font-semibold leading-tight">{l}</span>
             </button>
           );
@@ -398,11 +398,11 @@ const WATER_OPTIONS = [
 const swatch = (bg) => <span className="w-3 h-3 rounded-full border border-black/10 shrink-0" style={{ background: bg }} />;
 const FLOWER_OPTIONS = [
   { value: 'none', label: 'No showy flowers' },
-  { value: 'red', label: 'Red', icon: swatch('#dc2626') },
-  { value: 'orange', label: 'Orange', icon: swatch('#f97316') },
-  { value: 'yellow', label: 'Yellow', icon: swatch('#facc15') },
-  { value: 'pink', label: 'Pink', icon: swatch('#ec4899') },
-  { value: 'purple', label: 'Purple', icon: swatch('#9333ea') },
+  { value: 'red', label: 'Red', icon: swatch('#9C3424') },
+  { value: 'orange', label: 'Orange', icon: swatch('#B7791F') },
+  { value: 'yellow', label: 'Yellow', icon: swatch('#B7791F') },
+  { value: 'pink', label: 'Pink', icon: swatch('#2C5470') },
+  { value: 'purple', label: 'Purple', icon: swatch('#2C5470') },
   { value: 'white', label: 'White', icon: swatch('#ffffff') },
 ];
 const FOLIAGE_OPTIONS = [
@@ -465,13 +465,13 @@ function LookChips({ id, label: text, options, value, onChange, hint }) {
           return (
             <button key={v} type="button" role="radio" aria-checked={on} onClick={() => onChange(on ? '' : v)}
               className={`min-h-[36px] rounded-full border px-3 py-1 cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold ${on
-                ? 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-400/30' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'}`}>
+                ? 'border-accent bg-sage-wash text-forest-deep ring-2 ring-sage/30' : 'border-line bg-surface text-ink-muted hover:border-line-2'}`}>
               {icon}{l}
             </button>
           );
         })}
       </div>
-      {hint && <p className="m-0 mt-1 text-xs text-slate-500">{chosen?.hint ? `${chosen.label}: ${chosen.hint}.` : hint}</p>}
+      {hint && <p className="m-0 mt-1 text-xs text-ink-muted">{chosen?.hint ? `${chosen.label}: ${chosen.hint}.` : hint}</p>}
     </div>
   );
 }
@@ -496,27 +496,27 @@ function PhotoDrop({ file, currentUrl, onFile, error }) {
       <label htmlFor="inv-photo"
         onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
-        className={`flex items-center gap-3 rounded-xl border-2 border-dashed p-3 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-emerald-400/50 ${over
-          ? 'border-emerald-400 bg-emerald-50' : error || problem ? 'border-red-300 bg-red-50/40' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-        <div className="w-16 h-16 rounded-lg bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
-          {shown ? <img src={shown} alt="Photo preview" className="w-full h-full object-cover" /> : <ImagePlus size={22} className="text-slate-300" />}
+        className={`flex items-center gap-3 rounded-card border-2 border-dashed p-3 cursor-pointer transition-colors focus-within:ring-2 focus-within:ring-focus/50 ${over
+          ? 'border-sage bg-sage-wash' : error || problem ? 'border-danger-border bg-danger-bg/40' : 'border-line bg-surface hover:border-line-2'}`}>
+        <div className="w-16 h-16 rounded-control bg-canvas overflow-hidden flex items-center justify-center shrink-0">
+          {shown ? <img src={shown} alt="Photo preview" className="w-full h-full object-cover" /> : <ImagePlus size={22} className="text-line-2" />}
         </div>
         <div className="min-w-0 text-sm">
-          <p className="m-0 font-semibold text-slate-800">
+          <p className="m-0 font-semibold text-ink">
             {file ? file.name : currentUrl ? 'Current photo' : 'Drop a photo here, or tap to choose'}
           </p>
-          <p className="m-0 text-xs text-slate-500">
+          <p className="m-0 text-xs text-ink-muted">
             {file ? 'New photo: saved with the item.' : currentUrl ? 'Drop or tap to replace it.' : `JPG, PNG or WebP, up to ${PHOTO_MAX_MB} MB.`}
           </p>
         </div>
         <input id="inv-photo" type="file" accept={PHOTO_ACCEPT} className="sr-only" onChange={e => { take(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
       {file && (
-        <button type="button" onClick={() => onFile(null)} className="mt-1.5 text-xs font-bold text-slate-600 bg-transparent border-none cursor-pointer p-1 underline">
+        <button type="button" onClick={() => onFile(null)} className="mt-1.5 text-xs font-bold text-ink-muted bg-transparent border-none cursor-pointer p-1 underline">
           {currentUrl ? 'Keep the current photo' : 'Remove this photo'}
         </button>
       )}
-      {problem && <p className="m-0 mt-1 text-xs font-semibold text-red-700" role="alert">{problem}</p>}
+      {problem && <p className="m-0 mt-1 text-xs font-semibold text-danger" role="alert">{problem}</p>}
     </div>
   );
 }
@@ -543,55 +543,55 @@ function ItemPreview({ form, picture, model, rates, stock }) {
   const labour = labourLayer(shape);
   const installed = rates && price > 0 ? Math.round(allIn(installedPrice(rates, { ...shape, unit_price: price }, MAKEOVER), rates)) : null;
   const unit = isPlant ? 'plant' : 'piece';
-  const row = 'flex items-start gap-2 text-xs text-slate-600 leading-snug';
+  const row = 'flex items-start gap-2 text-xs text-ink-muted leading-snug';
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">Preview</p>
+      <p className="m-0 text-caption font-bold text-ink-subtle">Preview</p>
       {/* The shop card */}
-      <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-        <div className="h-36 bg-slate-50">
+      <div className="rounded-card border border-line bg-surface overflow-hidden shadow-sm">
+        <div className="h-36 bg-canvas">
           {picture ? <img src={picture} alt="" className="w-full h-full object-cover" />
             : model ? <ModelImage option={model} className="w-full h-full" />
-              : <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-slate-300"><ImageOff size={26} /><span className="text-[11px]">No picture yet</span></div>}
+              : <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-line-2"><ImageOff size={26} /><span className="text-[11px]">No picture yet</span></div>}
         </div>
         <div className="p-3">
           <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold ${CATEGORY_CHIP[form.category]}`}>{CATEGORIES[form.category]}</span>
-          <p className="m-0 mt-1 font-extrabold text-slate-900 leading-tight break-words">{form.name.trim() || <span className="text-slate-300">Item name</span>}</p>
-          <p className="m-0 mt-0.5 text-sm font-bold text-emerald-700">{price > 0 ? peso(price) : <span className="text-slate-300">₱ –</span>}</p>
-          {isPlant && <p className="m-0 mt-1 text-[11px] text-slate-500">{SUN_TEXT[form.sunlight]} · {WATER_TEXT[form.water_need]}</p>}
-          <p className={`m-0 mt-1 text-[11px] font-semibold ${stock > 0 ? 'text-emerald-700' : 'text-amber-700'}`}>{stock > 0 ? `${stock} in stock` : 'No stock yet: the AI Designer won’t use it'}</p>
+          <p className="m-0 mt-1 font-bold text-ink leading-tight break-words">{form.name.trim() || <span className="text-line-2">Item name</span>}</p>
+          <p className="m-0 mt-0.5 text-sm font-bold text-accent">{price > 0 ? peso(price) : <span className="text-line-2">₱ –</span>}</p>
+          {isPlant && <p className="m-0 mt-1 text-[11px] text-ink-muted">{SUN_TEXT[form.sunlight]} · {WATER_TEXT[form.water_need]}</p>}
+          <p className={`m-0 mt-1 text-[11px] font-semibold ${stock > 0 ? 'text-accent' : 'text-warning'}`}>{stock > 0 ? `${stock} in stock` : 'No stock yet: the AI Designer won’t use it'}</p>
         </div>
       </div>
 
       {/* How the AI Designer and the 3D views treat it */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col gap-2">
-        <p className="m-0 text-xs font-extrabold text-slate-800">In 3D and the AI Designer</p>
+      <div className="rounded-card border border-line bg-canvas/70 p-3 flex flex-col gap-2">
+        <p className="m-0 text-xs font-bold text-ink">In 3D and the AI Designer</p>
         {!model ? (
-          <p className={row}><ImageOff size={14} className="shrink-0 mt-px text-slate-400" /> No 3D model: sold in the shop only, it can’t be placed in a design.</p>
+          <p className={row}><ImageOff size={14} className="shrink-0 mt-px text-ink-subtle" /> No 3D model: sold in the shop only, it can’t be placed in a design.</p>
         ) : isPlant ? (
           <>
-            {layer && <p className={row}><Layers size={14} className="shrink-0 mt-px text-emerald-600" /><span><b className="text-slate-800">{LAYER_TEXT[layer][0]}</b>: {LAYER_TEXT[layer][1]} (fully grown {grownHeight(shape).toFixed(2)} m).</span></p>}
-            {spacing && <p className={row}><MoveHorizontal size={14} className="shrink-0 mt-px text-emerald-600" /><span>Planted about <b className="text-slate-800">{spacing.toFixed(2)} m</b> apart{num(form.spacing_cm) ? '' : ' (worked out from its height)'}.</span></p>}
-            {form.is_invasive && <p className={row}><AlertTriangle size={14} className="shrink-0 mt-px text-amber-600" /> Other plants are kept clear of its roots.</p>}
+            {layer && <p className={row}><Layers size={14} className="shrink-0 mt-px text-accent" /><span><b className="text-ink">{LAYER_TEXT[layer][0]}</b>: {LAYER_TEXT[layer][1]} (fully grown {grownHeight(shape).toFixed(2)} m).</span></p>}
+            {spacing && <p className={row}><MoveHorizontal size={14} className="shrink-0 mt-px text-accent" /><span>Planted about <b className="text-ink">{spacing.toFixed(2)} m</b> apart{num(form.spacing_cm) ? '' : ' (worked out from its height)'}.</span></p>}
+            {form.is_invasive && <p className={row}><AlertTriangle size={14} className="shrink-0 mt-px text-warning" /> Other plants are kept clear of its roots.</p>}
           </>
         ) : (
           <>
-            <p className={row}><Box size={14} className="shrink-0 mt-px text-emerald-600" /> Shown {sizeOk ? `${Number(form.real_world_size).toFixed(2)} m` : ''} {SIZE_MEASURE[form.category] === 'longest' ? 'on its longest side' : 'tall'} in 3D.</p>
-            {featureKind(form) && <p className={row}><Layers size={14} className="shrink-0 mt-px text-emerald-600" /> {FEATURE_PREVIEW[featureKind(form)]}</p>}
+            <p className={row}><Box size={14} className="shrink-0 mt-px text-accent" /> Shown {sizeOk ? `${Number(form.real_world_size).toFixed(2)} m` : ''} {SIZE_MEASURE[form.category] === 'longest' ? 'on its longest side' : 'tall'} in 3D.</p>
+            {featureKind(form) && <p className={row}><Layers size={14} className="shrink-0 mt-px text-accent" /> {FEATURE_PREVIEW[featureKind(form)]}</p>}
           </>
         )}
       </div>
 
       {/* What it adds to a quote */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col gap-1">
-        <p className="m-0 text-xs font-extrabold text-slate-800">In quotes</p>
+      <div className="rounded-card border border-line bg-canvas/70 p-3 flex flex-col gap-1">
+        <p className="m-0 text-xs font-bold text-ink">In quotes</p>
         {installed == null ? (
-          <p className="m-0 text-xs text-slate-500">{price > 0 ? 'Loading the rate card…' : 'Enter a price to see it.'}</p>
+          <p className="m-0 text-xs text-ink-muted">{price > 0 ? 'Loading the rate card…' : 'Enter a price to see it.'}</p>
         ) : (
           <>
-            <p className="m-0 text-xs text-slate-600">Installed by the crew: <b className="text-slate-900">≈ {peso(installed)}</b> per {unit}</p>
-            <p className="m-0 text-[11px] text-slate-500 leading-snug">
+            <p className="m-0 text-xs text-ink-muted">Installed by the crew: <b className="text-ink">≈ {peso(installed)}</b> per {unit}</p>
+            <p className="m-0 text-[11px] text-ink-muted leading-snug">
               {labour === 'other' ? 'Placement labour' : `${labour[0].toUpperCase()}${labour.slice(1)}-plant planting rate (by its 2-year height)`}
               {', design fee'}{rates.vat_registered ? ' and VAT' : ''} included. {isPlant ? 'Plants only' : 'Without installation'}: {peso(price)} + delivery.
             </p>
@@ -609,9 +609,9 @@ function ItemPreview({ form, picture, model, rates, stock }) {
  * sizes sit together in one table with soft checks, and nothing typed is lost by a stray click. */
 // Same colours as the category chips in the inventory table, so a category looks the same everywhere
 const CATEGORY_CARDS = [
-  { key: 'plant', label: 'Plant', sub: 'Grows over time', Icon: Sprout, tint: 'bg-emerald-100 text-emerald-700' },
-  { key: 'hardscape', label: 'Hardscape', sub: 'Rocks and stones', Icon: Mountain, tint: 'bg-stone-200 text-stone-700' },
-  { key: 'furniture', label: 'Furniture', sub: 'Benches and chairs', Icon: Armchair, tint: 'bg-sky-100 text-sky-700' },
+  { key: 'plant', label: 'Plant', sub: 'Grows over time', Icon: Sprout, tint: 'bg-sage-tint text-accent' },
+  { key: 'hardscape', label: 'Hardscape', sub: 'Rocks and stones', Icon: Mountain, tint: 'bg-sand-deep text-ink-2' },
+  { key: 'furniture', label: 'Furniture', sub: 'Benches and chairs', Icon: Armchair, tint: 'bg-info-bg text-info' },
 ];
 /* Price typo check. A price reaches the shop, carts and AI Designer estimates the moment it's saved (orders already
    placed keep theirs), so an extra zero is costly. Returns [{ field, text, confirm }]:
@@ -661,8 +661,8 @@ function PriceWarning({ warnings, field }) {
   return (
     <div aria-live="polite">
       {mine.map(w => (
-        <p key={w.text} className="m-0 mt-1.5 flex gap-1.5 text-[12.5px] leading-snug text-amber-800">
-          <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-600" /><span>{w.text}</span>
+        <p key={w.text} className="m-0 mt-1.5 flex gap-1.5 text-[12.5px] leading-snug text-warning">
+          <AlertTriangle size={14} className="shrink-0 mt-0.5 text-warning" /><span>{w.text}</span>
         </p>
       ))}
     </div>
@@ -703,14 +703,14 @@ function sizeWarnings(f) {
 // 1px border, large radius, soft shadow): clear groups and breathing room instead of one long wall.
 function Section({ id, icon: Icon, title, hint, children }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm flex flex-col gap-4" aria-labelledby={`inv-sec-${id}`}>
+    <section className="rounded-card border border-line bg-surface p-4 sm:p-5 shadow-sm flex flex-col gap-4" aria-labelledby={`inv-sec-${id}`}>
       <div className="flex items-start gap-3">
-        <span className="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center" aria-hidden="true">
+        <span className="w-9 h-9 shrink-0 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center" aria-hidden="true">
           <Icon size={18} />
         </span>
         <div className="min-w-0 pt-0.5">
-          <h4 id={`inv-sec-${id}`} className="m-0 text-[15px] font-extrabold text-slate-900 leading-tight">{title}</h4>
-          {hint && <p className="m-0 mt-0.5 text-xs text-slate-500 leading-snug">{hint}</p>}
+          <h4 id={`inv-sec-${id}`} className="m-0 text-[15px] font-bold text-ink leading-tight">{title}</h4>
+          {hint && <p className="m-0 mt-0.5 text-xs text-ink-muted leading-snug">{hint}</p>}
         </div>
       </div>
       {children}
@@ -718,19 +718,19 @@ function Section({ id, icon: Icon, title, hint, children }) {
   );
 }
 
-const Req = () => <span className="text-red-600" aria-hidden="true"> *</span>;
-const Opt = () => <span className="font-normal text-slate-400"> (optional)</span>;
-const FieldError = ({ id, msg }) => (msg ? <p id={`${id}-err`} className="m-0 mt-1 text-xs font-semibold text-red-700">{msg}</p> : null);
+const Req = () => <span className="text-danger" aria-hidden="true"> *</span>;
+const Opt = () => <span className="font-normal text-ink-subtle"> (optional)</span>;
+const FieldError = ({ id, msg }) => (msg ? <p id={`${id}-err`} className="m-0 mt-1 text-xs font-semibold text-danger">{msg}</p> : null);
 
 // A number input with its unit inside the box (₱ before, m / units after)
 function UnitInput({ id, value, onChange, prefix, suffix, error, describedBy, compact = false, ...rest }) {
   return (
     <div className="relative">
-      {prefix && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[15px] pointer-events-none">{prefix}</span>}
-      <input id={id} type="number" className={`${input} ${prefix ? 'pl-7' : ''} ${suffix ? (compact ? 'px-2 pr-6' : 'pr-14') : ''} ${error ? 'border-red-400 focus:ring-red-300/40 focus:border-red-400' : ''}`}
+      {prefix && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted text-[15px] pointer-events-none">{prefix}</span>}
+      <input id={id} type="number" className={`${input} ${prefix ? 'pl-7' : ''} ${suffix ? (compact ? 'px-2 pr-6' : 'pr-14') : ''} ${error ? 'border-danger-border focus:ring-focus/40 focus:border-danger-border' : ''}`}
         value={value} onChange={onChange} aria-invalid={!!error || undefined}
         aria-describedby={[describedBy, error ? `${id}-err` : null].filter(Boolean).join(' ') || undefined} {...rest} />
-      {suffix && <span className={`absolute top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none ${compact ? 'right-2 text-xs' : 'right-3 text-sm'}`}>{suffix}</span>}
+      {suffix && <span className={`absolute top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none ${compact ? 'right-2 text-xs' : 'right-3 text-sm'}`}>{suffix}</span>}
     </div>
   );
 }
@@ -902,15 +902,15 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
     <Modal title={item ? `Edit ${item.name}` : 'Add an item'}
       subtitle={item ? 'Stock is changed with the Stock button, so every change is recorded.' : (
         <span className="flex items-center gap-2.5 mt-1">
-          <span className="w-28 h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
-            <span className="block h-full bg-emerald-500 transition-[width] duration-300" style={{ width: `${(requiredDone / requiredTotal) * 100}%` }} />
+          <span className="w-28 h-1.5 rounded-full bg-sunken overflow-hidden" aria-hidden="true">
+            <span className="block h-full bg-accent-hover transition-[width] duration-300" style={{ width: `${(requiredDone / requiredTotal) * 100}%` }} />
           </span>
-          <span className="text-xs font-semibold text-slate-500">{requiredDone === requiredTotal ? 'Ready to add' : `${requiredDone} of ${requiredTotal} required done`}</span>
+          <span className="text-xs font-semibold text-ink-muted">{requiredDone === requiredTotal ? 'Ready to add' : `${requiredDone} of ${requiredTotal} required done`}</span>
         </span>
       )}
       onClose={requestClose} xl>
       <form onSubmit={submit} className="flex flex-col min-h-0 flex-1">
-        <div className="overflow-y-auto bg-slate-50 px-4 sm:px-5 py-4 sm:py-5 lg:grid lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-6 lg:items-start">
+        <div className="overflow-y-auto bg-canvas px-4 sm:px-5 py-4 sm:py-5 lg:grid lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-6 lg:items-start">
         <div className="flex flex-col gap-4">
           {/* Category first: it decides which of the fields below exist */}
           <fieldset className="m-0 p-0 border-0">
@@ -920,14 +920,14 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 const on = form.category === key;
                 return (
                   <button key={key} id={`inv-cat-${key}`} type="button" role="radio" aria-checked={on} onClick={() => change('category', key)}
-                    className={`text-left rounded-2xl border bg-white p-2.5 sm:p-3 cursor-pointer min-h-[44px] transition-all flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 ${on
-                      ? 'border-emerald-500 ring-2 ring-emerald-400/30 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:shadow-sm'}`}>
-                    <span className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl inline-flex items-center justify-center ${on ? tint : 'bg-slate-100 text-slate-400'}`}>
+                    className={`text-left rounded-card border bg-surface p-2.5 sm:p-3 cursor-pointer min-h-[44px] transition-all flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 ${on
+                      ? 'border-accent ring-2 ring-sage/30 shadow-sm' : 'border-line hover:border-line-2 hover:shadow-sm'}`}>
+                    <span className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-card inline-flex items-center justify-center ${on ? tint : 'bg-sunken text-ink-subtle'}`}>
                       <Icon size={19} />
                     </span>
                     <span className="min-w-0">
-                      <span className={`block text-sm font-bold ${on ? 'text-slate-900' : 'text-slate-700'}`}>{text}</span>
-                      <span className="hidden sm:block text-[11px] leading-snug text-slate-500">{sub}</span>
+                      <span className={`block text-sm font-bold ${on ? 'text-ink' : 'text-ink-2'}`}>{text}</span>
+                      <span className="hidden sm:block text-[11px] leading-snug text-ink-muted">{sub}</span>
                     </span>
                   </button>
                 );
@@ -947,7 +947,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
               <span className={label}>Photo<Opt /></span>
               <PhotoDrop file={photo} currentUrl={item ? productImage(item) : null} onFile={setPhoto} error={fieldErrors.thumbnail} />
               {!photo && !(item && productImage(item)) && (
-                <p className="m-0 mt-1 text-xs text-slate-500">{form.model_file ? 'Leave empty and we make one from the 3D model.' : 'Without a photo or a 3D model the shop shows a placeholder.'}</p>
+                <p className="m-0 mt-1 text-xs text-ink-muted">{form.model_file ? 'Leave empty and we make one from the 3D model.' : 'Without a photo or a 3D model the shop shows a placeholder.'}</p>
               )}
               <FieldError id="inv-photo" msg={fieldErrors.thumbnail} />
             </div>
@@ -957,12 +957,12 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_11rem] gap-3 items-start">
             <div>
               <label className={label} htmlFor="inv-name">Name<Req /></label>
-              <input id="inv-name" className={`${input} ${fieldErrors.name ? 'border-red-400' : ''}`} value={form.name} onChange={set('name')}
+              <input id="inv-name" className={`${input} ${fieldErrors.name ? 'border-danger-border' : ''}`} value={form.name} onChange={set('name')}
                 required maxLength={100} placeholder={isPlant ? 'e.g. Heliconia rostrata' : form.category === 'hardscape' ? 'e.g. Mossy rock' : 'e.g. Bamboo bench'}
                 aria-invalid={!!fieldErrors.name || undefined} aria-describedby={fieldErrors.name ? 'inv-name-err' : undefined} />
               <FieldError id="inv-name" msg={fieldErrors.name} />
               {twin && (
-                <p className="m-0 mt-1.5 flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5" role="status">
+                <p className="m-0 mt-1.5 flex items-start gap-1.5 text-xs text-warning bg-warning-bg border border-warning-border/50 rounded-control px-2.5 py-1.5" role="status">
                   <AlertTriangle size={14} className="shrink-0 mt-px" />
                   <span>“{twin.name}” is already in the inventory{twin.is_active === false
                     ? ' (archived). Restore it from Archived instead of adding it again?'
@@ -970,14 +970,14 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 </p>
               )}
               {!item && form.name && form.name === autoName && !twin && (
-                <p className="m-0 mt-1 text-xs text-slate-500">Filled in from the 3D model. Change it if you sell it under another name.</p>
+                <p className="m-0 mt-1 text-xs text-ink-muted">Filled in from the 3D model. Change it if you sell it under another name.</p>
               )}
             </div>
               <div>
                 <label className={label} htmlFor="inv-price">Price per {unit}<Req /></label>
                 <UnitInput id="inv-price" prefix="₱" step="0.01" min="0.01" value={form.unit_price} onChange={set('unit_price')} required
                   error={fieldErrors.unit_price} describedBy="inv-price-hint" placeholder="0.00" />
-                <p id="inv-price-hint" className="m-0 mt-1 text-xs text-slate-500">Shop price. Quotes add labour.</p>
+                <p id="inv-price-hint" className="m-0 mt-1 text-xs text-ink-muted">Shop price. Quotes add labour.</p>
                 <FieldError id="inv-price" msg={fieldErrors.unit_price} />
                 <PriceWarning warnings={priceChecks} field="unit_price" />
               </div>
@@ -1002,12 +1002,12 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                       onChange={set('real_world_size')} required error={fieldErrors.real_world_size} describedBy="inv-size-hint" />
                     <FieldError id="inv-size" msg={fieldErrors.real_world_size} />
                   </div>
-                  <p id="inv-size-hint" className="m-0 sm:pt-7 text-xs text-slate-500 leading-relaxed">Used for the 3D view, the AI layout and the quote.</p>
+                  <p id="inv-size-hint" className="m-0 sm:pt-7 text-xs text-ink-muted leading-relaxed">Used for the 3D view, the AI layout and the quote.</p>
                 </div>
                 <button type="button" onClick={() => setGrowthOpen(true)} aria-expanded="false"
-                  className="self-start inline-flex items-center gap-1.5 min-h-10 px-3 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/60 text-sm font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50">
+                  className="self-start inline-flex items-center gap-1.5 min-h-10 px-3 rounded-card border border-dashed border-sage bg-sage-wash/60 text-sm font-bold text-accent cursor-pointer hover:bg-sage-wash">
                   <Plus size={15} /> Add growth details
-                  <span className="font-normal text-emerald-700/80 hidden sm:inline">· heights over time, widths, spacing</span>
+                  <span className="font-normal text-accent/80 hidden sm:inline">· heights over time, widths, spacing</span>
                 </button>
               </>
             ) : isPlant ? (
@@ -1016,11 +1016,11 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 <div className="grid grid-cols-[3rem_repeat(3,minmax(0,1fr))] sm:grid-cols-[3.5rem_repeat(3,minmax(0,1fr))] gap-x-1.5 sm:gap-x-2 gap-y-2 items-center">
                   <span />
                   {['At planting', 'After ~2 years', 'Fully grown'].map((h, i) => (
-                    <span key={h} className="text-xs font-bold text-slate-600 leading-tight">{h}{i === 1 ? <Req /> : ''}</span>
+                    <span key={h} className="text-xs font-bold text-ink-muted leading-tight">{h}{i === 1 ? <Req /> : ''}</span>
                   ))}
                   {growth.map(([rowLabel, cells]) => (
                     <Fragment key={rowLabel}>
-                      <span className="text-sm font-semibold text-slate-700">{rowLabel}</span>
+                      <span className="text-sm font-semibold text-ink-2">{rowLabel}</span>
                       {cells.map(([k, required]) => (
                         <div key={k}>
                           <UnitInput id={FIELD_IDS[k]} suffix="m" step="0.05" min="0.05" max={k === 'real_world_size' ? 30 : 40}
@@ -1033,7 +1033,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                     </Fragment>
                   ))}
                 </div>
-                <p className="m-0 text-xs text-slate-500 leading-relaxed">
+                <p className="m-0 text-xs text-ink-muted leading-relaxed">
                   Only the height after ~2 years is required. The others (–) show customers how it grows; empty widths follow the height.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
@@ -1043,7 +1043,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                       error={fieldErrors.years_to_mature} describedBy="inv-years-hint" placeholder="–" />
                     <FieldError id="inv-years" msg={fieldErrors.years_to_mature} />
                   </div>
-                  <p id="inv-years-hint" className="m-0 sm:pt-7 text-xs text-slate-500 leading-relaxed">
+                  <p id="inv-years-hint" className="m-0 sm:pt-7 text-xs text-ink-muted leading-relaxed">
                     Years from planting until it reaches the fully grown size, e.g. banana 2, hibiscus 3, plumeria 12. Groundcover: until it closes into a carpet, e.g. mani-mani 1, mondo grass 3. Customers see it in 3D.
                   </p>
                 </div>
@@ -1063,12 +1063,12 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                       error={fieldErrors.specimen_height} describedBy="inv-spec-hint" placeholder="–" />
                     <FieldError id="inv-spec-height" msg={fieldErrors.specimen_height} />
                   </div>
-                  <p id="inv-spec-hint" className="m-0 sm:col-span-2 text-xs text-slate-500 leading-relaxed">
+                  <p id="inv-spec-hint" className="m-0 sm:col-span-2 text-xs text-ink-muted leading-relaxed">
                     A bigger, older plant customers can choose instead (planted by our crew only), e.g. a 1.2 m hibiscus for ₱450. Fill both or leave both empty.
                   </p>
                 </fieldset>
                 {warnings.length > 0 && (
-                  <ul className="m-0 pl-0 list-none rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 flex flex-col gap-0.5" role="status">
+                  <ul className="m-0 pl-0 list-none rounded-control bg-warning-bg border border-warning-border/50 px-3 py-2 text-xs text-warning flex flex-col gap-0.5" role="status">
                     {warnings.map(w => <li key={w}>{w} Please check.</li>)}
                   </ul>
                 )}
@@ -1081,12 +1081,12 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                     <FieldError id="inv-spacing" msg={fieldErrors.spacing_cm} />
                   </div>
                   <div className="sm:pt-7">
-                    <p id="inv-spacing-hint" className="m-0 text-xs text-slate-500 leading-relaxed">
+                    <p id="inv-spacing-hint" className="m-0 text-xs text-ink-muted leading-relaxed">
                       Centre to centre. Empty = worked out from its fully grown height.
                     </p>
                     {num(form.mature_spread) > 0 && String(Math.round(num(form.mature_spread) * 100)) !== String(form.spacing_cm) && (
                       <button type="button" onClick={() => change('spacing_cm', String(Math.min(400, Math.max(10, Math.round(num(form.mature_spread) * 100)))))}
-                        className="mt-1 text-xs font-bold text-emerald-700 bg-transparent border-none cursor-pointer p-0 underline">
+                        className="mt-1 text-xs font-bold text-accent bg-transparent border-none cursor-pointer p-0 underline">
                         Use its fully grown width ({Math.round(num(form.mature_spread) * 100)} cm)
                       </button>
                     )}
@@ -1099,7 +1099,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                   <label className={label} htmlFor="inv-size">{sizeLabel(form.category).replace(' (m)', '')}<Req /></label>
                   <UnitInput id="inv-size" suffix="m" step="0.05" min="0.05" max="30" value={form.real_world_size}
                     onChange={set('real_world_size')} required error={fieldErrors.real_world_size} describedBy="inv-size-hint" />
-                  <p id="inv-size-hint" className="m-0 mt-1 text-xs text-slate-500">{sizeHint(form.category)}</p>
+                  <p id="inv-size-hint" className="m-0 mt-1 text-xs text-ink-muted">{sizeHint(form.category)}</p>
                   <FieldError id="inv-size" msg={fieldErrors.real_world_size} />
                 </div>
               </div>
@@ -1112,11 +1112,11 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 <ChipGroup id="inv-sun" label="Sunlight" options={SUN_OPTIONS} value={form.sunlight} onChange={(v) => change('sunlight', v)} />
                 <ChipGroup id="inv-water" label="Water" options={WATER_OPTIONS} value={form.water_need} onChange={(v) => change('water_need', v)} />
               </div>
-              <label htmlFor="inv-invasive" className="flex items-start gap-2.5 text-sm text-slate-700 min-h-[44px] cursor-pointer rounded-xl border border-slate-200 px-3 py-2.5">
-                <input id="inv-invasive" type="checkbox" className="w-4 h-4 mt-0.5 accent-emerald-600 shrink-0" checked={form.is_invasive}
+              <label htmlFor="inv-invasive" className="flex items-start gap-2.5 text-sm text-ink-2 min-h-[44px] cursor-pointer rounded-card border border-line px-3 py-2.5">
+                <input id="inv-invasive" type="checkbox" className="w-4 h-4 mt-0.5 accent-accent shrink-0" checked={form.is_invasive}
                   onChange={e => change('is_invasive', e.target.checked)} />
-                <span><b className="font-semibold text-slate-800">Aggressive roots</b> (e.g. bamboo)
-                  <span className="block text-xs text-slate-500">Other plants are kept clear of it.</span></span>
+                <span><b className="font-semibold text-ink">Aggressive roots</b> (e.g. bamboo)
+                  <span className="block text-xs text-ink-muted">Other plants are kept clear of it.</span></span>
               </label>
               <LookChips id="inv-pool" label="Beside a swimming pool" options={NEAR_POOL_OPTIONS} value={form.near_pool} onChange={(v) => change('near_pool', v)}
                 hint="For customers who have a pool. Empty: by its height (trees kept 3 m from the water, palms closer). Tap a chosen chip again to clear it." />
@@ -1147,7 +1147,7 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                   <label className={label} htmlFor="inv-stock">Units on hand now</label>
                   <UnitInput id="inv-stock" suffix="units" step="1" min="0" value={form.stock_quantity} onChange={set('stock_quantity')}
                     error={fieldErrors.stock_quantity} describedBy="inv-stock-hint" />
-                  <p id="inv-stock-hint" className="m-0 mt-1 text-xs text-slate-500">Later changes use the Stock button.</p>
+                  <p id="inv-stock-hint" className="m-0 mt-1 text-xs text-ink-muted">Later changes use the Stock button.</p>
                   <FieldError id="inv-stock" msg={fieldErrors.stock_quantity} />
                 </div>
               )}
@@ -1155,13 +1155,13 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
                 <label className={label} htmlFor="inv-reorder">Low-stock alert at<Req /></label>
                 <UnitInput id="inv-reorder" suffix="units" step="1" min="0" value={form.reorder_level} onChange={set('reorder_level')} required
                   error={fieldErrors.reorder_level} describedBy="inv-reorder-hint" />
-                <p id="inv-reorder-hint" className="m-0 mt-1 text-xs text-slate-500">Marked “Low” when stock drops to this.</p>
+                <p id="inv-reorder-hint" className="m-0 mt-1 text-xs text-ink-muted">Marked “Low” when stock drops to this.</p>
                 <FieldError id="inv-reorder" msg={fieldErrors.reorder_level} />
               </div>
             </div>
           </Section>
         </div>
-          <aside className="mt-6 lg:mt-0 lg:sticky lg:top-0 border-t border-slate-100 pt-5 lg:border-0 lg:pt-0" aria-label="Preview">
+          <aside className="mt-6 lg:mt-0 lg:sticky lg:top-0 border-t border-line pt-5 lg:border-0 lg:pt-0" aria-label="Preview">
             <ItemPreview form={form} model={modelOptions.find(o => o.file === form.model_file) || null} rates={rates}
               picture={photoUrl || (item && productImage(item)) || photoOf[form.model_file] || null}
               stock={item ? item.stock_quantity : Number(form.stock_quantity) || 0} />
@@ -1169,16 +1169,16 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
         </div>
 
         {/* Pinned: Save is always in reach, the reason it can't save is right above it */}
-        <div className="border-t border-slate-100 bg-white px-5 py-3 rounded-b-2xl">
-          {error && <p className="m-0 mb-2 text-sm text-red-700 font-semibold" role="alert">{error}</p>}
+        <div className="border-t border-line bg-surface px-5 py-3 rounded-b-card">
+          {error && <p className="m-0 mb-2 text-sm text-danger font-semibold" role="alert">{error}</p>}
           {!error && (modelBusy || missing.length > 0) && (
-            <p className="m-0 mb-2 text-xs text-slate-600 flex flex-wrap items-center gap-1.5" aria-live="polite">
-              {modelStatus === 'ready' ? <><AlertTriangle size={13} className="text-amber-600" /> Click “Upload and use” to attach the 3D model, or cancel it.</>
-                : modelBusy ? <><Loader2 size={13} className="animate-spin text-emerald-600" /> The 3D model is still being prepared or uploaded.</> : <>
-                <span className="font-semibold text-slate-700">Still needed:</span>
+            <p className="m-0 mb-2 text-xs text-ink-muted flex flex-wrap items-center gap-1.5" aria-live="polite">
+              {modelStatus === 'ready' ? <><AlertTriangle size={13} className="text-warning" /> Click “Upload and use” to attach the 3D model, or cancel it.</>
+                : modelBusy ? <><Loader2 size={13} className="animate-spin text-accent" /> The 3D model is still being prepared or uploaded.</> : <>
+                <span className="font-semibold text-ink-2">Still needed:</span>
                 {missing.map(([text, field]) => (
                   <button key={field} type="button" onClick={() => jumpTo(field)}
-                    className="rounded-full border border-amber-200 bg-amber-50 text-amber-900 text-xs font-semibold px-2.5 py-0.5 cursor-pointer hover:bg-amber-100">
+                    className="rounded-full border border-warning-border/50 bg-warning-bg text-warning text-xs font-semibold px-2.5 py-0.5 cursor-pointer hover:bg-warning-bg">
                     {text}
                   </button>
                 ))}
@@ -1186,10 +1186,10 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
             </p>
           )}
           <div className="flex items-center justify-end gap-2">
-            {dirty && !saving && <span className="mr-auto text-xs text-slate-400">Unsaved changes</span>}
-            <button type="button" onClick={requestClose} className="h-11 px-5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold cursor-pointer">Cancel</button>
+            {dirty && !saving && <span className="mr-auto text-xs text-ink-subtle">Unsaved changes</span>}
+            <button type="button" onClick={requestClose} className="h-11 px-5 rounded-card border border-line bg-surface text-ink-2 font-semibold cursor-pointer">Cancel</button>
             <button type="submit" disabled={saving || modelBusy} title={modelBusy ? 'Finish or cancel the 3D model upload first' : undefined}
-              className="h-11 px-5 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
+              className="h-11 px-5 rounded-card border-none bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed inline-flex items-center gap-2">
               {saving && <Loader2 size={16} className="animate-spin" />}
               {saving ? 'Saving…' : item ? 'Save changes' : 'Add item'}
             </button>
@@ -1208,8 +1208,8 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
           }}>
           <ul className="m-0 p-0 list-none space-y-2">
             {priceChecks.filter(w => w.confirm).map(w => (
-              <li key={w.text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
-                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
+              <li key={w.text} className="flex gap-2.5 rounded-control border border-warning-border/50 bg-warning-bg px-3 py-2.5 text-[13.5px] text-warning">
+                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-warning" />
                 <span><b>{w.field === 'specimen_price' ? 'Specimen size price' : `Price per ${unit}`}:</b> {w.text}</span>
               </li>
             ))}
@@ -1236,34 +1236,34 @@ function ItemForm({ item, items, onClose, onSaved, modelOptions, modelSpace, onM
  * and whether that's still low. The server's rules (inventory.adjust) are checked as they type, so Save is
  * only offered for a change that will go through, and the button says exactly what it will do. */
 const MODES = [
-  { key: 'restock', label: 'Restock', sub: 'Units arrived', Icon: PackagePlus, tint: 'bg-emerald-100 text-emerald-700',
+  { key: 'restock', label: 'Restock', sub: 'Units arrived', Icon: PackagePlus, tint: 'bg-sage-tint text-accent',
     ask: 'How many arrived?', note: 'Supplier or delivery', chips: [5, 10, 25, 50] },
-  { key: 'damaged', label: 'Remove', sub: 'Damaged or lost', Icon: PackageMinus, tint: 'bg-rose-100 text-rose-700',
+  { key: 'damaged', label: 'Remove', sub: 'Damaged or lost', Icon: PackageMinus, tint: 'bg-danger-bg text-danger',
     ask: 'How many to remove?', note: 'What happened', chips: [1, 2, 5] },
-  { key: 'count', label: 'Count', sub: 'Set what’s on hand', Icon: ClipboardCheck, tint: 'bg-sky-100 text-sky-700',
+  { key: 'count', label: 'Count', sub: 'Set what’s on hand', Icon: ClipboardCheck, tint: 'bg-info-bg text-info',
     ask: 'How many are on hand?', note: 'Who counted', chips: [] },
 ];
 // History rows: an icon and a short name per kind of change (the server's labels are long)
 const REASON_LOOK = {
-  opening: ['Opening stock', PackageOpen, 'bg-slate-100 text-slate-600'],
-  restock: ['Restock', PackagePlus, 'bg-emerald-50 text-emerald-700'],
-  damaged: ['Damaged or lost', PackageMinus, 'bg-rose-50 text-rose-700'],
-  count: ['Stock count', ClipboardCheck, 'bg-sky-50 text-sky-700'],
-  sale: ['Sold, held until packed', ShoppingCart, 'bg-slate-100 text-slate-600'],
-  packed: ['Packed for an order', PackageCheck, 'bg-violet-50 text-violet-700'],
-  released: ['Back for sale (order cancelled)', Undo2, 'bg-slate-100 text-slate-600'],
-  returned: ['Back on the shelf (packed order returned)', Undo2, 'bg-slate-100 text-slate-600'],
-  job_out: ['Taken for a job', Truck, 'bg-amber-50 text-amber-700'],
-  job_return: ['Back from a job (leftovers)', Undo2, 'bg-emerald-50 text-emerald-700'],
-  job_lost: ['Lost or died on a job', PackageMinus, 'bg-rose-50 text-rose-700'],
+  opening: ['Opening stock', PackageOpen, 'bg-sunken text-ink-muted'],
+  restock: ['Restock', PackagePlus, 'bg-sage-wash text-accent'],
+  damaged: ['Damaged or lost', PackageMinus, 'bg-danger-bg text-danger'],
+  count: ['Stock count', ClipboardCheck, 'bg-info-bg text-info'],
+  sale: ['Sold, held until packed', ShoppingCart, 'bg-sunken text-ink-muted'],
+  packed: ['Packed for an order', PackageCheck, 'bg-info-bg text-info'],
+  released: ['Back for sale (order cancelled)', Undo2, 'bg-sunken text-ink-muted'],
+  returned: ['Back on the shelf (packed order returned)', Undo2, 'bg-sunken text-ink-muted'],
+  job_out: ['Taken for a job', Truck, 'bg-warning-bg text-warning'],
+  job_return: ['Back from a job (leftovers)', Undo2, 'bg-sage-wash text-accent'],
+  job_lost: ['Lost or died on a job', PackageMinus, 'bg-danger-bg text-danger'],
 };
 const MAX_UNITS = 100000;
 
 // Where a stock level stands against the item's alert level
 function stockState(n, alertAt) {
-  if (n <= 0) return { text: 'Out of stock', Icon: PackageX, cls: 'bg-red-50 text-red-700 border-red-200' };
-  if (n <= alertAt) return { text: `Low · alert at ${alertAt}`, Icon: AlertTriangle, cls: 'bg-amber-50 text-amber-800 border-amber-200' };
-  return { text: `Healthy · alert at ${alertAt}`, Icon: CircleCheck, cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+  if (n <= 0) return { text: 'Out of stock', Icon: PackageX, cls: 'bg-danger-bg text-danger border-danger-border/50' };
+  if (n <= alertAt) return { text: `Low · alert at ${alertAt}`, Icon: AlertTriangle, cls: 'bg-warning-bg text-warning border-warning-border/50' };
+  return { text: `Healthy · alert at ${alertAt}`, Icon: CircleCheck, cls: 'bg-sage-wash text-accent border-sage-soft' };
 }
 
 function StockDialog({ item, onClose, onSaved }) {
@@ -1327,15 +1327,15 @@ function StockDialog({ item, onClose, onSaved }) {
 
   return (
     <Modal title={current.name} subtitle="Update stock" onClose={onClose}>
-      <form onSubmit={save} className="p-4 sm:p-5 flex flex-col gap-4 bg-slate-50">
+      <form onSubmit={save} className="p-4 sm:p-5 flex flex-col gap-4 bg-canvas">
         {/* Now */}
-        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="flex items-center gap-3 rounded-card border border-line bg-surface p-3 shadow-sm">
           <Thumb item={current} size="w-14 h-14" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 text-xs font-semibold text-slate-500">On the shelf now</p>
-            <p className="m-0 text-2xl font-extrabold text-slate-900 tabular-nums leading-tight">{shelf} <span className="text-sm font-semibold text-slate-500">units</span></p>
+            <p className="m-0 text-xs font-semibold text-ink-muted">On the shelf now</p>
+            <p className="m-0 text-2xl font-bold text-ink tabular-nums leading-tight">{shelf} <span className="text-sm font-semibold text-ink-muted">units</span></p>
             {held > 0 && (
-              <p className="m-0 text-xs text-slate-600"><b className="text-violet-700">{held} held</b> for orders not packed yet · <b>{stock}</b> available to sell</p>
+              <p className="m-0 text-xs text-ink-muted"><b className="text-info">{held} held</b> for orders not packed yet · <b>{stock}</b> available to sell</p>
             )}
           </div>
           <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold shrink-0 ${now.cls}`}>
@@ -1349,41 +1349,41 @@ function StockDialog({ item, onClose, onSaved }) {
             const on = mode === key;
             return (
               <button key={key} type="button" role="radio" aria-checked={on} onClick={() => pickMode(key)}
-                className={`rounded-2xl border bg-white p-2.5 cursor-pointer text-left flex flex-col gap-1.5 transition-all ${on
-                  ? 'border-emerald-500 ring-2 ring-emerald-400/30 shadow-sm' : 'border-slate-200 hover:border-slate-300'}`}>
-                <span className={`w-8 h-8 rounded-lg inline-flex items-center justify-center ${on ? tint : 'bg-slate-100 text-slate-400'}`}><Icon size={17} /></span>
-                <span className="block text-sm font-bold text-slate-900 leading-tight">{text}</span>
-                <span className="block text-[11px] text-slate-500 leading-snug">{sub}</span>
+                className={`rounded-card border bg-surface p-2.5 cursor-pointer text-left flex flex-col gap-1.5 transition-all ${on
+                  ? 'border-accent ring-2 ring-sage/30 shadow-sm' : 'border-line hover:border-line-2'}`}>
+                <span className={`w-8 h-8 rounded-control inline-flex items-center justify-center ${on ? tint : 'bg-sunken text-ink-subtle'}`}><Icon size={17} /></span>
+                <span className="block text-sm font-bold text-ink leading-tight">{text}</span>
+                <span className="block text-[11px] text-ink-muted leading-snug">{sub}</span>
               </button>
             );
           })}
         </div>
 
         {/* How many */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm flex flex-col gap-3">
-          <label className="text-sm font-bold text-slate-800" htmlFor="stock-qty">{m.ask}</label>
+        <div className="rounded-card border border-line bg-surface p-3.5 sm:p-4 shadow-sm flex flex-col gap-3">
+          <label className="text-sm font-bold text-ink" htmlFor="stock-qty">{m.ask}</label>
           <div className="flex items-stretch gap-2">
             <button type="button" onClick={() => step(-1)} disabled={!qty || Number(qty) <= 0} aria-label="One less"
-              className="w-12 h-12 shrink-0 rounded-xl border border-slate-200 bg-white text-slate-700 cursor-pointer inline-flex items-center justify-center disabled:opacity-40"><Minus size={18} /></button>
+              className="w-12 h-12 shrink-0 rounded-card border border-line bg-surface text-ink-2 cursor-pointer inline-flex items-center justify-center disabled:opacity-40"><Minus size={18} /></button>
             <input id="stock-qty" type="number" inputMode="numeric" min="0" max={MAX_UNITS} step="1" value={qty} required autoFocus
               onChange={(e) => { setQty(e.target.value); setSaved(''); }} placeholder="0"
               aria-invalid={!!problem || undefined} aria-describedby="stock-result"
-              className={`flex-1 min-w-0 h-12 px-3 rounded-xl border bg-white text-center text-xl font-extrabold text-slate-900 tabular-nums focus:outline-none focus:ring-2 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${problem
-                ? 'border-red-300 focus:ring-red-300/40' : 'border-slate-200 focus:ring-emerald-400/40 focus:border-emerald-400'}`} />
+              className={`flex-1 min-w-0 h-12 px-3 rounded-card border bg-surface text-center text-xl font-bold text-ink tabular-nums focus:outline-none focus:ring-2 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${problem
+                ? 'border-danger-border focus:ring-focus/40' : 'border-line focus:ring-focus/40 focus:border-sage'}`} />
             <button type="button" onClick={() => step(1)} aria-label="One more"
-              className="w-12 h-12 shrink-0 rounded-xl border border-slate-200 bg-white text-slate-700 cursor-pointer inline-flex items-center justify-center"><Plus size={18} /></button>
+              className="w-12 h-12 shrink-0 rounded-card border border-line bg-surface text-ink-2 cursor-pointer inline-flex items-center justify-center"><Plus size={18} /></button>
           </div>
           {(m.chips.length > 0 || mode === 'damaged') && (
             <div className="flex flex-wrap gap-1.5" aria-label="Quick amounts">
               {m.chips.filter(c => mode !== 'damaged' || c < stock).map(c => (
                 <button key={c} type="button" onClick={() => { setQty(String(c)); setSaved(''); }}
-                  className={`h-8 px-3 rounded-full border text-xs font-bold cursor-pointer ${Number(qty) === c ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+                  className={`h-8 px-3 rounded-full border text-xs font-bold cursor-pointer ${Number(qty) === c ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-muted hover:border-line-2'}`}>
                   {mode === 'restock' ? `+${c}` : c}
                 </button>
               ))}
               {mode === 'damaged' && stock > 0 && (
                 <button type="button" onClick={() => { setQty(String(stock)); setSaved(''); }}
-                  className={`h-8 px-3 rounded-full border text-xs font-bold cursor-pointer ${Number(qty) === stock ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+                  className={`h-8 px-3 rounded-full border text-xs font-bold cursor-pointer ${Number(qty) === stock ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-muted hover:border-line-2'}`}>
                   All {stock}{held ? ' free' : ''}
                 </button>
               )}
@@ -1392,14 +1392,14 @@ function StockDialog({ item, onClose, onSaved }) {
 
           {/* Before → after: the answer to "what will this do?" */}
           <div id="stock-result" aria-live="polite"
-            className={`rounded-xl px-3 py-2.5 text-sm ${problem ? 'bg-red-50 text-red-800' : after != null ? 'bg-slate-50' : 'bg-slate-50 text-slate-500'}`}>
+            className={`rounded-card px-3 py-2.5 text-sm ${problem ? 'bg-danger-bg text-danger' : after != null ? 'bg-canvas' : 'bg-canvas text-ink-muted'}`}>
             {problem ? <span className="font-semibold flex items-start gap-1.5"><AlertTriangle size={15} className="shrink-0 mt-0.5" />{problem}</span>
               : after == null ? (mode === 'count' ? (held ? 'Count everything on the shelf, including the units held for orders not packed yet, and enter the total.' : 'Count what’s on the shelf and enter the total.') : 'Enter a number to see the new stock.')
                 : (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 font-extrabold text-slate-900 tabular-nums text-lg">
-                      <span className="text-slate-400">{shelf}</span><ArrowRight size={16} className="text-slate-400" />{after}
-                      <span className="text-xs font-semibold text-slate-500">on the shelf</span>
+                    <span className="inline-flex items-center gap-2 font-bold text-ink tabular-nums text-lg">
+                      <span className="text-ink-subtle">{shelf}</span><ArrowRight size={16} className="text-ink-subtle" />{after}
+                      <span className="text-xs font-semibold text-ink-muted">on the shelf</span>
                     </span>
                     <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${next.cls}`}><next.Icon size={13} /> {next.text}</span>
                   </div>
@@ -1407,59 +1407,59 @@ function StockDialog({ item, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1" htmlFor="stock-note">Note<span className="font-normal text-slate-400"> (optional)</span></label>
+            <label className="block text-xs font-semibold text-ink-muted mb-1" htmlFor="stock-note">Note<span className="font-normal text-ink-subtle"> (optional)</span></label>
             <input id="stock-note" className={input} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder={`${m.note}…`} />
           </div>
         </div>
 
-        {error && <p className="m-0 text-sm text-red-700 font-semibold" role="alert">{error}</p>}
+        {error && <p className="m-0 text-sm text-danger font-semibold" role="alert">{error}</p>}
         {saved && !error && (
-          <p className="m-0 text-sm font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center gap-1.5" role="status">
+          <p className="m-0 text-sm font-semibold text-accent bg-sage-wash border border-sage-soft rounded-card px-3 py-2 flex items-center gap-1.5" role="status">
             <CircleCheck size={16} /> Saved: {saved}
           </p>
         )}
         <button type="submit" disabled={busy || after == null}
-          className="h-12 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shadow-sm">
+          className="h-12 rounded-card border-none bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 shadow-sm">
           {busy ? <><Loader2 size={16} className="animate-spin" /> Saving…</> : <><m.Icon size={17} /> {action}</>}
         </button>
       </form>
 
       {/* What happened before */}
-      <div className="px-4 sm:px-5 pt-1 pb-5 bg-slate-50">
-        <p className="m-0 mb-2 text-xs font-extrabold tracking-wider uppercase text-slate-500 flex items-center gap-1.5"><History size={13} /> Recent changes</p>
-        {!history ? <p className="m-0 text-sm text-slate-500">Loading…</p> : !history.length ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-5 text-center">
-            <History size={20} className="text-slate-300 mx-auto" />
-            <p className="m-0 mt-1.5 text-sm font-semibold text-slate-600">No changes recorded yet</p>
-            <p className="m-0 mt-0.5 text-xs text-slate-500">Restocks, removals, counts and sales will show here.</p>
+      <div className="px-4 sm:px-5 pt-1 pb-5 bg-canvas">
+        <p className="m-0 mb-2 text-xs font-bold text-ink-muted flex items-center gap-1.5"><History size={13} /> Recent changes</p>
+        {!history ? <p className="m-0 text-sm text-ink-muted">Loading…</p> : !history.length ? (
+          <div className="rounded-card border border-dashed border-line-2 bg-surface px-4 py-5 text-center">
+            <History size={20} className="text-line-2 mx-auto" />
+            <p className="m-0 mt-1.5 text-sm font-semibold text-ink-muted">No changes recorded yet</p>
+            <p className="m-0 mt-0.5 text-xs text-ink-muted">Restocks, removals, counts and sales will show here.</p>
           </div>
         ) : (
-          <ul className="m-0 p-0 list-none divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <ul className="m-0 p-0 list-none divide-y divide-line rounded-card border border-line bg-surface overflow-hidden">
             {history.map(h => {
-              const [name, Icon, tint] = REASON_LOOK[h.reason] || [h.reason_label, History, 'bg-slate-100 text-slate-600'];
+              const [name, Icon, tint] = REASON_LOOK[h.reason] || [h.reason_label, History, 'bg-sunken text-ink-muted'];
               return (
                 <li key={h.id} className="px-3 py-2.5 flex items-center gap-3 text-sm">
-                  <span className={`w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center ${tint}`} aria-hidden="true"><Icon size={15} /></span>
+                  <span className={`w-8 h-8 shrink-0 rounded-control inline-flex items-center justify-center ${tint}`} aria-hidden="true"><Icon size={15} /></span>
                   <span className="flex-1 min-w-0">
-                    <span className="block font-semibold text-slate-800 truncate">{name}{h.booking ? (
-                      <>{' · '}<Link to={`/staff-dashboard?tab=bookings&queue=all&open=${h.booking}`} className="font-normal text-emerald-700">{h.note || `Job #${h.booking}`}</Link></>
-                    ) : h.note ? <span className="font-normal text-slate-500"> · {h.note}</span> : ''}</span>
-                    <span className="block text-xs text-slate-500">{new Date(h.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}{h.user_name ? ` · ${h.user_name}` : ''}</span>
+                    <span className="block font-semibold text-ink truncate">{name}{h.booking ? (
+                      <>{' · '}<Link to={`/staff-dashboard?tab=bookings&queue=all&open=${h.booking}`} className="font-normal text-accent">{h.note || `Job #${h.booking}`}</Link></>
+                    ) : h.note ? <span className="font-normal text-ink-muted"> · {h.note}</span> : ''}</span>
+                    <span className="block text-xs text-ink-muted">{new Date(h.created_at).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}{h.user_name ? ` · ${h.user_name}` : ''}</span>
                   </span>
                   {h.reason === 'job_lost' ? (
                     <span className="text-right shrink-0 tabular-nums" title="Already left with the job's checkout: stock didn't change again.">
-                      <span className="block font-extrabold text-rose-700">{h.units}</span>
-                      <span className="block text-[11px] text-slate-500">lost on site</span>
+                      <span className="block font-bold text-danger">{h.units}</span>
+                      <span className="block text-[11px] text-ink-muted">lost on site</span>
                     </span>
                   ) : h.change === 0 && h.shelf_change ? (
                     <span className="text-right shrink-0 tabular-nums" title="Left the shelf. It was already sold, so what's for sale didn't change.">
-                      <span className="block font-extrabold text-violet-700">{h.shelf_change}</span>
-                      <span className="block text-[11px] text-slate-500">off the shelf</span>
+                      <span className="block font-bold text-info">{h.shelf_change}</span>
+                      <span className="block text-[11px] text-ink-muted">off the shelf</span>
                     </span>
                   ) : (
                     <span className="text-right shrink-0 tabular-nums">
-                      <span className={`block font-extrabold ${h.change > 0 ? 'text-emerald-700' : h.change < 0 ? 'text-rose-700' : 'text-slate-500'}`}>{h.change > 0 ? '+' : ''}{h.change}</span>
-                      <span className="block text-[11px] text-slate-500">→ {h.quantity_after}</span>
+                      <span className={`block font-bold ${h.change > 0 ? 'text-accent' : h.change < 0 ? 'text-danger' : 'text-ink-muted'}`}>{h.change > 0 ? '+' : ''}{h.change}</span>
+                      <span className="block text-[11px] text-ink-muted">→ {h.quantity_after}</span>
                     </span>
                   )}
                 </li>
@@ -1477,25 +1477,25 @@ function StockDialog({ item, onClose, onSaved }) {
  * Numbers stay in ink; status colour only marks the icon and always comes with a label (dataviz rules). */
 const wholePeso = (n) => `₱${Math.round(Number(n) || 0).toLocaleString('en-PH')}`;
 const TILE_TONES = {
-  emerald: 'bg-emerald-50 text-emerald-700', amber: 'bg-amber-50 text-amber-700',
-  red: 'bg-red-50 text-red-600', slate: 'bg-slate-100 text-slate-600',
+  emerald: 'bg-sage-wash text-accent', amber: 'bg-warning-bg text-warning',
+  red: 'bg-danger-bg text-danger', slate: 'bg-sunken text-ink-muted',
 };
 function StatTile({ icon: Icon, tone, label, value, sub, pressed, onClick }) {
   const body = (
     <>
       <span className="flex items-center gap-2">
-        <span className={`w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center ${TILE_TONES[tone]}`} aria-hidden="true"><Icon size={16} /></span>
-        <span className="text-xs font-semibold text-slate-500 leading-tight">{label}</span>
+        <span className={`w-8 h-8 shrink-0 rounded-control inline-flex items-center justify-center ${TILE_TONES[tone]}`} aria-hidden="true"><Icon size={16} /></span>
+        <span className="text-xs font-semibold text-ink-muted leading-tight">{label}</span>
       </span>
-      <span className="block mt-2 text-2xl font-extrabold text-slate-900 tabular-nums tracking-tight leading-none">{value}</span>
-      {sub && <span className="block mt-1 text-[11px] text-slate-500 leading-snug line-clamp-2">{sub}</span>}
+      <span className="block mt-2 text-2xl font-bold text-ink tabular-nums tracking-tight leading-none">{value}</span>
+      {sub && <span className="block mt-1 text-[11px] text-ink-muted leading-snug line-clamp-2">{sub}</span>}
     </>
   );
-  const base = 'block text-left rounded-2xl border bg-white p-3.5 sm:p-4 shadow-sm min-w-0';
-  if (!onClick) return <div className={`${base} border-slate-200`}>{body}</div>;
+  const base = 'block text-left rounded-card border bg-surface p-3.5 sm:p-4 shadow-sm min-w-0';
+  if (!onClick) return <div className={`${base} border-line`}>{body}</div>;
   return (
     <button type="button" onClick={onClick} aria-pressed={pressed}
-      className={`${base} cursor-pointer transition-all ${pressed ? 'border-emerald-500 ring-2 ring-emerald-400/30' : 'border-slate-200 hover:border-slate-300 hover:shadow'}`}>
+      className={`${base} cursor-pointer transition-all ${pressed ? 'border-accent ring-2 ring-sage/30' : 'border-line hover:border-line-2 hover:shadow'}`}>
       {body}
     </button>
   );
@@ -1536,10 +1536,10 @@ function RowMenu({ label, actions }) {
       </button>
       {at && (
         <div role="menu" style={{ position: 'fixed', top: at.top, bottom: at.bottom, right: at.right }} onPointerDown={(e) => e.stopPropagation()}
-          className="z-[120] min-w-52 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          className="z-[120] min-w-52 rounded-card border border-line bg-surface p-1 shadow-lg">
           {shown.map(({ text, Icon, onSelect, danger, disabled }) => (
             <button key={text} type="button" role="menuitem" disabled={disabled} onClick={() => { setAt(null); onSelect(); }}
-              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-semibold border-none bg-transparent cursor-pointer disabled:opacity-40 ${danger ? 'text-red-700 hover:bg-red-50' : 'text-slate-700 hover:bg-slate-50'}`}>
+              className={`w-full flex items-center gap-2.5 rounded-control px-3 py-2.5 text-left text-sm font-semibold border-none bg-transparent cursor-pointer disabled:opacity-40 ${danger ? 'text-danger hover:bg-danger-bg' : 'text-ink-2 hover:bg-canvas'}`}>
               <Icon size={16} className="shrink-0" /> {text}
             </button>
           ))}
@@ -1555,7 +1555,7 @@ function StockCell({ item }) {
   if (n <= 0) {
     return (
       <span className="inline-flex flex-col items-end leading-tight">
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700"><PackageX size={14} /> Out of stock</span>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-danger"><PackageX size={14} /> Out of stock</span>
         {item.reserved_quantity > 0 && <HeldNote item={item} />}
       </span>
     );
@@ -1563,15 +1563,15 @@ function StockCell({ item }) {
   if (item.is_low_stock) {
     return (
       <span className="inline-flex flex-col items-end leading-tight">
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-800"><AlertTriangle size={13} /> {n} left</span>
-        <span className="text-[11px] text-slate-500">alert at {item.reorder_level}</span>
+        <span className="inline-flex items-center gap-1 text-xs font-bold text-warning"><AlertTriangle size={13} /> {n} left</span>
+        <span className="text-[11px] text-ink-muted">alert at {item.reorder_level}</span>
         {item.reserved_quantity > 0 && <HeldNote item={item} />}
       </span>
     );
   }
   return (
     <span className="inline-flex flex-col items-end leading-tight">
-      <span className="text-sm font-semibold text-slate-700 tabular-nums">{n} <span className="text-xs font-normal text-slate-500">in stock</span></span>
+      <span className="text-sm font-semibold text-ink-2 tabular-nums">{n} <span className="text-xs font-normal text-ink-muted">in stock</span></span>
       {item.reserved_quantity > 0 && <HeldNote item={item} />}
     </span>
   );
@@ -1579,13 +1579,13 @@ function StockCell({ item }) {
 
 // Units sold but not packed yet: still on the shelf, no longer for sale (inventory.py)
 function HeldNote({ item }) {
-  return <span className="text-[11px] text-violet-700" title={`${item.on_shelf} on the shelf`}>+{item.reserved_quantity} held for orders</span>;
+  return <span className="text-[11px] text-info" title={`${item.on_shelf} on the shelf`}>+{item.reserved_quantity} held for orders</span>;
 }
 
 function Thumb({ item, size = 'w-12 h-12' }) {
   return productImage(item)
-    ? <img src={productImage(item)} alt="" className={`${size} rounded-xl object-cover bg-slate-100 block shrink-0`} />
-    : <span title="No picture yet" className={`${size} rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-400 flex items-center justify-center shrink-0`}><ImageOff size={16} /></span>;
+    ? <img src={productImage(item)} alt="" className={`${size} rounded-card object-cover bg-sunken block shrink-0`} />
+    : <span title="No picture yet" className={`${size} rounded-card border border-dashed border-line-2 bg-canvas text-ink-subtle flex items-center justify-center shrink-0`}><ImageOff size={16} /></span>;
 }
 function CategoryChip({ item }) {
   return <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold ${CATEGORY_CHIP[item.category] || ''}`}>{CATEGORIES[item.category] || item.category}</span>;
@@ -1783,11 +1783,11 @@ export default function InventoryDashboard() {
   const rowActions = (item) => (item.is_active ? (
     <>
       <button type="button" onClick={() => setStockFor(item)}
-        className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-emerald-300 hover:bg-emerald-50/50">
+        className="h-10 px-3 rounded-control border border-line bg-surface text-ink text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-sage hover:bg-sage-wash/50">
         <Boxes size={15} /> Stock
       </button>
       <button type="button" onClick={() => setEditing(item)}
-        className="h-10 px-3 rounded-lg border border-slate-200 bg-white text-slate-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-emerald-300 hover:bg-emerald-50/50">
+        className="h-10 px-3 rounded-control border border-line bg-surface text-ink text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:border-sage hover:bg-sage-wash/50">
         <Pencil size={15} /> Edit
       </button>
       <RowMenu label={item.name} actions={[
@@ -1801,7 +1801,7 @@ export default function InventoryDashboard() {
   ) : (
     <>
       <button type="button" onClick={() => restore(item)}
-        className="h-10 px-3 rounded-lg border border-emerald-200 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5">
+        className="h-10 px-3 rounded-control border border-sage-soft bg-surface text-accent text-sm font-bold cursor-pointer inline-flex items-center gap-1.5">
         <ArchiveRestore size={15} /> Restore
       </button>
       {isOwner && <RowMenu label={item.name} actions={[
@@ -1814,7 +1814,7 @@ export default function InventoryDashboard() {
     const info = archivedInfo[String(item.id)];
     if (item.is_active || !info) return null;
     return (
-      <span className="mt-1 block text-[12px] text-slate-500 leading-snug">
+      <span className="mt-1 block text-[12px] text-ink-muted leading-snug">
         Archived {new Date(info.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} by {info.by}
         {info.reason && <> · <i>{info.reason}</i></>}
       </span>
@@ -1822,24 +1822,24 @@ export default function InventoryDashboard() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: 'var(--font-ui)' }}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
-          <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><Package size={20} /></span>
+          <span className="w-11 h-11 rounded-card bg-sage-wash text-accent flex items-center justify-center"><Package size={20} /></span>
           <div>
-            <h1 className="m-0 text-2xl font-extrabold text-slate-900 tracking-tight">Inventory</h1>
-            <p className="m-0 text-sm text-slate-500">Products for the shop, the 3D Studio and the AI Designer</p>
+            <h1 className="ui-page-title m-0">Inventory</h1>
+            <p className="m-0 text-sm text-ink-muted">Products for the shop, the 3D Studio and the AI Designer</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           {active.some(needsPhoto) && (
             <button type="button" onClick={generateMissing} disabled={!!rendering}
-              className="h-11 px-4 rounded-xl border border-emerald-200 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-60">
+              className="h-11 px-4 rounded-card border border-sage-soft bg-surface text-accent text-sm font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-60">
               <Wand2 size={16} /> {rendering?.total ? `Making ${rendering.done + 1} of ${rendering.total}…` : `Make ${active.filter(needsPhoto).length} missing pictures`}
             </button>
           )}
           <button type="button" onClick={() => setEditing('new')}
-            className="h-11 px-4 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2 shadow-sm">
+            className="h-11 px-4 rounded-card border-none bg-accent hover:bg-accent-hover text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2 shadow-sm">
             <Plus size={16} /> Add item
           </button>
         </div>
@@ -1863,7 +1863,7 @@ export default function InventoryDashboard() {
       {/* Find: search · category · sort, then which list (for sale / archived) */}
       <div className="flex flex-wrap items-center gap-2.5 mb-4">
         <div className="relative w-full sm:w-64">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search products"
             aria-label="Search products" className={`${input} pl-9 h-10`} />
         </div>
@@ -1871,23 +1871,23 @@ export default function InventoryDashboard() {
           {[['all', 'All', base.length], ...Object.entries(CATEGORIES).map(([k, l]) => [k, l, catCounts[k]])].map(([k, l, n]) => (
             <button key={k} type="button" aria-pressed={cat === k} onClick={() => setCat(k)}
               className={`shrink-0 h-10 px-3.5 rounded-full border text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5 ${cat === k
-                ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}>
-              {l} <span className={`text-xs tabular-nums ${cat === k ? 'text-slate-300' : 'text-slate-400'}`}>{n}</span>
+                ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-muted hover:border-line-2'}`}>
+              {l} <span className={`text-xs tabular-nums ${cat === k ? 'text-line-2' : 'text-ink-subtle'}`}>{n}</span>
             </button>
           ))}
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
           <label className="relative flex-1 sm:flex-none">
             <span className="sr-only">Sort</span>
-            <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${input} h-10 pl-9 pr-8 text-sm font-semibold text-slate-700 cursor-pointer`}>
+            <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none" />
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${input} h-10 pl-9 pr-8 text-sm font-semibold text-ink-2 cursor-pointer`}>
               {SORTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
           </label>
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl shrink-0" role="group" aria-label="Which items">
+          <div className="flex items-center gap-1 p-1 bg-sunken rounded-card shrink-0" role="group" aria-label="Which items">
             {[[false, 'For sale'], [true, `Archived${archivedItems.length ? ` (${archivedItems.length})` : ''}`]].map(([v, text]) => (
               <button key={String(v)} type="button" aria-pressed={showArchived === v} onClick={() => setShowArchived(v)}
-                className={`h-8 px-3 rounded-lg border-none text-sm font-bold cursor-pointer whitespace-nowrap ${showArchived === v ? 'bg-white text-emerald-800 shadow-sm' : 'bg-transparent text-slate-500'}`}>
+                className={`h-8 px-3 rounded-control border-none text-sm font-bold cursor-pointer whitespace-nowrap ${showArchived === v ? 'bg-surface text-accent shadow-sm' : 'bg-transparent text-ink-muted'}`}>
                 {text}
               </button>
             ))}
@@ -1897,35 +1897,35 @@ export default function InventoryDashboard() {
 
       {shownNotice && (
         <div role={shownNotice.tone === 'error' ? 'alert' : 'status'}
-          className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold rounded-xl px-4 py-2.5 border ${shownNotice.tone === 'error'
-            ? 'text-red-800 bg-red-50 border-red-200' : 'text-emerald-800 bg-emerald-50 border-emerald-200'}`}>
+          className={`mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold rounded-card px-4 py-2.5 border ${shownNotice.tone === 'error'
+            ? 'text-danger bg-danger-bg border-danger-border/50' : 'text-accent bg-sage-wash border-sage-soft'}`}>
           <span className="flex-1 min-w-0">{shownNotice.text}</span>
           {shownNotice.undo && (
             <button type="button" onClick={() => { const undo = shownNotice.undo; setNotice(''); undo(); }}
-              className="h-8 px-3 rounded-lg border border-emerald-300 bg-white text-emerald-800 text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:bg-emerald-100/60">
+              className="h-8 px-3 rounded-control border border-sage bg-surface text-accent text-sm font-bold cursor-pointer inline-flex items-center gap-1.5 hover:bg-sage-tint/60">
               <Undo2 size={14} /> Undo
             </button>
           )}
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-        {loading ? <p className="m-0 p-10 text-center text-slate-500">Loading inventory…</p>
+      <div className="bg-surface border border-line rounded-card overflow-hidden shadow-sm">
+        {loading ? <p className="m-0 p-10 text-center text-ink-muted">Loading inventory…</p>
           : !shown.length ? (
             <div className="p-10 text-center">
-              <p className="m-0 text-slate-600 font-semibold">
+              <p className="m-0 text-ink-muted font-semibold">
                 {filtered ? 'No products match these filters.' : showArchived ? 'Nothing archived.' : 'No products yet.'}
               </p>
               {filtered
-                ? <button type="button" onClick={clearFilters} className="mt-3 h-10 px-4 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 cursor-pointer">Clear filters</button>
-                : !showArchived && <button type="button" onClick={() => setEditing('new')} className="mt-3 h-10 px-4 rounded-xl border-none bg-emerald-600 text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2"><Plus size={16} /> Add your first product</button>}
+                ? <button type="button" onClick={clearFilters} className="mt-3 h-10 px-4 rounded-card border border-line bg-surface text-sm font-bold text-ink-2 cursor-pointer">Clear filters</button>
+                : !showArchived && <button type="button" onClick={() => setEditing('new')} className="mt-3 h-10 px-4 rounded-card border-none bg-accent text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2"><Plus size={16} /> Add your first product</button>}
             </div>
           ) : (
           <>
             {/* Computers and tablets: a table */}
             <table className="hidden md:table w-full border-collapse text-sm">
               <thead>
-                <tr className="bg-slate-50/80 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-canvas/80 text-left text-caption font-bold text-ink-muted">
                   <th className="px-4 py-3">Product</th>
                   <th className="px-4 py-3 text-right">Stock</th>
                   <th className="px-4 py-3 text-right">Price</th>
@@ -1934,25 +1934,25 @@ export default function InventoryDashboard() {
               </thead>
               <tbody>
                 {shown.map(item => (
-                  <tr key={item.id} className="border-t border-slate-100 hover:bg-slate-50/70 transition-colors">
+                  <tr key={item.id} className="border-t border-line hover:bg-canvas/70 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <Thumb item={item} />
                         <div className="min-w-0">
                           <button type="button" onClick={() => (item.is_active ? setEditing(item) : null)}
-                            className={`block max-w-full truncate p-0 border-none bg-transparent text-left text-[15px] font-bold text-slate-900 ${item.is_active ? 'cursor-pointer hover:text-emerald-700' : 'cursor-default'}`}>
+                            className={`block max-w-full truncate p-0 border-none bg-transparent text-left text-[15px] font-bold text-ink ${item.is_active ? 'cursor-pointer hover:text-accent' : 'cursor-default'}`}>
                             {item.name}
                           </button>
                           <span className="mt-1 flex flex-wrap items-center gap-1.5">
                             <CategoryChip item={item} />
-                            {!item.model_file && <span className="text-[11px] text-slate-500">Shop only, no 3D model</span>}
+                            {!item.model_file && <span className="text-[11px] text-ink-muted">Shop only, no 3D model</span>}
                           </span>
                           {archivedLine(item)}
                         </div>
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right whitespace-nowrap"><StockCell item={item} /></td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">{peso(item.unit_price)}</td>
+                    <td className="px-4 py-3 text-right font-bold text-ink tabular-nums whitespace-nowrap">{peso(item.unit_price)}</td>
                     <td className="px-4 py-3"><div className="flex justify-end items-center gap-1.5">{rowActions(item)}</div></td>
                   </tr>
                 ))}
@@ -1960,18 +1960,18 @@ export default function InventoryDashboard() {
             </table>
 
             {/* Phones: one card per product, everything visible without sideways scrolling */}
-            <ul className="md:hidden m-0 p-0 list-none divide-y divide-slate-100">
+            <ul className="md:hidden m-0 p-0 list-none divide-y divide-line">
               {shown.map(item => (
                 <li key={item.id} className="p-3.5 flex flex-col gap-3">
                   <div className="flex items-start gap-3">
                     <Thumb item={item} size="w-14 h-14" />
                     <div className="min-w-0 flex-1">
-                      <p className="m-0 text-[15px] font-bold text-slate-900 leading-snug">{item.name}</p>
+                      <p className="m-0 text-[15px] font-bold text-ink leading-snug">{item.name}</p>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5"><CategoryChip item={item} /></span>
                       {archivedLine(item)}
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="m-0 font-bold text-slate-900 tabular-nums">{peso(item.unit_price)}</p>
+                      <p className="m-0 font-bold text-ink tabular-nums">{peso(item.unit_price)}</p>
                       <div className="mt-1"><StockCell item={item} /></div>
                     </div>
                   </div>
@@ -1983,8 +1983,8 @@ export default function InventoryDashboard() {
         )}
       </div>
       {!loading && shown.length > 0 && filtered && (
-        <p className="m-0 mt-2.5 text-xs text-slate-500">
-          Showing {shown.length} of {base.length} · <button type="button" onClick={clearFilters} className="p-0 border-none bg-transparent text-xs font-bold text-emerald-700 underline cursor-pointer">Clear filters</button>
+        <p className="m-0 mt-2.5 text-xs text-ink-muted">
+          Showing {shown.length} of {base.length} · <button type="button" onClick={clearFilters} className="p-0 border-none bg-transparent text-xs font-bold text-accent underline cursor-pointer">Clear filters</button>
         </p>
       )}
 
@@ -2030,8 +2030,8 @@ function DeleteForeverConfirm({ item, usage, busy, onConfirm, onCancel }) {
     return (
       <ConfirmDialog open title={`Delete “${name}” permanently?`} confirmLabel={null} cancelLabel="Close" onCancel={onCancel}>
         {!usage
-          ? <p className="m-0 flex items-center gap-2 text-slate-500"><Loader2 size={15} className="animate-spin" /> Checking whether anything still uses it…</p>
-          : <p className="m-0 text-amber-800">Couldn’t check whether anything uses it ({usage.error}), so it can’t be deleted right now. Try again in a moment.</p>}
+          ? <p className="m-0 flex items-center gap-2 text-ink-muted"><Loader2 size={15} className="animate-spin" /> Checking whether anything still uses it…</p>
+          : <p className="m-0 text-warning">Couldn’t check whether anything uses it ({usage.error}), so it can’t be deleted right now. Try again in a moment.</p>}
       </ConfirmDialog>
     );
   }
@@ -2045,7 +2045,7 @@ function DeleteForeverConfirm({ item, usage, busy, onConfirm, onCancel }) {
     return (
       <ConfirmDialog open title={`“${name}” can’t be deleted`} confirmLabel={null} cancelLabel="Close" onCancel={onCancel}>
         <p className="m-0">It’s still used in:</p>
-        <ul className="mt-1.5 mb-0 pl-5 space-y-0.5 font-semibold text-slate-800">{uses.map(t => <li key={t}>{t}</li>)}</ul>
+        <ul className="mt-1.5 mb-0 pl-5 space-y-0.5 font-semibold text-ink">{uses.map(t => <li key={t}>{t}</li>)}</ul>
         <p className="mt-3 mb-0">
           Receipts, sales reports, reviews and customers’ saved gardens need its name and picture, so it stays
           archived. That’s safe: archived items aren’t in the shop, the 3D Studio or the AI Designer.
@@ -2062,7 +2062,7 @@ function DeleteForeverConfirm({ item, usage, busy, onConfirm, onCancel }) {
         <li>its stock history ({plural(u.stock_moves, 'record')}{u.stock.quantity ? `, ${u.stock.quantity} still counted in stock` : ''})</li>
         <li>it from any customer’s saved cart</li>
       </ul>
-      <p className="mt-3 mb-0 font-semibold text-red-700">This can’t be undone. The Activity Log keeps a note of its name, category and price.</p>
+      <p className="mt-3 mb-0 font-semibold text-danger">This can’t be undone. The Activity Log keeps a note of its name, category and price.</p>
     </ConfirmDialog>
   );
 }
@@ -2086,14 +2086,14 @@ function ArchiveConfirm({ item, usage, busy, onConfirm, onCancel }) {
         <li>You can restore it from <b>Archived</b> any time.</li>
       </ul>
       {!usage ? (
-        <p className="mt-3 mb-0 flex items-center gap-2 text-[13.5px] text-slate-500"><Loader2 size={15} className="animate-spin" /> Checking where it’s used…</p>
+        <p className="mt-3 mb-0 flex items-center gap-2 text-[13.5px] text-ink-muted"><Loader2 size={15} className="animate-spin" /> Checking where it’s used…</p>
       ) : usage.error ? (
-        <p className="mt-3 mb-0 text-[13.5px] text-amber-800">Couldn’t check where it’s used ({usage.error}). You can still continue.</p>
+        <p className="mt-3 mb-0 text-[13.5px] text-warning">Couldn’t check where it’s used ({usage.error}). You can still continue.</p>
       ) : notes.length > 0 && (
         <ul className="mt-3 mb-0 list-none p-0 space-y-2">
           {notes.map(text => (
-            <li key={text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
-              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" /><span>{text}</span>
+            <li key={text} className="flex gap-2.5 rounded-control border border-warning-border/50 bg-warning-bg px-3 py-2.5 text-[13.5px] text-warning">
+              <AlertTriangle size={16} className="shrink-0 mt-0.5 text-warning" /><span>{text}</span>
             </li>
           ))}
         </ul>

@@ -4,7 +4,7 @@
  * size). Laid out side by side with a title and a footer, saved as a JPEG that opens on any phone.
  */
 
-const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const FONT = 'var(--font-ui)';
 
 function pill(ctx, text, x, y, size, bg, fg) {
   ctx.font = `800 ${size}px ${FONT}`;
@@ -47,18 +47,18 @@ export function composeBeforeAfter({ before, after, title, stage, date = new Dat
 
   // Header: the design's name, and the brand on the right
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#047857';
+  ctx.fillStyle = '#1F3D2C';
   ctx.font = `800 ${Math.round(unit * 0.85)}px ${FONT}`;
   const brand = 'Garden Studio';
   const brandW = ctx.measureText(brand).width;
   ctx.fillText(brand, out.width - pad - brandW, header * 0.62);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#1E1A16';
   ctx.font = `900 ${Math.round(unit * 1.45)}px ${FONT}`;
   ctx.fillText(fit(ctx, title || 'Garden design', out.width - pad * 3 - brandW), pad, header * 0.62);
 
   // The two pictures, with rounded corners and labels
   const radius = Math.round(unit * 0.6);
-  [[before, pad, 'BEFORE', 'rgba(15,23,42,0.78)'], [after, pad + W + gap, 'AFTER', '#059669']].forEach(([img, x, label, bg]) => {
+  [[before, pad, 'BEFORE', 'rgba(30,26,22,0.78)'], [after, pad + W + gap, 'AFTER', '#1F3D2C']].forEach(([img, x, label, bg]) => {
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(x, header, W, H, radius);
@@ -70,12 +70,12 @@ export function composeBeforeAfter({ before, after, title, stage, date = new Dat
 
   // Footer: what it is, when, and that it's a preview
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#64748b';
+  ctx.fillStyle = '#5E554A';
   ctx.font = `600 ${Math.round(unit * 0.7)}px ${FONT}`;
   const when = date.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
   const line = `Design preview made with Garden Studio's AI garden designer · ${when}${stage ? ` · Plants shown: ${stage}` : ''}`;
   ctx.fillText(fit(ctx, line, out.width - pad * 2), pad, header + H + footer * 0.42);
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#6B6155';
   ctx.font = `500 ${Math.round(unit * 0.6)}px ${FONT}`;
   ctx.fillText(fit(ctx, 'A preview: real plants vary in size, shape and colour.', out.width - pad * 2), pad, header + H + footer * 0.75);
   return out;

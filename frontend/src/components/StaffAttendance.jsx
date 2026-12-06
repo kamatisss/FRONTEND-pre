@@ -27,17 +27,17 @@ import { API_BASE_URL as API_ROOT } from '../config';
 import { PHOTO_ACCEPT, photoProblem } from '../services/fileCheck';
 
 /* ─── Design tokens — matches Staff Dashboard light theme ─────────────── */
-const GREEN       = "#10b981";
-const GREEN_DARK  = "#059669";
-const GREEN_BG    = "#f0fdf4";
-const GREEN_BORDER= "#d1fae5";
+const GREEN       = "#2A4F3A";
+const GREEN_DARK  = "#1F3D2C";
+const GREEN_BG    = "#ECEEE4";
+const GREEN_BORDER= "#E4E8DA";
 
 const SURFACE     = "#ffffff";
-const PAGE_BG     = "#f8fafc";        // matches staff dashboard slate-50
-const BORDER      = "#e5e7eb";
-const TEXT_PRIMARY= "#111827";
-const TEXT_SECOND = "#6b7280";
-const TEXT_LABEL  = "#374151";
+const PAGE_BG     = "#F5EFE3";        // matches staff dashboard slate-50
+const BORDER      = "#E3D9C6";
+const TEXT_PRIMARY= "#1E1A16";
+const TEXT_SECOND = "#5E554A";
+const TEXT_LABEL  = "#3A332C";
 const RADIUS_LG   = 16;
 const RADIUS_MD   = 10;
 const RADIUS_SM   = 8;
@@ -126,7 +126,6 @@ const StatCard = ({ icon: Icon, label, value, sub, valueColor, accent }) => (
           fontSize: 12,
           fontWeight: 700,
           color: TEXT_SECOND,
-          textTransform: "uppercase",
           letterSpacing: "0.06em",
         }}
       >
@@ -151,7 +150,7 @@ const StatCard = ({ icon: Icon, label, value, sub, valueColor, accent }) => (
     <div
       style={{
         fontSize: 28,
-        fontWeight: 800,
+        fontWeight: 700,
         color: valueColor || TEXT_PRIMARY,
         lineHeight: 1.15,
       }}
@@ -175,28 +174,28 @@ const BtnPrimary = ({ onClick, disabled, children, style = {} }) => (
       justifyContent: "center",
       gap: 8,
       padding: "13px 24px",
-      background: disabled ? "#e5e7eb" : GREEN,
-      color: disabled ? "#9ca3af" : "#ffffff",
+      background: disabled ? "#E3D9C6" : GREEN,
+      color: disabled ? "#6B6155" : "#ffffff",
       border: "none",
       borderRadius: RADIUS_MD,
       fontSize: 15,
       fontWeight: 700,
       cursor: disabled ? "not-allowed" : "pointer",
       transition: "all 0.18s ease",
-      boxShadow: disabled ? "none" : "0 2px 8px rgba(16,185,129,0.25)",
+      boxShadow: disabled ? "none" : "0 2px 8px rgba(31,61,44,0.25)",
       ...style,
     }}
     onMouseEnter={(e) => {
       if (!disabled) {
         e.currentTarget.style.background = GREEN_DARK;
-        e.currentTarget.style.boxShadow = "0 4px 12px rgba(16,185,129,0.35)";
+        e.currentTarget.style.boxShadow = "0 4px 12px rgba(31,61,44,0.35)";
         e.currentTarget.style.transform = "translateY(-1px)";
       }
     }}
     onMouseLeave={(e) => {
       if (!disabled) {
         e.currentTarget.style.background = GREEN;
-        e.currentTarget.style.boxShadow = "0 2px 8px rgba(16,185,129,0.25)";
+        e.currentTarget.style.boxShadow = "0 2px 8px rgba(31,61,44,0.25)";
         e.currentTarget.style.transform = "translateY(0)";
       }
     }}
@@ -216,8 +215,8 @@ const BtnDanger = ({ onClick, disabled, children, style = {} }) => (
       justifyContent: "center",
       gap: 8,
       padding: "13px 24px",
-      background: disabled ? "#e5e7eb" : "#ef4444",
-      color: disabled ? "#9ca3af" : "#ffffff",
+      background: disabled ? "#E3D9C6" : "#9C3424",
+      color: disabled ? "#6B6155" : "#ffffff",
       border: "none",
       borderRadius: RADIUS_MD,
       fontSize: 15,
@@ -229,13 +228,13 @@ const BtnDanger = ({ onClick, disabled, children, style = {} }) => (
     }}
     onMouseEnter={(e) => {
       if (!disabled) {
-        e.currentTarget.style.background = "#dc2626";
+        e.currentTarget.style.background = "#9C3424";
         e.currentTarget.style.transform = "translateY(-1px)";
       }
     }}
     onMouseLeave={(e) => {
       if (!disabled) {
-        e.currentTarget.style.background = "#ef4444";
+        e.currentTarget.style.background = "#9C3424";
         e.currentTarget.style.transform = "translateY(0)";
       }
     }}
@@ -254,7 +253,7 @@ const BtnGhost = ({ onClick, children, style = {} }) => (
       justifyContent: "center",
       gap: 8,
       padding: "11px 20px",
-      background: "#f9fafb",
+      background: "#F5EFE3",
       color: TEXT_LABEL,
       border: `1px solid ${BORDER}`,
       borderRadius: RADIUS_MD,
@@ -264,8 +263,8 @@ const BtnGhost = ({ onClick, children, style = {} }) => (
       transition: "background 0.15s",
       ...style,
     }}
-    onMouseEnter={(e) => (e.currentTarget.style.background = "#f3f4f6")}
-    onMouseLeave={(e) => (e.currentTarget.style.background = "#f9fafb")}
+    onMouseEnter={(e) => (e.currentTarget.style.background = "#EFE8DA")}
+    onMouseLeave={(e) => (e.currentTarget.style.background = "#F5EFE3")}
   >
     {children}
   </button>
@@ -277,7 +276,6 @@ const SectionDivider = ({ children }) => (
     style={{
       fontSize: 11,
       fontWeight: 700,
-      textTransform: "uppercase",
       letterSpacing: "0.07em",
       color: TEXT_SECOND,
       padding: "8px 24px",
@@ -530,7 +528,7 @@ const StaffAttendance = () => {
             ? `Since ${fmtTime(status.attendance.clock_in_time)} today`
             : "No active shift"
         }
-        accent={status.clocked_in ? GREEN : "#9ca3af"}
+        accent={status.clocked_in ? GREEN : "#6B6155"}
       />}
       <StatCard
         icon={Calendar}
@@ -562,7 +560,7 @@ const StaffAttendance = () => {
       style={{
         minHeight: "100vh",
         background: PAGE_BG,
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontFamily: 'var(--font-ui)',
         color: TEXT_PRIMARY,
       }}
     >
@@ -588,14 +586,14 @@ const StaffAttendance = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                boxShadow: "0 2px 8px rgba(16,185,129,0.3)",
+                boxShadow: "0 2px 8px rgba(31,61,44,0.3)",
                 flexShrink: 0,
               }}
             >
               <Clock size={22} color="#fff" />
             </div>
             <div>
-              <h1 style={{ fontSize: 22, fontWeight: 800, color: TEXT_PRIMARY, margin: 0, letterSpacing: "-0.02em" }}>
+              <h1 className="ui-page-title">
                 Attendance &amp; Time Tracking
               </h1>
               <p style={{ fontSize: 13, color: TEXT_SECOND, marginTop: 3 }}>
@@ -623,7 +621,7 @@ const StaffAttendance = () => {
               transition: "background 0.15s",
               boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "#f3f4f6")}
+            onMouseEnter={(e) => (e.currentTarget.style.background = "#EFE8DA")}
             onMouseLeave={(e) => (e.currentTarget.style.background = SURFACE)}
           >
             <RefreshCw size={13} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
@@ -644,7 +642,7 @@ const StaffAttendance = () => {
               borderRadius: RADIUS_MD,
               marginBottom: 20,
               fontSize: 14,
-              color: "#065f46",
+              color: "#16301F",
               fontWeight: 600,
             }}
           >
@@ -660,23 +658,23 @@ const StaffAttendance = () => {
               alignItems: "flex-start",
               gap: 10,
               padding: "14px 18px",
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
+              background: "#F8E6DF",
+              border: "1px solid #EBC9BC",
               borderRadius: RADIUS_MD,
               marginBottom: 20,
               fontSize: 14,
-              color: "#991b1b",
+              color: "#7E2A1D",
               fontWeight: 600,
               lineHeight: 1.5,
             }}
           >
-            <AlertCircle size={18} color="#ef4444" style={{ marginTop: 2, flexShrink: 0 }} />
+            <AlertCircle size={18} color="#9C3424" style={{ marginTop: 2, flexShrink: 0 }} />
             <div style={{ flex: 1 }}>{gpsError}</div>
             <button
               onClick={fetchGPS}
               style={{
                 padding: "5px 12px",
-                background: "#ef4444",
+                background: "#9C3424",
                 color: "white",
                 border: "none",
                 borderRadius: 6,
@@ -698,16 +696,16 @@ const StaffAttendance = () => {
               alignItems: "center",
               gap: 10,
               padding: "14px 18px",
-              background: "#fef2f2",
-              border: "1px solid #fecaca",
+              background: "#F8E6DF",
+              border: "1px solid #EBC9BC",
               borderRadius: RADIUS_MD,
               marginBottom: 20,
               fontSize: 14,
-              color: "#991b1b",
+              color: "#7E2A1D",
               fontWeight: 600,
             }}
           >
-            <AlertCircle size={18} color="#ef4444" />
+            <AlertCircle size={18} color="#9C3424" />
             {errorMsg}
           </div>
         )}
@@ -758,7 +756,7 @@ const StaffAttendance = () => {
                         style={{
                           display: "flex",
                           gap: 4,
-                          background: "#f3f4f6",
+                          background: "#EFE8DA",
                           borderRadius: RADIUS_SM,
                           padding: 4,
                         }}
@@ -808,13 +806,13 @@ const StaffAttendance = () => {
                             width: 11,
                             height: 11,
                             borderRadius: "50%",
-                            background: status.clocked_in ? GREEN : "#9ca3af",
-                            boxShadow: status.clocked_in ? `0 0 0 4px rgba(16,185,129,0.18)` : "none",
+                            background: status.clocked_in ? GREEN : "#6B6155",
+                            boxShadow: status.clocked_in ? `0 0 0 4px rgba(31,61,44,0.18)` : "none",
                             flexShrink: 0,
                           }}
                         />
                         <div>
-                          <div style={{ fontSize: 16, fontWeight: 800, color: TEXT_PRIMARY }}>
+                          <div style={{ fontSize: 16, fontWeight: 700, color: TEXT_PRIMARY }}>
                             {status.clocked_in ? "Currently Clocked In" : "Currently Clocked Out"}
                           </div>
                           {status.clocked_in && status.attendance && (
@@ -843,14 +841,13 @@ const StaffAttendance = () => {
                               fontSize: 12,
                               fontWeight: 700,
                               color: TEXT_SECOND,
-                              textTransform: "uppercase",
                               letterSpacing: "0.05em",
                               marginBottom: 8,
                             }}
                           >
-                            Assign to Booking / Project
+                            Assign to booking or project
                           </label>
-                          <select
+                          <select aria-label="Assign to booking or project"
                             value={selectedBookingId}
                             onChange={(e) => setSelectedBookingId(e.target.value)}
                             style={{
@@ -986,15 +983,15 @@ const StaffAttendance = () => {
                           alignItems: "center",
                           gap: 10,
                           padding: "14px 16px",
-                          background: "#eff6ff",
-                          border: "1px solid #bfdbfe",
+                          background: "#E2EBF0",
+                          border: "1px solid #C3D5E0",
                           borderRadius: RADIUS_SM,
                         }}
                       >
-                        <RefreshCw size={17} color="#3b82f6" className="animate-spin" />
+                        <RefreshCw size={17} color="#2C5470" className="animate-spin" />
                         <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: "#1d4ed8" }}>Acquiring GPS…</div>
-                          <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>Fetching device coordinates</div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: "#2C5470" }}>Acquiring GPS…</div>
+                          <div style={{ fontSize: 12, color: "#5E554A", marginTop: 2 }}>Fetching device coordinates</div>
                         </div>
                       </div>
                     ) : gpsError ? (
@@ -1004,15 +1001,15 @@ const StaffAttendance = () => {
                           alignItems: "flex-start",
                           gap: 10,
                           padding: "14px 16px",
-                          background: "#fef2f2",
-                          border: "1px solid #fecaca",
+                          background: "#F8E6DF",
+                          border: "1px solid #EBC9BC",
                           borderRadius: RADIUS_SM,
                         }}
                       >
-                        <MapPin size={17} color="#ef4444" style={{ marginTop: 2, flexShrink: 0 }} />
+                        <MapPin size={17} color="#9C3424" style={{ marginTop: 2, flexShrink: 0 }} />
                         <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: "#dc2626" }}>GPS Unavailable</div>
-                          <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>Allow location in browser settings.</div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: "#9C3424" }}>GPS Unavailable</div>
+                          <div style={{ fontSize: 12, color: "#5E554A", marginTop: 2 }}>Allow location in browser settings.</div>
                         </div>
                       </div>
                     ) : (
@@ -1026,13 +1023,13 @@ const StaffAttendance = () => {
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                           <MapPin size={15} color={GREEN} />
-                          <span style={{ fontSize: 14, fontWeight: 700, color: "#065f46" }}>Location Acquired</span>
+                          <span style={{ fontSize: 14, fontWeight: 700, color: "#16301F" }}>Location Acquired</span>
                         </div>
                         <div style={{ fontSize: 12, color: TEXT_SECOND, fontFamily: "monospace", marginBottom: 6 }}>
                           {location.latitude?.toFixed(6)}, {location.longitude?.toFixed(6)}
                         </div>
                         {addressLoading && (
-                          <div style={{ fontSize: 12, color: "#3b82f6", display: "flex", alignItems: "center", gap: 5 }}>
+                          <div style={{ fontSize: 12, color: "#2C5470", display: "flex", alignItems: "center", gap: 5 }}>
                             <RefreshCw size={11} className="animate-spin" /> Resolving address…
                           </div>
                         )}
@@ -1197,7 +1194,7 @@ const StaffAttendance = () => {
                 borderRadius: 10,
                 overflow: "hidden",
                 border: `1px solid ${BORDER}`,
-                background: "#111827",
+                background: "#1E1A16",
                 aspectRatio: "16/9",
                 position: "relative",
                 display: "flex",
@@ -1227,7 +1224,6 @@ const StaffAttendance = () => {
                       display: "flex",
                       alignItems: "center",
                       gap: 5,
-                      textTransform: "uppercase",
                       letterSpacing: "0.05em",
                     }}
                   >
@@ -1265,8 +1261,8 @@ const StaffAttendance = () => {
                     />
                   ) : (
                     <>
-                      <Video size={32} color="#4b5563" />
-                      <p style={{ fontSize: 13, color: "#9ca3af" }}>{cameraError || "Upload a photo as proof of presence"}</p>
+                      <Video size={32} color="#5E554A" />
+                      <p style={{ fontSize: 13, color: "#6B6155" }}>{cameraError || "Upload a photo as proof of presence"}</p>
                     </>
                   )}
                   <label
@@ -1329,10 +1325,10 @@ const StaffAttendance = () => {
 
 /* ── Log row ── */
 const LogRow = ({ log, fmtTime, fmtDate }) => {
-  const GREEN      = "#10b981";
-  const BORDER     = "#e5e7eb";
-  const TEXT_PRIMARY = "#111827";
-  const TEXT_SECOND  = "#6b7280";
+  const GREEN      = "#2A4F3A";
+  const BORDER     = "#E3D9C6";
+  const TEXT_PRIMARY = "#1E1A16";
+  const TEXT_SECOND  = "#5E554A";
   const isActive   = !log.clock_out_time;
   const label      =
     log.booking_label && log.booking_label !== "General"
@@ -1359,8 +1355,8 @@ const LogRow = ({ log, fmtTime, fmtDate }) => {
             width: 9,
             height: 9,
             borderRadius: "50%",
-            background: isActive ? GREEN : "#d1d5db",
-            boxShadow: isActive ? `0 0 0 3px rgba(16,185,129,0.18)` : "none",
+            background: isActive ? GREEN : "#D8CCB6",
+            boxShadow: isActive ? `0 0 0 3px rgba(31,61,44,0.18)` : "none",
             flexShrink: 0,
           }}
         />
@@ -1379,12 +1375,12 @@ const LogRow = ({ log, fmtTime, fmtDate }) => {
       <div style={{ textAlign: "right", flexShrink: 0 }}>
         {isActive ? (
           <>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "#f59e0b" }}>In Progress</div>
-            <div style={{ fontSize: 11, color: "#f59e0b", marginTop: 2 }}>Active</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: "#B7791F" }}>In Progress</div>
+            <div style={{ fontSize: 11, color: "#B7791F", marginTop: 2 }}>Active</div>
           </>
         ) : (
           <>
-            <div style={{ fontSize: 15, fontWeight: 800, color: GREEN }}>{log.total_hours} hrs</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: GREEN }}>{log.total_hours} hrs</div>
             <div style={{ fontSize: 12, color: TEXT_SECOND, marginTop: 2 }}>Out: {fmtTime(log.clock_out_time)}</div>
           </>
         )}

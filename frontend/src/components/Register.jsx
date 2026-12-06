@@ -1,19 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Lock, Mail, AlertCircle, CheckCircle2, UserCircle, Leaf } from 'lucide-react';
-import { useBusiness } from '../services/business';
+import { AlertCircle } from 'lucide-react';
+import AuthShell from './AuthShell';
 import { API_BASE_URL as API_ROOT } from '../config';
 
-
-function BrandLink() {
-  const { name } = useBusiness();
-  return (
-    <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, marginBottom: 28, color: '#0f172a', fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
-      <span style={{ width: 32, height: 32, borderRadius: 10, background: '#10b981', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><Leaf size={17} /></span>
-      {name}
-    </Link>
-  );
-}
 
 export default function Register() {
   const navigate = useNavigate();
@@ -67,7 +57,7 @@ export default function Register() {
 
       if (response.status === 201) {
         // Registration successful! Redirect to login page
-        navigate('/login', { state: { message: 'Registration successful! Please sign in.' } });
+        navigate('/login', { state: { message: 'Your account is ready. Sign in to continue.' } });
       } else {
         // Server returned validation errors
         const errorMsg = data.username ? `Username: ${data.username[0]}` :
@@ -85,155 +75,54 @@ export default function Register() {
   };
 
   return (
-    <div style={{ display: 'flex', minHeight: '100dvh', width: '100%', fontFamily: "'Inter', sans-serif" }}>
-      
-      {/* Left Side: Form Area */}
-      <div style={{ flex: 1, backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: 'clamp(20px, 5vw, 40px)' }}>
-        <div style={{ width: '100%', maxWidth: '400px' }}>
-          {/* Way back to the site (on phones the photo panel with the branding is hidden) */}
-          <BrandLink />
-          <div style={{ marginBottom: '32px', textAlign: 'left' }}>
-            <h1 style={{ color: '#1e293b', fontSize: '32px', fontWeight: '800', margin: '0 0 8px 0' }}>Create Account</h1>
-            <p style={{ color: '#64748b', fontSize: '16px', margin: 0 }}>Join Garden Design Studio today</p>
-          </div>
+    <AuthShell title="Create your account"
+      intro="Free, and it keeps your designs, bookings and orders together. It takes about a minute.">
+      {error && (
+        <div className="ui-notice ui-notice-danger" role="alert"><AlertCircle size={18} aria-hidden="true" /><span>{error}</span></div>
+      )}
 
-          {error && (
-            <div style={{ backgroundColor: '#fef2f2', border: '1px solid #f87171', color: '#b91c1c', padding: '12px 16px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', fontSize: '14px', fontWeight: '500' }}>
-              <AlertCircle size={18} />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            
-            {/* Username Input */}
-            <div style={{ position: 'relative' }}>
-              <User size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-              <input
-                type="text"
-                name="username"
-                placeholder="Username"
-                value={formData.username}
-                onChange={handleChange}
-                required
-                style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-              />
-            </div>
-
-            {/* First Name & Last Name (side by side) */}
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <div style={{ position: 'relative', flex: 1 }}>
-                <UserCircle size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-                <input
-                  type="text"
-                  name="firstName"
-                  placeholder="First Name"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  required
-                  style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                  onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                />
-              </div>
-              <div style={{ position: 'relative', flex: 1 }}>
-                <UserCircle size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-                <input
-                  type="text"
-                  name="lastName"
-                  placeholder="Last Name"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  required
-                  style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                  onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                  onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-                />
-              </div>
-            </div>
-
-            {/* Email Input */}
-            <div style={{ position: 'relative' }}>
-              <Mail size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-              <input
-                type="email"
-                name="email"
-                placeholder="Email Address"
-                value={formData.email}
-                onChange={handleChange}
-                required
-                style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-              />
-            </div>
-
-            {/* Password Input */}
-            <div style={{ position: 'relative' }}>
-              <Lock size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-              <input
-                type="password"
-                name="password"
-                placeholder="Password"
-                value={formData.password}
-                onChange={handleChange}
-                required
-                style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-              />
-            </div>
-
-            {/* Confirm Password Input */}
-            <div style={{ position: 'relative' }}>
-              <CheckCircle2 size={20} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '16px', transform: 'translateY(-50%)' }} />
-              <input
-                type="password"
-                name="confirmPassword"
-                placeholder="Confirm Password"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-                style={{ width: '100%', padding: '14px 16px 14px 48px', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: '#ffffff', color: '#1e293b', fontSize: '15px', outline: 'none', transition: 'border-color 0.2s', boxSizing: 'border-box' }}
-                onFocus={(e) => e.target.style.borderColor = '#10b981'}
-                onBlur={(e) => e.target.style.borderColor = '#e2e8f0'}
-              />
-            </div>
-
-            {/* Data Privacy Act: consent before any account exists (the server records it) */}
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', fontSize: '14px', color: '#475569', lineHeight: 1.5, cursor: 'pointer' }}>
-              <input type="checkbox" checked={acceptPrivacy} onChange={(e) => setAcceptPrivacy(e.target.checked)} required
-                style={{ width: '18px', height: '18px', marginTop: '2px', accentColor: '#10b981', flexShrink: 0 }} />
-              <span>I have read the <Link to="/privacy" target="_blank" style={{ color: '#059669', fontWeight: 600 }}>Privacy Notice</Link> and agree to the collection and use of my information as described there.</span>
-            </label>
-
-            <button 
-              type="submit" 
-              disabled={loading}
-              style={{ width: '100%', padding: '16px', backgroundColor: '#10b981', color: 'white', border: 'none', borderRadius: '8px', fontSize: '16px', fontWeight: '700', cursor: 'pointer', transition: 'background-color 0.2s', marginTop: '8px', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.2)' }}
-              onMouseEnter={(e) => e.target.style.backgroundColor = '#059669'}
-              onMouseLeave={(e) => e.target.style.backgroundColor = '#10b981'}
-            >
-              {loading ? 'Creating account...' : 'Sign Up'}
-            </button>
-          </form>
-
-          <div style={{ marginTop: '32px', textAlign: 'center' }}>
-            <p style={{ color: '#64748b', fontSize: '15px', margin: 0 }}>
-              Already have an account?{' '}
-              <Link to="/login" style={{ color: '#10b981', textDecoration: 'none', fontWeight: '600' }} onMouseEnter={(e) => e.target.style.textDecoration = 'underline'} onMouseLeave={(e) => e.target.style.textDecoration = 'none'}>Sign in here</Link>
-            </p>
-          </div>
-
+      <form onSubmit={handleSubmit}>
+        <div className="au-names">
+          <div className="ui-field">
+            <label htmlFor="reg-first" className="ui-label">First name</label>
+          <input id="reg-first" className="ui-input" type="text" name="firstName" value={formData.firstName} onChange={handleChange} required autoComplete="given-name" />
         </div>
-      </div>
+        <div className="ui-field">
+          <label htmlFor="reg-last" className="ui-label">Last name</label>
+          <input id="reg-last" className="ui-input" type="text" name="lastName" value={formData.lastName} onChange={handleChange} required autoComplete="family-name" />
+        </div>
+        </div>
+        <div className="ui-field">
+          <label htmlFor="reg-username" className="ui-label">Username</label>
+          <input id="reg-username" className="ui-input" type="text" name="username" value={formData.username} onChange={handleChange} required autoComplete="username" autoCapitalize="none" spellCheck={false} aria-describedby="reg-username-hint" />
+          <p id="reg-username-hint" className="ui-hint">You'll use this to sign in.</p>
+        </div>
+        <div className="ui-field">
+          <label htmlFor="reg-email" className="ui-label">Email</label>
+          <input id="reg-email" className="ui-input" type="email" name="email" value={formData.email} onChange={handleChange} required autoComplete="email" spellCheck={false} />
+        </div>
+        <div className="ui-field">
+          <label htmlFor="reg-password" className="ui-label">Password</label>
+          <input id="reg-password" className="ui-input" type="password" name="password" value={formData.password} onChange={handleChange} required autoComplete="new-password" aria-describedby="reg-password-hint" />
+          <p id="reg-password-hint" className="ui-hint">At least 8 characters, not all numbers, and not a common password.</p>
+        </div>
+        <div className="ui-field">
+          <label htmlFor="reg-confirm" className="ui-label">Type the password again</label>
+          <input id="reg-confirm" className="ui-input" type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required autoComplete="new-password" />
+        </div>
 
-      {/* Right Side: Hero Image */}
-      <div style={{ flex: 1, backgroundImage: 'url(/hero-bg.webp)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#f1f5f9', display: window.innerWidth > 768 ? 'block' : 'none' }}>
-      </div>
+        {/* Data Privacy Act: consent before any account exists (the server records it) */}
+        <label className="au-check" style={{ margin: '4px 0 24px' }}>
+          <input type="checkbox" className="ui-check" checked={acceptPrivacy} onChange={(e) => setAcceptPrivacy(e.target.checked)} required />
+          <span>I have read the <Link to="/privacy" target="_blank" className="au-link">Privacy Notice</Link> and agree to the collection and use of my information as described there.</span>
+        </label>
 
-    </div>
+        <button type="submit" disabled={loading} className="ui-btn ui-btn-primary ui-btn-lg ui-btn-block">
+          {loading ? 'Creating your account…' : 'Create account'}
+        </button>
+      </form>
+
+      <p className="au-alt">Already have an account? <Link to="/login" className="au-link">Sign in</Link></p>
+    </AuthShell>
   );
 }

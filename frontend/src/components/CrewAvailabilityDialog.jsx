@@ -69,51 +69,51 @@ export default function CrewAvailabilityDialog({ api, headers, crew, toast, onCl
   return (
     <ConfirmDialog open title={`${crew.name}: availability`} cancelLabel="Close" onCancel={onClose}>
       <section>
-        <p className="m-0 mb-1.5 text-[13px] font-bold text-slate-600">Works on {savingDays && <Loader2 size={12} className="inline animate-spin" />}</p>
+        <p className="m-0 mb-1.5 text-[13px] font-bold text-ink-2">Works on {savingDays && <Loader2 size={12} className="inline animate-spin" />}</p>
         <div className="flex flex-wrap gap-1" role="group" aria-label="Work days">
           {WEEKDAYS.map((label, i) => {
             const on = days.includes(i);
             return (
               <button key={label} type="button" aria-pressed={on} disabled={savingDays || (on && days.length === 1)}
                 onClick={() => saveDays(on ? days.filter(d => d !== i) : [...days, i].sort())}
-                className={`w-11 h-9 rounded-lg border text-xs font-bold cursor-pointer disabled:cursor-not-allowed ${on ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-slate-500'}`}>
+                className={`w-11 h-9 rounded-control border text-xs font-bold cursor-pointer disabled:cursor-not-allowed ${on ? 'bg-accent border-accent text-white' : 'bg-surface border-line-input text-ink-muted'}`}>
                 {label}
               </button>
             );
           })}
         </div>
-        <p className="m-0 mt-1 text-xs text-slate-500">A job on another day shows as a rest-day warning. It is never blocked.</p>
+        <p className="m-0 mt-1 text-xs text-ink-muted">A job on another day shows as a rest-day warning. It is never blocked.</p>
       </section>
 
       <section className="mt-4">
-        <p className="m-0 mb-1.5 text-[13px] font-bold text-slate-600">Days off ahead</p>
-        {!entries ? <p className="m-0 text-sm text-slate-500">Loading…</p> : !entries.length ? (
-          <p className="m-0 text-sm text-slate-500">None marked.</p>
+        <p className="m-0 mb-1.5 text-[13px] font-bold text-ink-2">Days off ahead</p>
+        {!entries ? <p className="m-0 text-sm text-ink-muted">Loading…</p> : !entries.length ? (
+          <p className="m-0 text-sm text-ink-muted">None marked.</p>
         ) : (
-          <ul className="m-0 p-0 list-none divide-y divide-slate-100 border border-slate-200 rounded-xl">
+          <ul className="m-0 p-0 list-none divide-y divide-line border border-line-2 rounded-control">
             {entries.map(e => (
               <li key={e.id} className="px-3 py-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <CalendarX2 size={15} className="text-slate-400 shrink-0" />
+                  <CalendarX2 size={15} className="text-ink-subtle shrink-0" />
                   <span className="flex-1 min-w-0">
-                    <b className="text-slate-800">{e.label}</b>
-                    {e.note && <span className="text-slate-500"> · {e.note}</span>}
-                    <span className="block text-xs text-slate-400">{e.by_office ? `Marked by ${e.created_by_name}` : 'Marked by them'}</span>
+                    <b className="text-ink">{e.label}</b>
+                    {e.note && <span className="text-ink-muted"> · {e.note}</span>}
+                    <span className="block text-xs text-ink-subtle">{e.by_office ? `Marked by ${e.created_by_name}` : 'Marked by them'}</span>
                   </span>
                   {cancelling?.id !== e.id && (
                     <button type="button" onClick={() => setCancelling({ id: e.id, reason: '' })}
-                      className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-red-600 cursor-pointer hover:bg-red-50">Cancel</button>
+                      className="h-8 px-2.5 rounded-control border border-line-2 bg-surface text-xs font-bold text-danger cursor-pointer hover:bg-danger-bg">Cancel</button>
                   )}
                 </div>
                 {cancelling?.id === e.id && (
                   <div className="mt-2 flex gap-2">
                     <input autoFocus aria-label="Why cancel" value={cancelling.reason} maxLength={200} disabled={busy}
                       onChange={(ev) => setCancelling({ ...cancelling, reason: ev.target.value })} placeholder={`Why? ${crew.name} is told`}
-                      className="flex-1 min-w-0 h-9 rounded-lg border border-slate-300 px-2 text-sm" />
+                      className="flex-1 min-w-0 h-9 rounded-control border border-line-input px-2 text-sm" />
                     <button type="button" onClick={cancel} disabled={busy || !cancelling.reason.trim()}
-                      className="h-9 px-3 rounded-lg bg-red-600 text-white text-xs font-bold border-none cursor-pointer disabled:opacity-40">Cancel days</button>
+                      className="h-9 px-3 rounded-control bg-danger text-white text-xs font-bold border-none cursor-pointer disabled:opacity-40">Cancel days</button>
                     <button type="button" onClick={() => setCancelling(null)} disabled={busy}
-                      className="h-9 px-2 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer">Keep</button>
+                      className="h-9 px-2 rounded-control bg-surface border border-line-2 text-xs font-bold text-ink-2 cursor-pointer">Keep</button>
                   </div>
                 )}
               </li>
@@ -122,8 +122,8 @@ export default function CrewAvailabilityDialog({ api, headers, crew, toast, onCl
         )}
       </section>
 
-      <section className="mt-4 pt-4 border-t border-slate-100">
-        <p className="m-0 mb-2 text-[13px] font-bold text-slate-600">Mark {crew.name} unavailable</p>
+      <section className="mt-4 pt-4 border-t border-line">
+        <p className="m-0 mb-2 text-[13px] font-bold text-ink-2">Mark {crew.name} unavailable</p>
         <TimeOffForm api={api} headers={headers} crewId={crew.id} crewName={crew.name} onSaved={saved} />
       </section>
     </ConfirmDialog>

@@ -442,7 +442,7 @@ function flatUV(geo, w, l) {   // a lot-sized plane's UVs from its own positions
 let grassNormal = null;   // the Studio's grass detail map (shared; loads once, fills in when ready)
 function grassNormalMap() {
   if (!grassNormal) {
-    grassNormal = new THREE.TextureLoader().load('/textures/grass_normal.jpg');
+    grassNormal = new THREE.TextureLoader().load('/textures/grass_normal.webp');
     grassNormal.colorSpace = THREE.NoColorSpace;
     grassNormal.wrapS = grassNormal.wrapT = THREE.RepeatWrapping;
   }

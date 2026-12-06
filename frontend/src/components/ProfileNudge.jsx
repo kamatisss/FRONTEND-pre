@@ -29,22 +29,22 @@ export default function ProfileNudge() {
   };
 
   return (
-    <section className="relative rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5" aria-labelledby="profile-nudge-title">
+    <section className="relative rounded-card border border-sage-soft bg-sage-wash/60 p-4 sm:p-5" aria-labelledby="profile-nudge-title">
       <button type="button" onClick={dismiss} aria-label="Hide this"
-        className="absolute top-2 right-2 w-9 h-9 rounded-lg border-none bg-transparent text-slate-400 hover:text-slate-700 hover:bg-white/70 cursor-pointer inline-flex items-center justify-center">
+        className="absolute top-2 right-2 w-9 h-9 rounded-control border-none bg-transparent text-ink-subtle hover:text-ink-2 hover:bg-surface/70 cursor-pointer inline-flex items-center justify-center">
         <X size={16} />
       </button>
-      <h2 id="profile-nudge-title" className="m-0 pr-8 text-base font-extrabold text-slate-900">Finish your account</h2>
-      <p className="m-0 mt-0.5 text-sm text-slate-600">We fill these in for you every time you order plants or book a service.</p>
+      <h2 id="profile-nudge-title" className="m-0 pr-8 text-base font-bold text-ink">Finish your account</h2>
+      <p className="m-0 mt-0.5 text-sm text-ink-muted">We fill these in for you every time you order plants or book a service.</p>
       <ul className="m-0 mt-3 pl-0 list-none flex flex-col gap-2">
         {steps.map(s => (
           <li key={s.text}>
             {s.done ? (
-              <span className="flex items-center gap-2 text-sm text-slate-500 line-through"><CheckCircle2 size={18} className="text-emerald-600 shrink-0" /> {s.text}</span>
+              <span className="flex items-center gap-2 text-sm text-ink-muted line-through"><CheckCircle2 size={18} className="text-accent shrink-0" /> {s.text}</span>
             ) : (
-              <Link to={s.to} className="flex items-center gap-2 text-sm no-underline text-slate-800 hover:text-emerald-800 min-h-[32px]">
-                <Circle size={18} className="text-slate-300 shrink-0" />
-                <span><b>{s.text}</b> <span className="text-slate-500">{s.why}</span></span>
+              <Link to={s.to} className="flex items-center gap-2 text-sm no-underline text-ink hover:text-accent min-h-[32px]">
+                <Circle size={18} className="text-line-2 shrink-0" />
+                <span><b>{s.text}</b> <span className="text-ink-muted">{s.why}</span></span>
               </Link>
             )}
           </li>

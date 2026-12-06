@@ -18,12 +18,12 @@ const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
 
 // A pin; with a number (stop order) the number sits in the head instead of the white dot
-const pinIcon = (color = '#059669', number = null) => L.divIcon({
+const pinIcon = (color = '#1F3D2C', number = null) => L.divIcon({
   className: '',
   html: `<svg width="30" height="42" viewBox="0 0 30 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="M15 41s13-14.1 13-25A13 13 0 0 0 2 16c0 10.9 13 25 13 25z" fill="${color}" stroke="#ffffff" stroke-width="2.5"/>
     ${number == null ? '<circle cx="15" cy="16" r="5" fill="#ffffff"/>'
-    : `<circle cx="15" cy="16" r="8.5" fill="#ffffff"/><text x="15" y="20.5" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="800" fill="${color}">${Number(number)}</text>`}</svg>`,
+    : `<circle cx="15" cy="16" r="8.5" fill="#ffffff"/><text x="15" y="20.5" text-anchor="middle" font-family="Instrument Sans,system-ui,sans-serif" font-size="12" font-weight="800" fill="${color}">${Number(number)}</text>`}</svg>`,
   iconSize: [30, 42],
   iconAnchor: [15, 41],
   popupAnchor: [0, -36],
@@ -98,7 +98,7 @@ export default function PinMap({ center, value, onChange, height = 260, readOnly
     // The suggested order as a dashed line under the pins
     const line = (path || []).filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
     if (line.length > 1) {
-      L.polyline(line.map(p => [p.lat, p.lng]), { color: '#0f172a', weight: 3, opacity: 0.55, dashArray: '6 8' }).addTo(layer);
+      L.polyline(line.map(p => [p.lat, p.lng]), { color: '#1E1A16', weight: 3, opacity: 0.55, dashArray: '6 8' }).addTo(layer);
     }
     pts.forEach(m => {
       const mk = L.marker([m.lat, m.lng], { icon: pinIcon(m.color, m.number), title: m.label || '' });
@@ -124,8 +124,8 @@ export default function PinMap({ center, value, onChange, height = 260, readOnly
     const ll = [me.lat, me.lng], radius = Math.max(5, Math.min(me.accuracy || 0, 500));
     if (!meRef.current) {
       meRef.current = {
-        ring: L.circle(ll, { radius, color: '#2563eb', weight: 1, fillColor: '#3b82f6', fillOpacity: 0.12, interactive: false }).addTo(map),
-        dot: L.circleMarker(ll, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+        ring: L.circle(ll, { radius, color: '#2C5470', weight: 1, fillColor: '#2C5470', fillOpacity: 0.12, interactive: false }).addTo(map),
+        dot: L.circleMarker(ll, { radius: 8, color: '#ffffff', weight: 3, fillColor: '#2C5470', fillOpacity: 1 })
           .bindTooltip('You', { direction: 'top' }).addTo(map),
       };
     } else {
@@ -141,7 +141,7 @@ export default function PinMap({ center, value, onChange, height = 260, readOnly
     layer.clearLayers();
     const pts = circles.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng));
     pts.forEach(c => {
-      const mk = L.circleMarker([c.lat, c.lng], { radius: c.radius, color: '#ffffff', weight: 2, fillColor: c.color || '#059669', fillOpacity: 0.7 });
+      const mk = L.circleMarker([c.lat, c.lng], { radius: c.radius, color: '#ffffff', weight: 2, fillColor: c.color || '#1F3D2C', fillOpacity: 0.7 });
       if (c.label) mk.bindTooltip(c.label, { direction: 'top' });
       mk.addTo(layer);
     });
@@ -151,6 +151,6 @@ export default function PinMap({ center, value, onChange, height = 260, readOnly
 
   return (
     <div ref={boxRef} role="application" aria-label={ariaLabel}
-      style={{ height, width: '100%', borderRadius: 12, overflow: 'hidden', border: '1px solid #E2E8F0', zIndex: 0, position: 'relative' }} />
+      style={{ height, width: '100%', borderRadius: 12, overflow: 'hidden', border: '1px solid #E3D9C6', zIndex: 0, position: 'relative' }} />
   );
 }

@@ -14,10 +14,11 @@ import { normalizePhMobile } from '../services/checkout';
 import MyAddresses from './MyAddresses';
 
 import { setCachedMe } from '../services/me';
-const input = 'w-full h-11 px-3 rounded-xl border border-slate-200 bg-white text-[15px] text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 disabled:bg-slate-50 disabled:text-slate-500';
-const label = 'block text-sm font-semibold text-slate-700 mb-1.5';
-const card = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm';
-const primary = 'inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+import { ask } from './ui/dialogs';
+const input = 'w-full h-11 px-3 rounded-card border border-line bg-surface text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-sage disabled:bg-canvas disabled:text-ink-muted';
+const label = 'block text-sm font-semibold text-ink-2 mb-1.5';
+const card = 'rounded-card border border-line bg-surface p-4 sm:p-6 shadow-sm';
+const primary = 'inline-flex items-center justify-center gap-2 h-11 px-5 rounded-card border-none bg-accent hover:bg-accent-hover text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const ROLE_TEXT = { customer: 'Customer', crew: 'Field crew', office: 'Office', owner: 'Owner' };
 // What the details are for, by role: customers get them filled in for them; staff are reached by them
 const PROFILE_TEXT = {
@@ -34,10 +35,10 @@ const PROFILE_TEXT = {
 function Field({ id, text, hint, error, required, children }) {
   return (
     <div>
-      <label className={label} htmlFor={id}>{text}{required && <span className="text-red-600" aria-hidden="true"> *</span>}</label>
+      <label className={label} htmlFor={id}>{text}{required && <span className="text-danger" aria-hidden="true"> *</span>}</label>
       {children}
-      {hint && !error && <p id={`${id}-hint`} className="m-0 mt-1 text-xs text-slate-500">{hint}</p>}
-      {error && <p id={`${id}-err`} className="m-0 mt-1 text-xs font-semibold text-red-700">{error}</p>}
+      {hint && !error && <p id={`${id}-hint`} className="m-0 mt-1 text-xs text-ink-muted">{hint}</p>}
+      {error && <p id={`${id}-err`} className="m-0 mt-1 text-xs font-semibold text-danger">{error}</p>}
     </div>
   );
 }
@@ -47,10 +48,10 @@ function PasswordInput({ id, value, onChange, autoComplete, error, hint }) {
   const [shown, setShown] = useState(false);
   return (
     <div className="relative">
-      <input id={id} type={shown ? 'text' : 'password'} className={`${input} pr-12 ${error ? 'border-red-400' : ''}`} value={value}
+      <input id={id} type={shown ? 'text' : 'password'} className={`${input} pr-12 ${error ? 'border-danger-border' : ''}`} value={value}
         onChange={onChange} autoComplete={autoComplete} required aria-invalid={!!error || undefined} aria-describedby={describe(id, hint, error)} />
       <button type="button" onClick={() => setShown(s => !s)} aria-label={shown ? 'Hide password' : 'Show password'}
-        className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg border-none bg-transparent text-slate-400 hover:text-slate-700 cursor-pointer inline-flex items-center justify-center">
+        className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-control border-none bg-transparent text-ink-subtle hover:text-ink-2 cursor-pointer inline-flex items-center justify-center">
         {shown ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
@@ -83,12 +84,12 @@ function ProfileTab({ me, onSaved }) {
   return (
     <form onSubmit={save} className={`${card} flex flex-col gap-4`} noValidate>
       <div>
-        <h2 className="m-0 text-lg font-extrabold text-slate-900">Your details</h2>
-        <p className="m-0 mt-0.5 text-sm text-slate-500">{(PROFILE_TEXT[me.role] || PROFILE_TEXT.customer).intro}</p>
+        <h2 className="m-0 text-lg font-bold text-ink">Your details</h2>
+        <p className="m-0 mt-0.5 text-sm text-ink-muted">{(PROFILE_TEXT[me.role] || PROFILE_TEXT.customer).intro}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field id="me-first" text="First name" required error={errors.first_name}>
-          <input id="me-first" className={`${input} ${errors.first_name ? 'border-red-400' : ''}`} value={form.first_name} onChange={set('first_name')}
+          <input id="me-first" className={`${input} ${errors.first_name ? 'border-danger-border' : ''}`} value={form.first_name} onChange={set('first_name')}
             maxLength={150} autoComplete="given-name" aria-invalid={!!errors.first_name || undefined} aria-describedby={describe('me-first', null, errors.first_name)} />
         </Field>
         <Field id="me-last" text="Last name" error={errors.last_name}>
@@ -97,7 +98,7 @@ function ProfileTab({ me, onSaved }) {
       </div>
       <Field id="me-phone" text="Mobile number" error={errors.phone}
         hint={(PROFILE_TEXT[me.role] || PROFILE_TEXT.customer).phone}>
-        <input id="me-phone" type="tel" inputMode="tel" className={`${input} sm:max-w-xs ${errors.phone ? 'border-red-400' : ''}`} value={form.phone}
+        <input id="me-phone" type="tel" inputMode="tel" className={`${input} sm:max-w-xs ${errors.phone ? 'border-danger-border' : ''}`} value={form.phone}
           onChange={set('phone')} placeholder="09171234567" maxLength={20} autoComplete="tel"
           aria-invalid={!!errors.phone || undefined} aria-describedby={describe('me-phone', 'x', errors.phone)} />
       </Field>
@@ -109,9 +110,9 @@ function ProfileTab({ me, onSaved }) {
           <input id="me-username" className={input} value={me.username} disabled aria-describedby="me-username-hint" />
         </Field>
       </div>
-      {errors._ && <p className="m-0 text-sm font-semibold text-red-700" role="alert">{errors._}</p>}
-      <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
-        {dirty && !busy && <span className="mr-auto text-xs text-slate-400">Unsaved changes</span>}
+      {errors._ && <p className="m-0 text-sm font-semibold text-danger" role="alert">{errors._}</p>}
+      <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
+        {dirty && !busy && <span className="mr-auto text-xs text-ink-subtle">Unsaved changes</span>}
         <button type="submit" className={primary} disabled={!dirty || busy}>
           {busy && <Loader2 size={16} className="animate-spin" />} {busy ? 'Saving…' : 'Save changes'}
         </button>
@@ -144,10 +145,10 @@ function PasswordCard({ onDone }) {
   return (
     <form onSubmit={submit} className={`${card} flex flex-col gap-4`} noValidate>
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0"><KeyRound size={18} /></span>
+        <span className="w-10 h-10 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center shrink-0"><KeyRound size={18} /></span>
         <div>
-          <h2 className="m-0 text-lg font-extrabold text-slate-900">Change password</h2>
-          <p className="m-0 mt-0.5 text-sm text-slate-500">At least 8 characters, not only numbers, and not a common password.</p>
+          <h2 className="m-0 text-lg font-bold text-ink">Change password</h2>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">At least 8 characters, not only numbers, and not a common password.</p>
         </div>
       </div>
       <Field id="pw-current" text="Current password" required error={errors.current}>
@@ -161,8 +162,8 @@ function PasswordCard({ onDone }) {
           <PasswordInput id="pw-again" value={form.again} onChange={set('again')} autoComplete="new-password" error={errors.again} />
         </Field>
       </div>
-      {errors._ && <p className="m-0 text-sm font-semibold text-red-700" role="alert">{errors._}</p>}
-      <div className="flex justify-end pt-2 border-t border-slate-100">
+      {errors._ && <p className="m-0 text-sm font-semibold text-danger" role="alert">{errors._}</p>}
+      <div className="flex justify-end pt-2 border-t border-line">
         <button type="submit" className={primary} disabled={busy || !form.current || !form.next || !form.again}>
           {busy && <Loader2 size={16} className="animate-spin" />} {busy ? 'Saving…' : 'Change password'}
         </button>
@@ -176,7 +177,7 @@ function SessionsCard({ me, onDone }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const run = async () => {
-    if (!window.confirm('Sign out of your account on every other phone, tablet and computer? You stay signed in here.')) return;
+    if (!(await ask({ title: 'Sign out everywhere else?', text: 'You will be signed out on every other phone, tablet and computer. You stay signed in here.', confirmLabel: 'Sign out other devices' }))) return;
     setBusy(true); setError('');
     try {
       const res = await signOutEverywhere();
@@ -191,19 +192,19 @@ function SessionsCard({ me, onDone }) {
   return (
     <section className={`${card} flex flex-col gap-4`} aria-labelledby="se-title">
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0"><LogOut size={18} /></span>
+        <span className="w-10 h-10 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center shrink-0"><LogOut size={18} /></span>
         <div className="min-w-0">
-          <h2 id="se-title" className="m-0 text-lg font-extrabold text-slate-900">Signed-in devices</h2>
-          <p className="m-0 mt-0.5 text-sm text-slate-500">
+          <h2 id="se-title" className="m-0 text-lg font-bold text-ink">Signed-in devices</h2>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">
             Lost a phone, or signed in on a shared computer? Sign out everywhere else at once. You stay signed in here.
-            {last && <span className="block mt-1 text-xs text-slate-400">Last done {last}.</span>}
+            {last && <span className="block mt-1 text-xs text-ink-subtle">Last done {last}.</span>}
           </p>
         </div>
       </div>
-      {error && <p className="m-0 text-sm font-semibold text-red-700" role="alert">{error}</p>}
-      <div className="flex justify-end pt-2 border-t border-slate-100">
+      {error && <p className="m-0 text-sm font-semibold text-danger" role="alert">{error}</p>}
+      <div className="flex justify-end pt-2 border-t border-line">
         <button type="button" onClick={run} disabled={busy}
-          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold cursor-pointer hover:bg-slate-50 disabled:opacity-60">
+          className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-card border border-line-2 bg-surface text-ink font-bold cursor-pointer hover:bg-canvas disabled:opacity-60">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />} Sign out everywhere else
         </button>
       </div>
@@ -232,25 +233,25 @@ function EmailCard({ me, onDone }) {
   return (
     <form onSubmit={submit} className={`${card} flex flex-col gap-4`} noValidate>
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0"><Mail size={18} /></span>
+        <span className="w-10 h-10 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center shrink-0"><Mail size={18} /></span>
         <div className="min-w-0">
-          <h2 className="m-0 text-lg font-extrabold text-slate-900">Change email</h2>
-          <p className="m-0 mt-0.5 text-sm text-slate-500 break-words">
-            Now: <b className="text-slate-700">{me.email || 'none'}</b>. Receipts and password-reset links go to this address.
+          <h2 className="m-0 text-lg font-bold text-ink">Change email</h2>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted break-words">
+            Now: <b className="text-ink-2">{me.email || 'none'}</b>. Receipts and password-reset links go to this address.
           </p>
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Field id="em-new" text="New email" required error={errors.email}>
-          <input id="em-new" type="email" className={`${input} ${errors.email ? 'border-red-400' : ''}`} value={form.email} onChange={set('email')}
+          <input id="em-new" type="email" className={`${input} ${errors.email ? 'border-danger-border' : ''}`} value={form.email} onChange={set('email')}
             autoComplete="email" inputMode="email" aria-invalid={!!errors.email || undefined} aria-describedby={describe('em-new', null, errors.email)} />
         </Field>
         <Field id="em-pw" text="Your password" required error={errors.password}>
           <PasswordInput id="em-pw" value={form.password} onChange={set('password')} autoComplete="current-password" error={errors.password} />
         </Field>
       </div>
-      {errors._ && <p className="m-0 text-sm font-semibold text-red-700" role="alert">{errors._}</p>}
-      <div className="flex justify-end pt-2 border-t border-slate-100">
+      {errors._ && <p className="m-0 text-sm font-semibold text-danger" role="alert">{errors._}</p>}
+      <div className="flex justify-end pt-2 border-t border-line">
         <button type="submit" className={primary} disabled={busy || !form.email.trim() || !form.password}>
           {busy && <Loader2 size={16} className="animate-spin" />} {busy ? 'Saving…' : 'Change email'}
         </button>
@@ -304,29 +305,29 @@ function PrivacyTab({ me }) {
     setBusy('');
   };
 
-  if (failed) return <p className={`${card} m-0 text-slate-600`} role="alert">{failed}.</p>;
-  if (!info) return <div className="py-10 flex justify-center text-slate-400"><Loader2 className="animate-spin" /></div>;
+  if (failed) return <p className={`${card} m-0 text-ink-muted`} role="alert">{failed}.</p>;
+  if (!info) return <div className="py-10 flex justify-center text-ink-subtle"><Loader2 className="animate-spin" /></div>;
   const word = info.confirm_word;
 
   return (
     <>
       <section className={`${card} flex flex-col gap-3`} aria-labelledby="pv-consent">
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0"><ShieldCheck size={18} /></span>
+          <span className="w-10 h-10 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center shrink-0"><ShieldCheck size={18} /></span>
           <div className="min-w-0">
-            <h2 id="pv-consent" className="m-0 text-lg font-extrabold text-slate-900">Your consent</h2>
-            <p className="m-0 mt-0.5 text-sm text-slate-600">
+            <h2 id="pv-consent" className="m-0 text-lg font-bold text-ink">Your consent</h2>
+            <p className="m-0 mt-0.5 text-sm text-ink-muted">
               {info.consent
-                ? <>You agreed to our <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700">Privacy Notice</a> on {fmtDate(info.consent.accepted_at)}.</>
-                : <>We have no record of you agreeing to our <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-emerald-700">Privacy Notice</a>.</>}
+                ? <>You agreed to our <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-accent">Privacy Notice</a> on {fmtDate(info.consent.accepted_at)}.</>
+                : <>We have no record of you agreeing to our <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold text-accent">Privacy Notice</a>.</>}
             </p>
           </div>
         </div>
         {!info.up_to_date && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900 flex flex-wrap items-center gap-3">
+          <div className="rounded-card bg-warning-bg border border-warning-border/50 p-3 text-sm text-warning flex flex-wrap items-center gap-3">
             <span className="flex-1 min-w-[14rem]">{info.consent ? 'We’ve updated the notice since then.' : 'Please read it.'} It explains what we keep, why, and for how long.</span>
             <button type="button" onClick={accept} disabled={!!busy}
-              className="h-10 px-4 rounded-lg border-none bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold cursor-pointer disabled:opacity-60 inline-flex items-center gap-2">
+              className="h-10 px-4 rounded-control border-none bg-warning hover:bg-warning text-white text-sm font-bold cursor-pointer disabled:opacity-60 inline-flex items-center gap-2">
               {busy === 'accept' && <Loader2 size={14} className="animate-spin" />} I’ve read it
             </button>
           </div>
@@ -335,38 +336,38 @@ function PrivacyTab({ me }) {
 
       <section className={`${card} flex flex-col gap-3`} aria-labelledby="pv-export">
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 inline-flex items-center justify-center shrink-0"><Download size={18} /></span>
+          <span className="w-10 h-10 rounded-card bg-sage-wash text-accent inline-flex items-center justify-center shrink-0"><Download size={18} /></span>
           <div className="min-w-0">
-            <h2 id="pv-export" className="m-0 text-lg font-extrabold text-slate-900">Download your data</h2>
-            <p className="m-0 mt-0.5 text-sm text-slate-600">
+            <h2 id="pv-export" className="m-0 text-lg font-bold text-ink">Download your data</h2>
+            <p className="m-0 mt-0.5 text-sm text-ink-muted">
               A file with everything we hold about you: your details, addresses, bookings, orders, designs, reviews and consents.
             </p>
           </div>
         </div>
         <div>
           <button type="button" onClick={download} disabled={!!busy}
-            className="h-11 px-5 rounded-xl border border-slate-200 bg-white text-slate-800 font-bold cursor-pointer hover:bg-slate-50 disabled:opacity-60 inline-flex items-center gap-2">
+            className="h-11 px-5 rounded-card border border-line bg-surface text-ink font-bold cursor-pointer hover:bg-canvas disabled:opacity-60 inline-flex items-center gap-2">
             {busy === 'export' ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Download (.json)
           </button>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-red-200 bg-white p-4 sm:p-6 shadow-sm flex flex-col gap-3" aria-labelledby="pv-close">
+      <section className="rounded-card border border-danger-border/50 bg-surface p-4 sm:p-6 shadow-sm flex flex-col gap-3" aria-labelledby="pv-close">
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 rounded-xl bg-red-50 text-red-600 inline-flex items-center justify-center shrink-0"><UserX size={18} /></span>
+          <span className="w-10 h-10 rounded-card bg-danger-bg text-danger inline-flex items-center justify-center shrink-0"><UserX size={18} /></span>
           <div className="min-w-0">
-            <h2 id="pv-close" className="m-0 text-lg font-extrabold text-slate-900">Close your account</h2>
-            <p className="m-0 mt-0.5 text-sm text-slate-600">This can’t be undone. You can download your data first.</p>
+            <h2 id="pv-close" className="m-0 text-lg font-bold text-ink">Close your account</h2>
+            <p className="m-0 mt-0.5 text-sm text-ink-muted">This can’t be undone. You can download your data first.</p>
           </div>
         </div>
         {!info.can_close ? (
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-            <p className="m-0 text-sm font-bold text-slate-800">Not yet: please settle these first</p>
-            <ul className="m-0 mt-1.5 pl-5 text-sm text-slate-600 flex flex-col gap-1">{info.blockers.map(b => <li key={b}>{b}</li>)}</ul>
+          <div className="rounded-card bg-canvas border border-line p-3">
+            <p className="m-0 text-sm font-bold text-ink">Not yet: please settle these first</p>
+            <ul className="m-0 mt-1.5 pl-5 text-sm text-ink-muted flex flex-col gap-1">{info.blockers.map(b => <li key={b}>{b}</li>)}</ul>
           </div>
         ) : (
           <>
-            <ul className="m-0 pl-5 text-sm text-slate-600 flex flex-col gap-1">
+            <ul className="m-0 pl-5 text-sm text-ink-muted flex flex-col gap-1">
               <li>We erase your name, email, mobile number, saved addresses, cart, alerts and designs you never booked.</li>
               <li>If your garden is featured in our portfolio, it’s taken down.</li>
               <li>Your reviews stay, shown as “Verified customer”.</li>
@@ -375,28 +376,28 @@ function PrivacyTab({ me }) {
             {!closing ? (
               <div>
                 <button type="button" onClick={() => setClosing(true)}
-                  className="h-11 px-5 rounded-xl border border-red-300 bg-white text-red-700 font-bold cursor-pointer hover:bg-red-50">
+                  className="h-11 px-5 rounded-card border border-danger-border bg-surface text-danger font-bold cursor-pointer hover:bg-danger-bg">
                   Close my account…
                 </button>
               </div>
             ) : (
-              <form onSubmit={close} className="flex flex-col gap-3 pt-2 border-t border-red-100" noValidate>
+              <form onSubmit={close} className="flex flex-col gap-3 pt-2 border-t border-danger-border/40" noValidate>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field id="cl-pw" text="Your password" required error={errors.password}>
                     <PasswordInput id="cl-pw" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
                       autoComplete="current-password" error={errors.password} />
                   </Field>
                   <Field id="cl-word" text={`Type ${word} to confirm`} required error={errors.word}>
-                    <input id="cl-word" className={`${input} ${errors.word ? 'border-red-400' : ''}`} value={form.word} autoComplete="off"
+                    <input id="cl-word" className={`${input} ${errors.word ? 'border-danger-border' : ''}`} value={form.word} autoComplete="off"
                       onChange={e => setForm(f => ({ ...f, word: e.target.value }))} aria-invalid={!!errors.word || undefined} />
                   </Field>
                 </div>
-                {errors._ && <p className="m-0 text-sm font-semibold text-red-700" role="alert">{errors._}</p>}
+                {errors._ && <p className="m-0 text-sm font-semibold text-danger" role="alert">{errors._}</p>}
                 <div className="flex flex-wrap justify-end gap-2">
                   <button type="button" onClick={() => { setClosing(false); setForm({ password: '', word: '' }); setErrors({}); }}
-                    className="h-11 px-5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold cursor-pointer">Keep my account</button>
+                    className="h-11 px-5 rounded-card border border-line bg-surface text-ink-2 font-semibold cursor-pointer">Keep my account</button>
                   <button type="submit" disabled={!!busy || !form.password || form.word.trim().toUpperCase() !== word}
-                    className="h-11 px-5 rounded-xl border-none bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2">
+                    className="h-11 px-5 rounded-card border-none bg-danger hover:bg-danger text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2">
                     {busy === 'close' && <Loader2 size={16} className="animate-spin" />} Close my account
                   </button>
                 </div>
@@ -436,8 +437,8 @@ export default function MyAccount() {
     toast({ type: 'success', title: message });
   };
 
-  if (failed) return <p className="max-w-3xl mx-auto px-4 py-10 text-center text-slate-600" role="alert">{failed}. Please refresh the page.</p>;
-  if (!me) return <div className="py-16 flex justify-center text-slate-400"><Loader2 className="animate-spin" /></div>;
+  if (failed) return <p className="max-w-3xl mx-auto px-4 py-10 text-center text-ink-muted" role="alert">{failed}. Please refresh the page.</p>;
+  if (!me) return <div className="py-16 flex justify-center text-ink-subtle"><Loader2 className="animate-spin" /></div>;
 
   const fullName = `${me.first_name} ${me.last_name}`.trim() || me.username;
   const initials = (me.first_name?.[0] || me.username[0] || '?').toUpperCase() + (me.last_name?.[0] || '').toUpperCase();
@@ -446,24 +447,24 @@ export default function MyAccount() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 sm:py-8 flex flex-col gap-5">
       <header className="flex items-center gap-4">
-        <span className="w-14 h-14 rounded-full bg-emerald-600 text-white text-lg font-extrabold inline-flex items-center justify-center shrink-0" aria-hidden="true">{initials}</span>
+        <span className="w-14 h-14 rounded-full bg-accent text-white text-lg font-bold inline-flex items-center justify-center shrink-0" aria-hidden="true">{initials}</span>
         <div className="min-w-0">
-          <h1 className="m-0 text-2xl font-extrabold text-slate-900 truncate">{fullName}</h1>
-          <p className="m-0 text-sm text-slate-500">{ROLE_TEXT[me.role]} · member since {since}</p>
+          <h1 className="ui-page-title m-0 truncate">{fullName}</h1>
+          <p className="m-0 text-sm text-ink-muted">{ROLE_TEXT[me.role]} · member since {since}</p>
         </div>
       </header>
 
       {isCustomer && !me.phone && tab !== 'profile' && (
-        <p className="m-0 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900">
-          Add your mobile number under <button type="button" onClick={() => go('profile')} className="font-bold underline bg-transparent border-none p-0 cursor-pointer text-amber-900">Profile</button> so our crew can reach you.
+        <p className="m-0 rounded-card bg-warning-bg border border-warning-border/50 px-3 py-2 text-sm text-warning">
+          Add your mobile number under <button type="button" onClick={() => go('profile')} className="font-bold underline bg-transparent border-none p-0 cursor-pointer text-warning">Profile</button> so our crew can reach you.
         </p>
       )}
 
-      <nav className="flex gap-1 p-1 bg-slate-100 rounded-xl" aria-label="Account sections">
+      <nav className="flex gap-1 p-1 bg-sunken rounded-card" aria-label="Account sections">
         {tabs.map(({ key, label: text, Icon }) => (
           <button key={key} type="button" onClick={() => go(key)} aria-current={tab === key ? 'page' : undefined}
-            className={`flex-1 min-h-[44px] rounded-lg border-none text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 ${tab === key
-              ? 'bg-white text-emerald-800 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-800'}`}>
+            className={`flex-1 min-h-[44px] rounded-control border-none text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 ${tab === key
+              ? 'bg-surface text-accent shadow-sm' : 'bg-transparent text-ink-muted hover:text-ink'}`}>
             <Icon size={16} /> {text}
           </button>
         ))}

@@ -48,50 +48,50 @@ function CrewCash({ row, api, headers, toast, onDone }) {
   };
 
   return (
-    <li className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-      <div className="flex items-start justify-between gap-3 px-4 md:px-5 py-4 border-b border-slate-100">
+    <li className="bg-surface border border-line rounded-card overflow-hidden">
+      <div className="flex items-start justify-between gap-3 px-4 md:px-5 py-4 border-b border-line">
         <div className="min-w-0">
-          <p className="m-0 font-bold text-slate-900 text-[15px]">{row.name}</p>
-          <p className={`m-0 text-sm ${oldest >= 1 ? 'text-amber-700 font-semibold' : 'text-slate-500'}`}>
+          <p className="m-0 font-bold text-ink text-[15px]">{row.name}</p>
+          <p className={`m-0 text-sm ${oldest >= 1 ? 'text-warning font-semibold' : 'text-ink-muted'}`}>
             {row.orders.length} deliver{row.orders.length === 1 ? 'y' : 'ies'} · {oldest >= 1 ? `oldest is ${oldest} day${oldest > 1 ? 's' : ''} old` : 'collected today'}
           </p>
         </div>
-        <p className="m-0 text-xl font-extrabold text-slate-900 tabular-nums shrink-0">{peso(row.total)}</p>
+        <p className="m-0 text-xl font-bold text-ink tabular-nums shrink-0">{peso(row.total)}</p>
       </div>
 
-      <ul className="m-0 p-0 list-none divide-y divide-slate-100">
+      <ul className="m-0 p-0 list-none divide-y divide-line">
         {row.orders.map(o => (
           <li key={o.id}>
-            <label className="flex items-center gap-3 px-4 md:px-5 py-2.5 min-h-[48px] cursor-pointer hover:bg-slate-50">
-              <input type="checkbox" checked={picked.has(o.id)} onChange={() => toggle(o.id)} className="w-5 h-5 accent-emerald-600 shrink-0" />
-              <span className="flex-1 min-w-0 text-sm text-slate-700 truncate"><b className="text-slate-900">#{o.id}</b> {o.customer_name} · {when(o.delivered_at)}</span>
-              <span className="text-sm font-bold text-slate-900 tabular-nums">{peso(o.total_price)}</span>
+            <label className="flex items-center gap-3 px-4 md:px-5 py-2.5 min-h-[48px] cursor-pointer hover:bg-canvas">
+              <input type="checkbox" checked={picked.has(o.id)} onChange={() => toggle(o.id)} className="w-5 h-5 accent-accent shrink-0" />
+              <span className="flex-1 min-w-0 text-sm text-ink-2 truncate"><b className="text-ink">#{o.id}</b> {o.customer_name} · {when(o.delivered_at)}</span>
+              <span className="text-sm font-bold text-ink tabular-nums">{peso(o.total_price)}</span>
             </label>
           </li>
         ))}
       </ul>
 
-      <div className="px-4 md:px-5 py-4 bg-slate-50 border-t border-slate-100 flex flex-col gap-3">
+      <div className="px-4 md:px-5 py-4 bg-canvas border-t border-line flex flex-col gap-3">
         <div className="flex flex-col sm:flex-row gap-3">
           <label className="flex-1">
-            <span className="block text-xs font-bold text-slate-600 mb-1">Amount you counted (₱)</span>
+            <span className="block text-xs font-bold text-ink-muted mb-1">Amount you counted (₱)</span>
             <input type="number" inputMode="decimal" min="0" step="0.01" value={countedValue}
               onChange={e => { setCounted(e.target.value); setError(''); }}
-              className="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-slate-900 text-base tabular-nums" />
+              className="w-full h-11 px-3 rounded-card border border-line-2 bg-surface text-ink text-base tabular-nums" />
           </label>
           {mismatch && (
             <label className="flex-[2]">
-              <span className="block text-xs font-bold text-slate-600 mb-1">
+              <span className="block text-xs font-bold text-ink-muted mb-1">
                 Why is it {diff < 0 ? `short by ${peso(-diff)}` : `over by ${peso(diff)}`}? (required)
               </span>
               <input value={note} maxLength={300} onChange={e => { setNote(e.target.value); setError(''); }} placeholder="e.g. Customer will pay the ₱100 tomorrow"
-                className="w-full h-11 px-3 rounded-xl border border-amber-300 bg-white text-slate-900 text-base" />
+                className="w-full h-11 px-3 rounded-card border border-warning-border bg-surface text-ink text-base" />
             </label>
           )}
         </div>
-        {error && <p role="alert" className="m-0 text-sm font-semibold text-red-700">{error}</p>}
+        {error && <p role="alert" className="m-0 text-sm font-semibold text-danger">{error}</p>}
         <button type="button" onClick={save} disabled={saving}
-          className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-[15px] border-none cursor-pointer flex items-center justify-center gap-2">
+          className="h-12 rounded-card bg-accent hover:bg-accent-hover disabled:opacity-60 text-white font-bold text-[15px] border-none cursor-pointer flex items-center justify-center gap-2">
           <Banknote size={18} /> {saving ? 'Recording…' : `Received ${peso(countedValue)} from ${row.name.split(' ')[0]}`}
         </button>
       </div>
@@ -116,21 +116,21 @@ export default function CashDesk({ api, headers, toast, onCount }) {
     <div className="flex flex-col gap-6 max-w-3xl">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="m-0 text-lg font-extrabold text-slate-900">Cash from crew</h2>
-          <p className="m-0 mt-0.5 text-sm text-slate-500">Cash on delivery money the crew collected. Count it, then record it here so nothing goes missing.</p>
+          <h2 className="m-0 text-lg font-bold text-ink">Cash from crew</h2>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">Cash on delivery money the crew collected. Count it, then record it here so nothing goes missing.</p>
         </div>
-        <button type="button" onClick={load} aria-label="Refresh" className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-600 flex items-center justify-center cursor-pointer shrink-0">
+        <button type="button" onClick={load} aria-label="Refresh" className="w-11 h-11 rounded-card bg-surface border border-line text-ink-muted flex items-center justify-center cursor-pointer shrink-0">
           <RefreshCw size={18} />
         </button>
       </div>
 
-      {error && <p role="alert" className="m-0 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p role="alert" className="m-0 text-sm font-semibold text-danger bg-danger-bg border border-danger-border/50 rounded-card px-4 py-3">{error}</p>}
 
-      {!data ? <div className="h-48 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+      {!data ? <div className="h-48 bg-surface border border-line rounded-card animate-pulse" />
         : !data.crew.length ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center gap-3">
-            <CheckCircle2 size={22} className="text-emerald-600 shrink-0" />
-            <p className="m-0 text-[15px] text-slate-700"><b className="text-slate-900">No cash waiting.</b> Every cash delivery has been handed in.</p>
+          <div className="bg-surface border border-line rounded-card p-6 flex items-center gap-3">
+            <CheckCircle2 size={22} className="text-accent shrink-0" />
+            <p className="m-0 text-[15px] text-ink-2"><b className="text-ink">No cash waiting.</b> Every cash delivery has been handed in.</p>
           </div>
         ) : (
           <ul className="m-0 p-0 list-none flex flex-col gap-4">
@@ -141,20 +141,20 @@ export default function CashDesk({ api, headers, toast, onCount }) {
 
       {data?.recent?.length > 0 && (
         <section aria-labelledby="cash-recent">
-          <h3 id="cash-recent" className="m-0 mb-3 text-xs font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5"><History size={14} /> Recently handed in</h3>
-          <ul className="m-0 p-0 list-none bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100">
+          <h3 id="cash-recent" className="m-0 mb-3 text-xs font-bold text-ink-muted flex items-center gap-1.5"><History size={14} /> Recently handed in</h3>
+          <ul className="m-0 p-0 list-none bg-surface border border-line rounded-card divide-y divide-line">
             {data.recent.map(h => {
               const diff = Number(h.difference);
               return (
                 <li key={h.id} className="px-4 md:px-5 py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="m-0 text-sm text-slate-900"><b>{h.crew}</b> → {h.received_by}</p>
-                    <p className="m-0 text-xs text-slate-500">{when(h.created_at)} · {h.orders.length} order{h.orders.length === 1 ? '' : 's'}{h.note ? ` · ${h.note}` : ''}</p>
+                    <p className="m-0 text-sm text-ink"><b>{h.crew}</b> → {h.received_by}</p>
+                    <p className="m-0 text-xs text-ink-muted">{when(h.created_at)} · {h.orders.length} order{h.orders.length === 1 ? '' : 's'}{h.note ? ` · ${h.note}` : ''}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="m-0 text-sm font-bold text-slate-900 tabular-nums">{peso(h.counted)}</p>
+                    <p className="m-0 text-sm font-bold text-ink tabular-nums">{peso(h.counted)}</p>
                     {diff !== 0 && (
-                      <span className={`inline-block mt-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${diff < 0 ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800'}`}>
+                      <span className={`inline-block mt-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold ${diff < 0 ? 'bg-danger-bg text-danger' : 'bg-warning-bg text-warning'}`}>
                         {diff < 0 ? `Short ${peso(-diff)}` : `Over ${peso(diff)}`}
                       </span>
                     )}

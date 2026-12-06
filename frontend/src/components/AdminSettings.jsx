@@ -41,8 +41,8 @@ const toForm = (d) => ({
   min_lead_days: d.min_lead_days == null ? '' : String(d.min_lead_days),
 });
 
-const LABEL = 'block text-xs font-bold text-slate-600 mb-1';
-const INPUT = 'w-full h-11 px-3 text-[15px] text-slate-900 border rounded-xl bg-white focus:outline-none focus:border-emerald-500';
+const LABEL = 'block text-xs font-bold text-ink-muted mb-1';
+const INPUT = 'w-full h-11 px-3 text-[15px] text-ink border rounded-card bg-surface focus:outline-none focus:border-accent';
 
 export default function AdminSettings() {
   const [form, setForm] = useState(null);
@@ -89,12 +89,12 @@ export default function AdminSettings() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="max-w-5xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: 'var(--font-ui)' }}>
       <div className="flex items-start gap-3 mb-6">
-        <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Building2 size={22} /></span>
+        <span className="w-11 h-11 rounded-card bg-sage-wash text-accent flex items-center justify-center shrink-0"><Building2 size={22} /></span>
         <div>
-          <h1 className="m-0 text-2xl font-extrabold text-slate-900 tracking-tight">Business profile</h1>
-          <p className="m-0 mt-0.5 text-sm text-slate-500">
+          <h1 className="ui-page-title m-0">Business profile</h1>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">
             What customers see on your site, in emails and on payment pages.
             {meta.updated_by && <> Last saved by {meta.updated_by} on {new Date(meta.updated_at).toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}.</>}
           </p>
@@ -102,27 +102,27 @@ export default function AdminSettings() {
       </div>
 
       {!form ? (
-        notice ? <p role="alert" className="text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{notice.msg}</p>
-          : <div className="h-96 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+        notice ? <p role="alert" className="text-sm font-semibold text-danger bg-danger-bg border border-danger-border/50 rounded-card px-4 py-3">{notice.msg}</p>
+          : <div className="h-96 bg-surface border border-line rounded-card animate-pulse" />
       ) : (
         <form onSubmit={save} className="grid lg:grid-cols-[1fr_320px] gap-6 items-start" noValidate>
           <div className="flex flex-col gap-5">
             {FIELDS.map(group => (
-              <fieldset key={group.title} className="m-0 bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
+              <fieldset key={group.title} className="m-0 bg-surface border border-line rounded-card p-4 md:p-5">
                 <legend className="sr-only">{group.title}</legend>
-                <h2 className="m-0 text-[15px] font-extrabold text-slate-900">{group.title}</h2>
-                {group.note && <p className="m-0 mt-0.5 text-sm text-slate-500">{group.note}</p>}
+                <h2 className="m-0 text-[15px] font-bold text-ink">{group.title}</h2>
+                {group.note && <p className="m-0 mt-0.5 text-sm text-ink-muted">{group.note}</p>}
                 <div className="grid sm:grid-cols-2 gap-4 mt-4">
                   {group.fields.map(([key, label, placeholder, { suffix, ...attrs }]) => (
                     <div key={key} className={key === 'tagline' || key === 'address' ? 'sm:col-span-2' : ''}>
-                      <label className={LABEL} htmlFor={`bp-${key}`}>{label}{attrs.required ? '' : <span className="font-medium text-slate-400"> · optional</span>}</label>
+                      <label className={LABEL} htmlFor={`bp-${key}`}>{label}{attrs.required ? '' : <span className="font-medium text-ink-subtle"> · optional</span>}</label>
                       <div className={suffix ? 'flex items-center gap-2' : ''}>
-                        <input id={`bp-${key}`} className={`${INPUT} ${suffix ? 'max-w-[7rem]' : ''} ${errors[key] ? 'border-red-400' : 'border-slate-300'}`}
+                        <input id={`bp-${key}`} className={`${INPUT} ${suffix ? 'max-w-[7rem]' : ''} ${errors[key] ? 'border-danger-border' : 'border-line-2'}`}
                           value={form[key]} placeholder={placeholder} onChange={e => set(key, e.target.value)}
                           aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `bp-${key}-err` : undefined} {...attrs} />
-                        {suffix && <span className="text-sm text-slate-500">{suffix}</span>}
+                        {suffix && <span className="text-sm text-ink-muted">{suffix}</span>}
                       </div>
-                      {errors[key] && <p id={`bp-${key}-err`} className="m-0 mt-1 text-xs font-semibold text-red-700">{errors[key]}</p>}
+                      {errors[key] && <p id={`bp-${key}-err`} className="m-0 mt-1 text-xs font-semibold text-danger">{errors[key]}</p>}
                     </div>
                   ))}
                 </div>
@@ -130,16 +130,16 @@ export default function AdminSettings() {
             ))}
 
             {/* The crew's starting point: never shown on the public site */}
-            <fieldset className="m-0 bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
+            <fieldset className="m-0 bg-surface border border-line rounded-card p-4 md:p-5">
               <legend className="sr-only">Crew base</legend>
               <div className="flex items-start justify-between gap-3 flex-wrap">
                 <div>
-                  <h2 className="m-0 text-[15px] font-extrabold text-slate-900">Crew base</h2>
-                  <p className="m-0 mt-0.5 text-sm text-slate-500">Tap your nursery or yard on the map. Crew routes start here. Only staff see it.</p>
+                  <h2 className="m-0 text-[15px] font-bold text-ink">Crew base</h2>
+                  <p className="m-0 mt-0.5 text-sm text-ink-muted">Tap your nursery or yard on the map. Crew routes start here. Only staff see it.</p>
                 </div>
                 {base && (
                   <button type="button" onClick={() => setBase(null)}
-                    className="min-h-[36px] px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-600 cursor-pointer">Remove pin</button>
+                    className="min-h-[36px] px-3 rounded-control border border-line bg-surface text-xs font-bold text-ink-muted cursor-pointer">Remove pin</button>
                 )}
               </div>
               <div className="mt-3">
@@ -147,21 +147,21 @@ export default function AdminSettings() {
                   value={base} onChange={(p) => { setBase({ lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6) }); setNotice(null); }}
                   height={240} ariaLabel="Map: tap your crew base" />
               </div>
-              {errors.base && <p className="m-0 mt-1 text-xs font-semibold text-red-700">{errors.base}</p>}
-              {!base && <p className="m-0 mt-2 text-xs text-slate-500">No base yet: crew routes start from where the crew member is.</p>}
+              {errors.base && <p className="m-0 mt-1 text-xs font-semibold text-danger">{errors.base}</p>}
+              {!base && <p className="m-0 mt-2 text-xs text-ink-muted">No base yet: crew routes start from where the crew member is.</p>}
             </fieldset>
 
-            <p className="m-0 text-xs text-slate-500">
-              Prices and fees live in <Link to="/pricing-settings" className="text-emerald-700 font-semibold">Pricing</Link>.
+            <p className="m-0 text-xs text-ink-muted">
+              Prices and fees live in <Link to="/pricing-settings" className="text-accent font-semibold">Pricing</Link>.
               Payment (PayMongo), email and AI keys are set on the server by whoever runs it, not here.
             </p>
           </div>
 
           {/* Preview of the site footer, plus the save button that stays in reach */}
           <aside className="lg:sticky lg:top-24 flex flex-col gap-3">
-            <div className="rounded-2xl bg-slate-900 text-slate-300 p-5">
-              <p className="m-0 text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">Preview · site footer</p>
-              <p className="m-0 flex items-center gap-2 text-white font-extrabold"><Leaf size={18} className="text-emerald-400" /> {form.name || 'Business name'}</p>
+            <div className="rounded-card bg-ink text-line-2 p-5">
+              <p className="m-0 text-caption font-semibold text-sage mb-3">Preview of the site footer</p>
+              <p className="m-0 flex items-center gap-2 text-white font-bold"><Leaf size={18} className="text-sage" /> {form.name || 'Business name'}</p>
               {(form.tagline || form.founded_year) && (
                 <p className="m-0 mt-2 text-sm leading-relaxed">{form.tagline}{form.founded_year ? ` Serving gardens since ${form.founded_year}.` : ''}</p>
               )}
@@ -170,17 +170,17 @@ export default function AdminSettings() {
                 {form.phone && <span className="flex gap-2"><Phone size={15} className="shrink-0 mt-0.5" />{form.phone}</span>}
                 {form.email && <span className="flex gap-2"><Mail size={15} className="shrink-0 mt-0.5" />{form.email}</span>}
                 {form.service_area && <span className="flex gap-2"><Leaf size={15} className="shrink-0 mt-0.5" />Serving {form.service_area}</span>}
-                {!form.address && !form.phone && !form.email && <span className="text-amber-300">Add a phone or email so customers can reach you.</span>}
+                {!form.address && !form.phone && !form.email && <span className="text-warning-border">Add a phone or email so customers can reach you.</span>}
               </div>
             </div>
             {notice && (
               <p role={notice.type === 'error' ? 'alert' : 'status'}
-                className={`m-0 text-sm font-semibold rounded-xl px-4 py-3 flex gap-2 ${notice.type === 'error' ? 'text-red-700 bg-red-50 border border-red-200' : 'text-emerald-800 bg-emerald-50 border border-emerald-200'}`}>
+                className={`m-0 text-sm font-semibold rounded-card px-4 py-3 flex gap-2 ${notice.type === 'error' ? 'text-danger bg-danger-bg border border-danger-border/50' : 'text-accent bg-sage-wash border border-sage-soft'}`}>
                 {notice.type === 'ok' && <CheckCircle2 size={18} className="shrink-0" />}{notice.msg}
               </p>
             )}
             <button type="submit" disabled={busy || !dirty}
-              className="h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-default text-white font-bold text-[15px] border-none cursor-pointer flex items-center justify-center gap-2">
+              className="h-12 rounded-card bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-default text-white font-bold text-[15px] border-none cursor-pointer flex items-center justify-center gap-2">
               <Save size={18} /> {busy ? 'Saving…' : dirty ? 'Save changes' : 'All changes saved'}
             </button>
           </aside>

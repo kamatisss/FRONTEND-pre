@@ -17,7 +17,7 @@ function ErrorFallback({ error, resetErrorBoundary }) {
       <div style={{
         background: 'rgba(0,0,0,0.3)', padding: '1rem', borderRadius: '8px', 
         marginBottom: '1.5rem', fontFamily: 'monospace', fontSize: '0.8rem',
-        color: '#fca5a5', maxWidth: '500px', overflowX: 'auto', textAlign: 'left'
+        color: '#C0442E', maxWidth: '500px', overflowX: 'auto', textAlign: 'left'
       }}>
         {error.message}
       </div>

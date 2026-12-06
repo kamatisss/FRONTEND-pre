@@ -66,38 +66,38 @@ export default function MoneyTrendChart({ trend, granularity, loading }) {
   const hb = hover != null ? rows[hover] : null;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5" aria-labelledby="trend-title">
+    <section className="bg-surface border border-line rounded-card p-4 md:p-5" aria-labelledby="trend-title">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id="trend-title" className="m-0 text-base font-bold text-slate-900 flex-1 min-w-[10rem]">Money collected</h2>
-        <ul className="m-0 p-0 list-none flex items-center gap-3 text-xs font-semibold text-slate-600" aria-label="Legend">
+        <h2 id="trend-title" className="m-0 text-base font-bold text-ink flex-1 min-w-[10rem]">Money collected</h2>
+        <ul className="m-0 p-0 list-none flex items-center gap-3 text-xs font-semibold text-ink-muted" aria-label="Legend">
           {SERIES.map((s) => (
             <li key={s.key} className="inline-flex items-center gap-1.5"><span className="w-3 h-[3px] rounded-full" style={{ background: s.color }} />{s.label}</li>
           ))}
         </ul>
         <button type="button" onClick={() => setAsTable((v) => !v)} aria-pressed={asTable}
-          className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 cursor-pointer inline-flex items-center gap-1.5 hover:border-slate-300">
+          className="h-8 px-2.5 rounded-control border border-line bg-surface text-xs font-semibold text-ink-muted cursor-pointer inline-flex items-center gap-1.5 hover:border-line-2">
           {asTable ? <><BarChart3 size={14} /> Chart</> : <><Table2 size={14} /> Table</>}
         </button>
       </div>
-      <p className="m-0 mt-0.5 text-xs text-slate-500">Per {granularity === 'month' ? 'month' : 'week'}, after refunds. Same figures as Reports.</p>
+      <p className="m-0 mt-0.5 text-xs text-ink-muted">Per {granularity === 'month' ? 'month' : 'week'}, after refunds. Same figures as Reports.</p>
 
       <div ref={wrap} className="relative mt-3">
         {loading && !n ? (
-          <div className="h-[240px] rounded-xl bg-slate-50 animate-pulse" />
+          <div className="h-[240px] rounded-card bg-canvas animate-pulse" />
         ) : !n ? (
-          <p className="m-0 h-[120px] flex items-center justify-center text-sm text-slate-500">No payments in this period yet.</p>
+          <p className="m-0 h-[120px] flex items-center justify-center text-sm text-ink-muted">No payments in this period yet.</p>
         ) : asTable ? (
           <div className="overflow-x-auto max-h-[260px]">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wider text-slate-500">
+              <thead><tr className="text-left text-caption text-ink-muted">
                 <th className="py-2 pr-3 font-bold">{granularity === 'month' ? 'Month' : 'Week'}</th>
                 {SERIES.map((s) => <th key={s.key} className="py-2 pr-3 font-bold text-right">{s.label}</th>)}
                 <th className="py-2 font-bold text-right">Total</th>
               </tr></thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {rows.map((b) => (
                   <tr key={b.period}>
-                    <td className="py-1.5 pr-3 text-slate-700 whitespace-nowrap">{spanLabel(b, granularity)}</td>
+                    <td className="py-1.5 pr-3 text-ink-2 whitespace-nowrap">{spanLabel(b, granularity)}</td>
                     {SERIES.map((s) => <td key={s.key} className="py-1.5 pr-3 text-right tabular-nums">{peso(b[s.key])}</td>)}
                     <td className="py-1.5 text-right font-semibold tabular-nums">{peso((b.landscape_collected || 0) + (b.ecommerce_collected || 0))}</td>
                   </tr>
@@ -119,15 +119,15 @@ export default function MoneyTrendChart({ trend, granularity, loading }) {
               {/* Recessive grid and one peso axis */}
               {[0, 0.25, 0.5, 0.75, 1].map((f) => (
                 <g key={f}>
-                  <line x1={PAD.left} x2={width - PAD.right} y1={y(top * f)} y2={y(top * f)} stroke={f ? '#eef2f6' : '#cbd5e1'} strokeWidth="1" />
-                  <text x={PAD.left - 8} y={y(top * f) + 4} textAnchor="end" fontSize="11" fill="#64748b">{short(top * f)}</text>
+                  <line x1={PAD.left} x2={width - PAD.right} y1={y(top * f)} y2={y(top * f)} stroke={f ? '#eef2f6' : '#D8CCB6'} strokeWidth="1" />
+                  <text x={PAD.left - 8} y={y(top * f) + 4} textAnchor="end" fontSize="11" fill="#5E554A">{short(top * f)}</text>
                 </g>
               ))}
               {rows.map((b, i) => (i % every === 0 || i === n - 1) && (
-                <text key={b.period} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill={i === hover ? '#0f172a' : '#64748b'}
+                <text key={b.period} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill={i === hover ? '#1E1A16' : '#5E554A'}
                   fontWeight={i === hover ? 700 : 400}>{tickLabel(b, granularity)}</text>
               ))}
-              {hb && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="#94a3b8" strokeWidth="1" strokeDasharray="3 3" />}
+              {hb && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={PAD.top + plotH} stroke="#6B6155" strokeWidth="1" strokeDasharray="3 3" />}
               {SERIES.map((s) => (
                 <g key={s.key}>
                   {lastFull >= 0 && <path d={path(s.key, 0, lastFull)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />}
@@ -142,22 +142,22 @@ export default function MoneyTrendChart({ trend, granularity, loading }) {
                 const ends = SERIES.map((s) => ({ ...s, ly: y(rows[n - 1][s.key]) })).sort((a, b) => a.ly - b.ly);
                 if (ends.length === 2 && ends[1].ly - ends[0].ly < 16) { const mid = (ends[0].ly + ends[1].ly) / 2; ends[0].ly = mid - 9; ends[1].ly = mid + 9; }
                 return ends.map((s) => (
-                  <text key={s.key} x={x(n - 1) + 8} y={s.ly + 4} fontSize="11.5" fontWeight="600" fill="#334155">{s.label}</text>
+                  <text key={s.key} x={x(n - 1) + 8} y={s.ly + 4} fontSize="11.5" fontWeight="600" fill="#3A332C">{s.label}</text>
                 ));
               })()}
             </svg>
             {hb && (
-              <div role="status" className="pointer-events-none absolute top-1 z-10 bg-white border border-slate-200 shadow-lg rounded-xl px-3 py-2 text-xs min-w-[11rem]"
+              <div role="status" className="pointer-events-none absolute top-1 z-10 bg-surface border border-line shadow-lg rounded-card px-3 py-2 text-xs min-w-[11rem]"
                 style={{ left: Math.min(Math.max(0, x(hover) - 90), width - 190) }}>
-                <p className="m-0 font-bold text-slate-900">{spanLabel(hb, granularity)}</p>
+                <p className="m-0 font-bold text-ink">{spanLabel(hb, granularity)}</p>
                 {SERIES.map((s) => (
-                  <p key={s.key} className="m-0 mt-1 flex items-center gap-2 text-slate-600">
+                  <p key={s.key} className="m-0 mt-1 flex items-center gap-2 text-ink-muted">
                     <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
-                    <span className="flex-1">{s.label}</span><b className="text-slate-900 tabular-nums">{peso(hb[s.key])}</b>
+                    <span className="flex-1">{s.label}</span><b className="text-ink tabular-nums">{peso(hb[s.key])}</b>
                   </p>
                 ))}
-                <p className="m-0 mt-1 pt-1 border-t border-slate-100 flex justify-between text-slate-600">
-                  Total <b className="text-slate-900 tabular-nums">{peso((hb.landscape_collected || 0) + (hb.ecommerce_collected || 0))}</b>
+                <p className="m-0 mt-1 pt-1 border-t border-line flex justify-between text-ink-muted">
+                  Total <b className="text-ink tabular-nums">{peso((hb.landscape_collected || 0) + (hb.ecommerce_collected || 0))}</b>
                 </p>
               </div>
             )}

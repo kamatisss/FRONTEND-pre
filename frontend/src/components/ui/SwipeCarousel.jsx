@@ -1,6 +1,6 @@
 import { Children, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { color } from './tokens';
+import { ui } from './tokens';
 
 /*
  * Swipe carousel for phones: native scroll-snap (smooth on real touch screens),
@@ -36,8 +36,8 @@ export default function SwipeCarousel({ label, caption, slideWidth = '88%', gap 
   };
 
   const arrow = (disabled) => ({
-    width: 36, height: 36, borderRadius: '50%', border: `1px solid ${color.border}`, background: color.white,
-    color: color.text, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: 40, height: 40, borderRadius: '50%', border: `1px solid ${ui.line2}`, background: ui.surface,
+    color: ui.ink, display: 'flex', alignItems: 'center', justifyContent: 'center',
     cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1, padding: 0,
   });
 
@@ -75,14 +75,14 @@ export default function SwipeCarousel({ label, caption, slideWidth = '88%', gap 
               {slides.map((_, i) => (
                 <button key={i} type="button" aria-label={`Go to ${i + 1} of ${count}`} aria-current={index === i} onClick={() => goTo(i)}
                   style={{ width: index === i ? 22 : 8, height: 8, borderRadius: 99, border: 'none', padding: 0, cursor: 'pointer',
-                           background: index === i ? color.brand : '#CBD5E1', transition: 'all 0.25s' }} />
+                           background: index === i ? ui.accent : ui.line2, transition: `width ${ui.duration.ui} ${ui.ease}, background-color ${ui.duration.ui} ease` }} />
               ))}
             </div>
             <button type="button" aria-label="Next" onClick={() => goTo(index + 1)} disabled={index === count - 1} style={arrow(index === count - 1)}>
               <ChevronRight size={18} />
             </button>
           </div>
-          <p style={{ textAlign: 'center', fontSize: '0.75rem', color: color.muted, margin: '6px 0 0', fontWeight: 600 }}>
+          <p style={{ textAlign: 'center', fontSize: ui.text.caption, color: ui.inkMuted, margin: '6px 0 0', fontWeight: 500 }}>
             {index + 1} of {count}{caption ? ` · ${caption(index)}` : ''} · swipe to see more
           </p>
         </>

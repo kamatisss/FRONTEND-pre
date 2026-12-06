@@ -37,28 +37,28 @@ export default function DeclineSheet({ booking, toast, onDone, onClose }) {
 
   return (
     <div className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="Can't take this job">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
-      <div className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-4" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}>
+      <div className="ui-overlay" onClick={onClose} />
+      <div className="ui-modal sm:max-w-md p-4 sm:p-5" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}>
         <div className="flex items-start justify-between mb-3">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900 m-0">Can’t take this job?</h2>
-            <p className="text-sm text-slate-500 m-0 mt-0.5">Booking #{booking.id} · {booking.customer_name || 'Customer'}. You will be taken off it.</p>
+            <h2 className="ui-modal-title">Can’t take this job?</h2>
+            <p className="ui-modal-text">Booking #{booking.id} · {booking.customer_name || 'Customer'}. You will be taken off it.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="w-10 h-10 rounded-lg text-slate-400 hover:text-slate-800 bg-transparent border-none cursor-pointer flex items-center justify-center"><X size={20} /></button>
+          <button type="button" onClick={onClose} aria-label="Close" className="ui-close"><X size={20} /></button>
         </div>
         <div className="space-y-2">
           {DECLINE_REASONS.map(([key, label]) => (
-            <label key={key} className={`flex items-center gap-3 px-3 min-h-[48px] rounded-xl border cursor-pointer text-[15px] font-semibold ${reason === key ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-slate-200 text-slate-700'}`}>
-              <input type="radio" name="decline" value={key} checked={reason === key} onChange={() => setReason(key)} className="accent-amber-600 w-4 h-4" />
+            <label key={key} className="ui-choice">
+              <input type="radio" name="decline" value={key} checked={reason === key} onChange={() => setReason(key)} className="ui-check" />
               {label}
             </label>
           ))}
         </div>
         <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} maxLength={300}
           placeholder={reason === 'other' ? 'Say why (required)' : 'Details for the office (optional)'}
-          className="mt-3 w-full rounded-xl border border-slate-200 p-3 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+          aria-label="Details for the office" className="ui-textarea mt-3" />
         <button type="button" onClick={send} disabled={!reason || needsNote || sending}
-          className="mt-3 w-full min-h-[52px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-bold border-none cursor-pointer disabled:opacity-40">
+          className="ui-btn ui-btn-primary ui-btn-lg ui-btn-block mt-3">
           {sending ? 'Sending…' : 'Decline this job'}
         </button>
       </div>

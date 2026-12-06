@@ -5,6 +5,8 @@ import { clearCrewOffline, getOutbox } from '../crew/outbox';
 import { useNavigate } from 'react-router-dom';
 import { API_BASE_URL as API_ROOT } from '../config';
 
+import { ask } from '../components/ui/dialogs';
+import { hasUnopenedBooking } from '../data/pendingBooking';
 const AuthContext = createContext();
 
 // The server ended this login (jwt_session.py): api.js fires this event on a 401 "session_ended"
@@ -51,7 +53,8 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('authTokens', JSON.stringify(data));
 
       // Redirect strictly based on role to prevent Admins from getting stuck on client pages
-      if (localStorage.getItem('pending_booking_context')) {
+      // A customer who picked "Book" before signing in: once, to the booking form with it filled in
+      if (!decodedUser.is_superuser && !decodedUser.is_staff && hasUnopenedBooking()) {
         navigate('/book-service', { replace: true });
       } else if (redirectPath && !decodedUser.is_superuser && !decodedUser.is_staff
                  && redirectPath.startsWith('/') && !redirectPath.startsWith('/login')) {
@@ -88,15 +91,16 @@ export const AuthProvider = ({ children }) => {
   // The "Sign out" buttons. Signing out wipes this phone's unsent crew work (privacy: the next person
   // must not see it), so say so first and let them stay. Forced sign-outs (expired login, closed
   // account) use logoutUser directly: there's nothing to choose.
-  const signOut = () => {
+  const signOut = async () => {
     const unsent = getOutbox();
     if (unsent.length) {
       const photos = unsent.filter((e) => e.kind === 'photo').length;
       const what = `${unsent.length} unsent ${unsent.length === 1 ? 'action' : 'actions'}`
         + (photos ? ` (${photos === 1 ? '1 photo' : `${photos} photos`})` : '');
-      const ok = window.confirm(`${what} on this phone ${unsent.length === 1 ? 'has' : 'have'} not reached the office yet.\n\n`
-        + 'Signing out deletes them for good. To keep them, tap Cancel and stay signed in until they are sent '
-        + '(the app sends them by itself when there is signal).\n\nSign out anyway?');
+      const ok = await ask({ title: 'Sign out anyway?', confirmLabel: 'Sign out and delete them', cancelLabel: 'Stay signed in',
+        text: `${what} on this phone ${unsent.length === 1 ? 'has' : 'have'} not reached the office yet. `
+          + 'Signing out deletes them for good. To keep them, stay signed in until they are sent '
+          + '(the app sends them by itself when there is signal).' });
       if (!ok) return;
     }
     logoutUser();

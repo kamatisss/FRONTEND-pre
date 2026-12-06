@@ -14,15 +14,15 @@ import {
 
 const ThreeGardenCanvas = lazy(() => import('./ThreeGardenCanvas'));
 
-const BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-lg text-xs font-bold border cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
-const PRIMARY = `${BTN} bg-emerald-600 hover:bg-emerald-700 text-white border-transparent`;
-const SECONDARY = `${BTN} bg-white hover:bg-slate-50 text-slate-700 border-slate-200`;
+const BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-control text-xs font-bold border cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed';
+const PRIMARY = `${BTN} bg-accent hover:bg-accent-hover text-white border-transparent`;
+const SECONDARY = `${BTN} bg-surface hover:bg-canvas text-ink-2 border-line`;
 
 function StatusBox({ text, children }) {
   if (!text) return null;
   return (
-    <div className={`rounded-xl border p-3 ${TONE_CLASSES[text.tone]}`}>
-      <p className="m-0 text-sm font-extrabold">{text.label}</p>
+    <div className={`rounded-card border p-3 ${TONE_CLASSES[text.tone]}`}>
+      <p className="m-0 text-sm font-bold">{text.label}</p>
       <p className="m-0 mt-0.5 text-xs leading-relaxed opacity-90">{text.help}</p>
       {children}
     </div>
@@ -33,11 +33,11 @@ function NoteForm({ label, placeholder, required, busy, submitLabel, Icon, onSub
   const [note, setNote] = useState('');
   return (
     <form className="mt-2 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); onSubmit(note.trim()); }}>
-      <label className="text-xs font-bold text-slate-600">
+      <label className="text-xs font-bold text-ink-muted">
         {label}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={1000}
           placeholder={placeholder} required={required}
-          className="mt-1 block w-full rounded-lg border border-slate-200 p-2 text-sm font-normal text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          className="mt-1 block w-full rounded-control border border-line p-2 text-sm font-normal text-ink focus:outline-none focus:ring-2 focus:ring-focus" />
       </label>
       <div className="flex flex-wrap gap-2">
         <button type="submit" className={PRIMARY} disabled={busy || (required && !note.trim())}>
@@ -52,14 +52,14 @@ function NoteForm({ label, placeholder, required, busy, submitLabel, Icon, onSub
 function StepsList({ steps }) {
   if (!steps?.length) return null;
   return (
-    <details className="mt-2 text-xs text-slate-600">
-      <summary className="cursor-pointer font-bold text-slate-500">History ({steps.length})</summary>
+    <details className="mt-2 text-xs text-ink-muted">
+      <summary className="cursor-pointer font-bold text-ink-muted">History ({steps.length})</summary>
       <ol className="m-0 mt-1.5 pl-4 flex flex-col gap-1">
         {steps.map((s) => (
           <li key={s.id}>
-            <span className="font-semibold text-slate-700">{s.label}</span> · version {s.revision} · {fmtReviewDate(s.at)}
+            <span className="font-semibold text-ink-2">{s.label}</span> · version {s.revision} · {fmtReviewDate(s.at)}
             {s.by && ` · ${s.by}`}
-            {s.note && <span className="block text-slate-500">“{s.note}”</span>}
+            {s.note && <span className="block text-ink-muted">“{s.note}”</span>}
           </li>
         ))}
       </ol>
@@ -96,7 +96,7 @@ export function OfficeDesignApproval({ booking, onChanged }) {
   return (
     <div className="mt-3">
       <StatusBox text={text}>
-        {lastChanges && <p className="m-0 mt-2 text-xs text-slate-800 bg-white/70 rounded-lg p-2">“{lastChanges.note}”</p>}
+        {lastChanges && <p className="m-0 mt-2 text-xs text-ink bg-surface/70 rounded-control p-2">“{lastChanges.note}”</p>}
       </StatusBox>
       {open && !form && (
         <div className="mt-2 flex flex-wrap gap-2">
@@ -176,27 +176,27 @@ function CustomerReviewModal({ booking, onClose, onChanged }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:p-4" style={{ background: 'rgba(2,6,23,0.72)' }}
+    <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center sm:p-4" style={{ background: 'rgba(30,26,22,0.72)' }}
       onClick={onClose} role="dialog" aria-modal="true" aria-label="Final garden design">
-      <div className="bg-white w-full sm:max-w-3xl max-h-[95vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl shadow-2xl" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
+      <div className="bg-surface w-full sm:max-w-3xl max-h-[95vh] overflow-y-auto rounded-t-card sm:rounded-card shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
           <div className="min-w-0">
-            <p className="m-0 font-extrabold text-slate-900 truncate">{design.name || 'Your garden design'}</p>
-            <p className="m-0 text-xs text-slate-500">Final design · version {design.revision}{dims.width ? ` · ${dims.width} m × ${dims.length} m` : ''}</p>
+            <p className="m-0 font-bold text-ink truncate">{design.name || 'Your garden design'}</p>
+            <p className="m-0 text-xs text-ink-muted">Final design · version {design.revision}{dims.width ? ` · ${dims.width} m × ${dims.length} m` : ''}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close"
-            className="w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0">
+            className="w-10 h-10 rounded-control text-ink-muted hover:bg-sunken bg-transparent border-none cursor-pointer flex items-center justify-center shrink-0">
             <X size={20} />
           </button>
         </div>
         {review.sent_note && (
-          <div className="mx-4 mt-3 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-sm text-emerald-900">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-0.5">What we changed</span>
+          <div className="mx-4 mt-3 rounded-card bg-sage-wash border border-sage-tint p-3 text-sm text-forest-deep">
+            <span className="block text-caption font-bold text-accent mb-0.5">What we changed</span>
             {review.sent_note}
           </div>
         )}
         <div className="mt-3" style={{ height: 'min(55vh, 420px)' }}>
-          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-400 text-sm"><Loader size={18} className="animate-spin mr-2" /> Loading 3D view…</div>}>
+          <Suspense fallback={<div className="h-full flex items-center justify-center text-ink-subtle text-sm"><Loader size={18} className="animate-spin mr-2" /> Loading 3D view…</div>}>
             <ThreeGardenCanvas
               plants={toCanvasPlants(design.placed_items, dims.width || 10, dims.length || 15)}
               lotWidth={dims.width || 10}
@@ -211,13 +211,13 @@ function CustomerReviewModal({ booking, onClose, onChanged }) {
         <div className="p-4 flex flex-col gap-3">
           {rows.length > 0 && (
             <details>
-              <summary className="cursor-pointer text-sm font-bold text-slate-700">What's in it ({rows.reduce((n, r) => n + r.quantity, 0)} items)</summary>
-              <ul className="m-0 mt-2 pl-0 list-none grid gap-1 text-sm text-slate-700" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+              <summary className="cursor-pointer text-sm font-bold text-ink-2">What's in it ({rows.reduce((n, r) => n + r.quantity, 0)} items)</summary>
+              <ul className="m-0 mt-2 pl-0 list-none grid gap-1 text-sm text-ink-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
                 {rows.map(r => <li key={r.plant_id}>{r.quantity} × {r.name}</li>)}
               </ul>
             </details>
           )}
-          {design.total_cost > 0 && <p className="m-0 text-xs text-slate-500">Design estimate {peso(design.total_cost)}. Your project price is on your booking.</p>}
+          {design.total_cost > 0 && <p className="m-0 text-xs text-ink-muted">Design estimate {peso(design.total_cost)}. Your project price is on your booking.</p>}
           {waiting && !asking && (
             <div className="flex flex-wrap gap-2">
               <button type="button" className={PRIMARY} disabled={busy}
@@ -237,10 +237,10 @@ function CustomerReviewModal({ booking, onClose, onChanged }) {
               onSubmit={(note) => run('changes', { note })} onCancel={() => setAsking(false)} />
           )}
           {!waiting && (
-            <p className="m-0 text-sm text-emerald-800 font-semibold flex items-center gap-1.5">
+            <p className="m-0 text-sm text-accent font-semibold flex items-center gap-1.5">
               <CheckCircle2 size={16} /> You approved this design on {fmtReviewDate(review.approved_at)}.
               {canAskChanges && (
-                <button type="button" className="ml-1 text-xs font-bold text-slate-600 underline bg-transparent border-none cursor-pointer p-0"
+                <button type="button" className="ml-1 text-xs font-bold text-ink-muted underline bg-transparent border-none cursor-pointer p-0"
                   onClick={() => setAsking(true)}>Need a change?</button>
               )}
             </p>
@@ -261,8 +261,8 @@ export function CrewDesignStatus({ review }) {
   const text = crewReviewText(review);
   if (!text) return null;
   return (
-    <p className={`m-0 mt-2 rounded-lg border px-2.5 py-1.5 text-xs ${TONE_CLASSES[text.tone]}`}>
-      <span className="font-extrabold">{text.label}.</span> {text.help}
+    <p className={`m-0 mt-2 rounded-control border px-2.5 py-1.5 text-xs ${TONE_CLASSES[text.tone]}`}>
+      <span className="font-bold">{text.label}.</span> {text.help}
     </p>
   );
 }

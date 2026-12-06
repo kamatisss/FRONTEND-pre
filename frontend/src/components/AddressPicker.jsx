@@ -19,8 +19,8 @@ import { emptyAddress, fromSaved, insideTown } from '../data/address';
 const ROUGH_GPS_M = 150;   // phone location worse than this: ask the person to check the pin and barangay
 const pinKey = (lat, lng) => `${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
 const placeName = (r) => `${/^barangay\b/i.test(r.barangay_name) ? '' : 'Brgy. '}${r.barangay_name}, ${r.city_name}`;
-const field = 'w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500';
-const lbl = 'block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1';
+const field = 'w-full min-h-[44px] px-3 rounded-card border border-line bg-surface text-sm text-ink focus:outline-none focus:ring-2 focus:ring-focus/40 focus:border-accent';
+const lbl = 'block text-[11px] font-bold text-ink-muted uppercase tracking-wide mb-1';
 
 export default function AddressPicker({ value, onChange, signedIn = false, allowSave = true, mapHeight = 240 }) {
   const [areas, setAreas] = useState(null);
@@ -149,8 +149,8 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
 
   if (areasError) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-        {areasError}. <button type="button" onClick={loadAreas} className="font-bold underline bg-transparent border-none cursor-pointer text-amber-900">Try again</button>
+      <div className="rounded-card border border-warning-border/50 bg-warning-bg p-3 text-sm text-warning">
+        {areasError}. <button type="button" onClick={loadAreas} className="font-bold underline bg-transparent border-none cursor-pointer text-warning">Try again</button>
       </div>
     );
   }
@@ -167,19 +167,19 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
             const on = a.savedId === s.id;
             return (
               <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => onChange(fromSaved(s))}
-                className={`w-full text-left flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${on ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white hover:border-emerald-300'}`}>
-                <span className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${on ? 'border-emerald-600 bg-emerald-600' : 'border-slate-300'}`}>
+                className={`w-full text-left flex items-start gap-3 p-3 rounded-card border cursor-pointer transition-colors ${on ? 'border-accent bg-sage-wash' : 'border-line bg-surface hover:border-sage'}`}>
+                <span className={`mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${on ? 'border-accent bg-accent' : 'border-line-2'}`}>
                   {on && <Check size={12} color="#fff" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-bold text-slate-800">{s.label}{s.is_default && <span className="ml-2 text-[10px] font-bold uppercase text-emerald-700">Default</span>}</span>
-                  <span className="block text-xs text-slate-500 leading-snug">{s.text}</span>
+                  <span className="block text-sm font-bold text-ink">{s.label}{s.is_default && <span className="ml-2 text-caption font-bold text-accent">Default</span>}</span>
+                  <span className="block text-xs text-ink-muted leading-snug">{s.text}</span>
                 </span>
               </button>
             );
           })}
           <button type="button" onClick={() => onChange(emptyAddress())} aria-pressed={!a.savedId}
-            className={`w-full flex items-center gap-2 p-3 rounded-xl border cursor-pointer text-sm font-bold ${!a.savedId ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-dashed border-slate-300 bg-white text-slate-600 hover:border-emerald-300'}`}>
+            className={`w-full flex items-center gap-2 p-3 rounded-card border cursor-pointer text-sm font-bold ${!a.savedId ? 'border-accent bg-sage-wash text-accent' : 'border-dashed border-line-2 bg-surface text-ink-muted hover:border-sage'}`}>
             <Plus size={16} /> Use a new address
           </button>
         </div>
@@ -191,11 +191,11 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
             readOnly height={160} ariaLabel={`Map of ${chosenSaved.label}`} />
           {/* Ordering for where you are right now, not this saved place: start a new address from the phone's location */}
           <button type="button" onClick={() => locateMe(true)} disabled={locating || !areas}
-            className="mt-2 inline-flex items-center gap-1.5 min-h-[36px] px-1 bg-transparent border-none text-xs font-bold text-emerald-700 cursor-pointer disabled:opacity-60 hover:underline">
+            className="mt-2 inline-flex items-center gap-1.5 min-h-[36px] px-1 bg-transparent border-none text-xs font-bold text-accent cursor-pointer disabled:opacity-60 hover:underline">
             {locating ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />}
             {locating ? 'Finding where you are…' : `Not at ${chosenSaved.label}? Use my location instead`}
           </button>
-          {gpsNote && <p className="m-0 mt-1 text-xs text-slate-500" role="status">{gpsNote}</p>}
+          {gpsNote && <p className="m-0 mt-1 text-xs text-ink-muted" role="status">{gpsNote}</p>}
         </div>
       ) : (
         <>
@@ -216,14 +216,14 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
               </select>
             </div>
           </div>
-          <p className="m-0 text-[11px] text-slate-400">We deliver and build within Quezon Province.</p>
+          <p className="m-0 text-[11px] text-ink-subtle">We deliver and build within Quezon Province.</p>
           <div>
             <label className={lbl} htmlFor="addr-street">House no., street, purok / sitio</label>
             <input id="addr-street" className={field} value={a.street} maxLength={200} required autoComplete="address-line1"
               placeholder="e.g. 12 Rizal St., Purok 3" onChange={e => set({ street: e.target.value, savedId: undefined })} />
           </div>
           <div>
-            <label className={lbl} htmlFor="addr-landmark">Landmark <span className="normal-case font-medium text-slate-400">(helps our crew find you)</span></label>
+            <label className={lbl} htmlFor="addr-landmark">Landmark <span className="normal-case font-medium text-ink-subtle">(helps our crew find you)</span></label>
             <input id="addr-landmark" className={field} value={a.landmark} maxLength={200}
               placeholder="e.g. green gate beside the chapel" onChange={e => set({ landmark: e.target.value, savedId: undefined })} />
           </div>
@@ -232,7 +232,7 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
             <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
               <span className={lbl + ' mb-0'}><MapPin size={11} className="inline -mt-0.5" /> Pin your exact location</span>
               <button type="button" onClick={() => locateMe()} disabled={locating || !areas}
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-bold cursor-pointer disabled:opacity-60">
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-control border border-sage-soft bg-sage-wash text-accent text-xs font-bold cursor-pointer disabled:opacity-60">
                 {locating ? <Loader2 size={14} className="animate-spin" /> : <LocateFixed size={14} />} Use my location
               </button>
             </div>
@@ -241,50 +241,50 @@ export default function AddressPicker({ value, onChange, signedIn = false, allow
                 onChange={movePin}
                 ariaLabel="Map: tap your house to pin it" />
               {!hasPin && (
-                <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 z-[500] px-3 py-1.5 rounded-full bg-slate-900/85 text-white text-xs font-bold whitespace-nowrap">
+                <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-3 z-[500] px-3 py-1.5 rounded-full bg-ink/85 text-white text-xs font-bold whitespace-nowrap">
                   {town ? 'Tap your house on the map' : 'Choose your town, then tap your house'}
                 </div>
               )}
             </div>
-            {gpsNote && <p className="m-0 mt-1.5 text-xs text-slate-500" role="status">{gpsNote}</p>}
+            {gpsNote && <p className="m-0 mt-1.5 text-xs text-ink-muted" role="status">{gpsNote}</p>}
             {suggest && (
-              <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+              <div className="mt-2 rounded-card border border-warning-border/50 bg-warning-bg p-3 text-sm text-warning" role="status">
                 <p className="m-0">This pin is in <b>{placeName(place)}</b>{place.match === 'near' ? ' (just at its edge)' : ''}, not the {place.city_code !== a.city_code ? 'town' : 'barangay'} you chose.</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" onClick={() => { set({ city_code: place.city_code, barangay_code: place.barangay_code, savedId: undefined }); setGpsNote(''); }}
-                    className="min-h-[36px] px-3 rounded-lg border-none bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+                    className="min-h-[36px] px-3 rounded-control border-none bg-warning hover:bg-warning text-white text-xs font-bold cursor-pointer">
                     Use {/^barangay\b/i.test(place.barangay_name) ? place.barangay_name : `Brgy. ${place.barangay_name}`}
                   </button>
                   <button type="button" onClick={() => setDismissed(pinKey(a.lat, a.lng))}
-                    className="min-h-[36px] px-3 rounded-lg border border-amber-300 bg-white text-amber-900 text-xs font-bold cursor-pointer">
+                    className="min-h-[36px] px-3 rounded-control border border-warning-border bg-surface text-warning text-xs font-bold cursor-pointer">
                     Keep my choice
                   </button>
                 </div>
               </div>
             )}
             {agrees && !gpsNote && (
-              <p className="m-0 mt-1.5 text-xs text-emerald-700 flex items-center gap-1" role="status">
+              <p className="m-0 mt-1.5 text-xs text-accent flex items-center gap-1" role="status">
                 <CheckCircle2 size={13} className="shrink-0" /> The pin is in {placeName(place)}.
               </p>
             )}
             {outsideQuezon && !gpsNote && (
-              <p className="m-0 mt-1.5 text-xs font-semibold text-amber-700 flex items-start gap-1" role="alert">
+              <p className="m-0 mt-1.5 text-xs font-semibold text-warning flex items-start gap-1" role="alert">
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" /> This pin is outside Quezon Province. We deliver and build within Quezon: move it onto the address.
               </p>
             )}
             {pinOutside && !here && (
-              <p className="m-0 mt-1.5 text-xs font-semibold text-amber-700 flex items-start gap-1" role="alert">
+              <p className="m-0 mt-1.5 text-xs font-semibold text-warning flex items-start gap-1" role="alert">
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" /> The pin is outside {town.name}. Move it onto your house, or check the town.
               </p>
             )}
           </div>
 
           {signedIn && allowSave && (
-            <label className="flex items-center gap-2 text-sm text-slate-600 flex-wrap cursor-pointer">
-              <input type="checkbox" checked={!!a.save} onChange={e => set({ save: e.target.checked })} className="w-4 h-4 accent-emerald-600" />
+            <label className="flex items-center gap-2 text-sm text-ink-muted flex-wrap cursor-pointer">
+              <input type="checkbox" checked={!!a.save} onChange={e => set({ save: e.target.checked })} className="w-4 h-4 accent-accent" />
               Save to my address book as
               <input value={a.label ?? 'Home'} maxLength={40} onChange={e => set({ label: e.target.value })} disabled={!a.save}
-                className="w-28 min-h-[32px] px-2 rounded-lg border border-slate-200 text-sm disabled:bg-slate-50" aria-label="Address label" />
+                className="w-28 min-h-[32px] px-2 rounded-control border border-line text-sm disabled:bg-canvas" aria-label="Address label" />
             </label>
           )}
         </>

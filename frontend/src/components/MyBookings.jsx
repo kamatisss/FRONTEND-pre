@@ -22,6 +22,7 @@ import { useBusiness } from '../services/business';
 import { earliestBookingDate, leadTimeHint } from '../data/bookingDates';
 import { workDaysText, capitalise } from '../data/projectLength';
 
+import { ask, notify } from './ui/dialogs';
 const OPEN_FOR_LENGTH = ['Pending', 'Preparing', 'Installing'];
 // Same stages as the dashboard (data/customerDashboard.js projectProgress): the furthest of the office's
 // project stage and the crew's booking status; Design only for jobs with a design; consultations are
@@ -37,8 +38,8 @@ const BookingMilestoneTracker = ({ booking }) => {
     if (status === 'Cancelled') {
         return (
             <div style={{
-                background: '#FEF2F2',
-                border: '1px solid #FEE2E2',
+                background: '#F8E6DF',
+                border: '1px solid #F8E6DF',
                 borderRadius: '12px',
                 padding: '16px',
                 display: 'flex',
@@ -47,16 +48,16 @@ const BookingMilestoneTracker = ({ booking }) => {
                 marginTop: '1.5rem',
                 marginBottom: '1.5rem',
             }}>
-                <AlertTriangle size={20} style={{ color: '#EF4444', flexShrink: 0 }} />
+                <AlertTriangle size={20} style={{ color: '#9C3424', flexShrink: 0 }} />
                 <div>
-                    <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#991B1B' }}>Booking Cancelled</h4>
+                    <h4 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 700, color: '#7E2A1D' }}>Booking Cancelled</h4>
                     {/* Why: the office's reason, or that the customer cancelled it themselves */}
                     {booking.cancel_reason && booking.cancel_reason !== 'Cancelled by the customer' && (
-                        <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#7F1D1D', fontWeight: 600 }}>
+                        <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#7E2A1D', fontWeight: 600 }}>
                             Reason: {booking.cancel_reason}
                         </p>
                     )}
-                    <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#B91C1C' }}>
+                    <p style={{ margin: '2px 0 0 0', fontSize: '0.8rem', color: '#9C3424' }}>
                         {booking.cancel_reason === 'Cancelled by the customer' ? 'You cancelled this booking. ' : 'This booking has been cancelled. '}
                         If you need any assistance, please create a new booking request.
                     </p>
@@ -78,7 +79,7 @@ const BookingMilestoneTracker = ({ booking }) => {
                         left: '7%',
                         right: '7%',
                         height: '4px',
-                        background: '#E2E8F0',
+                        background: '#E3D9C6',
                         zIndex: 0,
                     }} 
                 />
@@ -93,7 +94,7 @@ const BookingMilestoneTracker = ({ booking }) => {
                             left: '7%',
                             width: `${(Math.min(activeStep, steps.length - 1) / (steps.length - 1)) * 86}%`,
                             height: '4px',
-                            background: '#059669',
+                            background: '#1F3D2C',
                             zIndex: 1,
                             transition: 'width 0.4s ease-in-out',
                         }} 
@@ -120,23 +121,23 @@ const BookingMilestoneTracker = ({ booking }) => {
                     if (isCompleted) {
                         nodeStyle = {
                             ...nodeStyle,
-                            background: '#059669',
-                            color: '#F8FAFC',
-                            border: '2px solid #059669',
+                            background: '#1F3D2C',
+                            color: '#F5EFE3',
+                            border: '2px solid #1F3D2C',
                         };
                     } else if (isActive) {
                         nodeStyle = {
                             ...nodeStyle,
                             background: '#FFFFFF',
-                            color: '#059669',
-                            border: '3px solid #059669',
+                            color: '#1F3D2C',
+                            border: '3px solid #1F3D2C',
                         };
                     } else {
                         nodeStyle = {
                             ...nodeStyle,
-                            background: '#F1F5F9',
-                            color: '#94A3B8',
-                            border: '2px solid #E2E8F0',
+                            background: '#EFE8DA',
+                            color: '#6B6155',
+                            border: '2px solid #E3D9C6',
                         };
                     }
 
@@ -168,7 +169,7 @@ const BookingMilestoneTracker = ({ booking }) => {
                                 <div className="stepper-label" style={{
                                     fontSize: '0.8rem',
                                     fontWeight: isActive || isCompleted ? 700 : 500,
-                                    color: isActive ? '#059669' : isCompleted ? '#0F172A' : '#94A3B8',
+                                    color: isActive ? '#1F3D2C' : isCompleted ? '#1E1A16' : '#6B6155',
                                     lineHeight: 1.25,
                                     marginBottom: '4px',
                                 }}>
@@ -182,10 +183,10 @@ const BookingMilestoneTracker = ({ booking }) => {
             </div>
             {/* What this step means for the customer (phones also get "Step N of M") */}
             <div style={{ marginTop: '14px', textAlign: 'center' }}>
-                <div className="stepper-mobile-caption" style={{ display: 'none', fontSize: '0.8rem', fontWeight: 800, color: '#059669' }}>
+                <div className="stepper-mobile-caption" style={{ display: 'none', fontSize: '0.8rem', fontWeight: 700, color: '#1F3D2C' }}>
                     {finished ? `All ${steps.length} steps done` : `Step ${activeStep + 1} of ${steps.length} · ${progress.stage}`}
                 </div>
-                <div style={{ fontSize: '0.8rem', color: '#475569', fontWeight: 500, marginTop: '2px' }}>{caption}</div>
+                <div style={{ fontSize: '0.8rem', color: '#5E554A', fontWeight: 500, marginTop: '2px' }}>{caption}</div>
             </div>
         </div>
     );
@@ -331,29 +332,29 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
     return (
         <div 
             className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-fade-in"
-            style={{ background: 'rgba(2,6,23,0.72)', backdropFilter: 'blur(8px)' }}
+            style={{ background: 'rgba(30,26,22,0.72)', backdropFilter: 'blur(8px)' }}
             onClick={onClose}
         >
             <div 
-                className="bg-white rounded-[24px] border border-slate-200 overflow-hidden w-full max-w-[900px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
-                style={{ fontFamily: "'Inter', sans-serif" }}
+                className="bg-surface rounded-[24px] border border-line overflow-hidden w-full max-w-[900px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
+                style={{ fontFamily: 'var(--font-ui)' }}
                 onClick={e => e.stopPropagation()}
             >
                 {/* Close Button */}
                 <button 
                     onClick={onClose}
-                    className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer bg-transparent border-none z-10"
+                    className="absolute top-4 right-4 p-1.5 text-ink-subtle hover:text-ink-2 hover:bg-sunken rounded-control transition-colors cursor-pointer bg-transparent border-none z-10"
                 >
                     <X size={20} />
                 </button>
 
                 {/* Left Column: Form */}
                 <div className="w-full md:w-[60%] p-6 md:p-8 overflow-y-auto max-h-[85vh] md:max-h-[90vh]">
-                    <h3 className="text-[22px] font-black text-slate-900 flex items-center gap-2 mb-1">
-                        <CalendarPlus style={{ color: '#059669' }} size={24} />
+                    <h3 className="text-[22px] font-bold text-ink flex items-center gap-2 mb-1">
+                        <CalendarPlus style={{ color: '#1F3D2C' }} size={24} />
                         Book a Service
                     </h3>
-                    <p className="text-slate-500 text-xs font-semibold mb-6">
+                    <p className="text-ink-muted text-xs font-semibold mb-6">
                         Select a date, service type, and let us know how we can help.
                     </p>
 
@@ -365,9 +366,9 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                             display: 'flex',
                             alignItems: 'flex-start',
                             gap: '8px',
-                            background: isError ? '#FEF2F2' : '#F0FDF4',
-                            border: isError ? '1px solid #FECACA' : '1px solid #BBF7D0',
-                            color: isError ? '#991B1B' : '#166534',
+                            background: isError ? '#F8E6DF' : '#ECEEE4',
+                            border: isError ? '1px solid #EBC9BC' : '1px solid #C9D0BE',
+                            color: isError ? '#7E2A1D' : '#16301F',
                             fontSize: '0.8rem',
                             fontWeight: 600,
                         }}>
@@ -382,18 +383,18 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                         {/* Service Type */}
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Service Type</label>
+                            <label className="text-caption font-bold text-ink-muted ">Service Type</label>
                             <div className="relative">
                                 <select
                                     value={serviceType}
                                     onChange={(e) => setServiceType(e.target.value)}
-                                    className="w-full p-3 bg-slate-50 border border-slate-200 rounded-[12px] text-sm text-slate-800 font-semibold focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none appearance-none cursor-pointer"
+                                    className="w-full p-3 bg-canvas border border-line rounded-[12px] text-sm text-ink font-semibold focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none appearance-none cursor-pointer"
                                 >
                                     <option value="maintenance">Maintenance</option>
                                     <option value="consultation">Consultation</option>
                                     <option value="hardscaping">Full Hardscaping</option>
                                 </select>
-                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-subtle">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                 </div>
                             </div>
@@ -401,23 +402,23 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
 
                         {/* Contact Number */}
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Contact Number</label>
+                            <label className="text-caption font-bold text-ink-muted ">Contact Number</label>
                             <input
                                 type="tel"
                                 value={contactValue}
                                 onChange={(e) => setContactNumber(e.target.value)}
                                 placeholder="e.g. 09171234567"
-                                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-[12px] text-sm text-slate-800 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none"
+                                className="w-full p-3 bg-canvas border border-line rounded-[12px] text-sm text-ink font-medium focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none"
                                 required
                             />
-                            {contactInvalid && <span style={{ fontSize: 11, color: '#dc2626', fontWeight: 600 }}>Enter a PH mobile number, e.g. 09171234567.</span>}
+                            {contactInvalid && <span style={{ fontSize: 11, color: '#9C3424', fontWeight: 600 }}>Enter a PH mobile number, e.g. 09171234567.</span>}
                             <SavePhoneToggle me={me} phone={contactValue} checked={savePhoneOn} onChange={setSavePhone} id="mybookings-save-phone" />
                         </div>
 
                         {/* Scheduled Date + Preferred Time */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Scheduled Date</label>
+                                <label className="text-caption font-bold text-ink-muted ">Scheduled Date</label>
                                 <div className="relative custom-datepicker-wrapper">
                                     <DatePicker
                                         selected={selectedDate}
@@ -429,27 +430,27 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                                         ariaDescribedBy="mybookings-lead-hint"
                                         required
                                     />
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-subtle">
                                         <CalendarPlus size={16} />
                                     </div>
                                 </div>
                                 {leadTimeHint(minLeadDays) && (
-                                    <span id="mybookings-lead-hint" className="text-[11px] text-slate-500">{leadTimeHint(minLeadDays)}</span>
+                                    <span id="mybookings-lead-hint" className="text-[11px] text-ink-muted">{leadTimeHint(minLeadDays)}</span>
                                 )}
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Preferred Time</label>
+                                <label className="text-caption font-bold text-ink-muted ">Preferred Time</label>
                                 <div className="relative">
                                     <select
                                         value={preferredTime}
                                         onChange={(e) => setPreferredTime(e.target.value)}
-                                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-[12px] text-sm text-slate-800 font-semibold focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none appearance-none cursor-pointer"
+                                        className="w-full p-3 bg-canvas border border-line rounded-[12px] text-sm text-ink font-semibold focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none appearance-none cursor-pointer"
                                     >
                                         <option value="anytime">Anytime</option>
                                         <option value="morning">Morning (8AM – 12PM)</option>
                                         <option value="afternoon">Afternoon (1PM – 5PM)</option>
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-subtle">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                     </div>
                                 </div>
@@ -459,31 +460,31 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                         {/* Service address: town & barangay in Quezon, street, landmark, and the pin our crew
                             navigates to and checks in at */}
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Service Address</label>
+                            <label className="text-caption font-bold text-ink-muted ">Service Address</label>
                             <AddressPicker value={siteAddress} onChange={setSiteAddress} signedIn mapHeight={200} />
                         </div>
 
                         {/* Notes */}
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Project Details / Notes</label>
+                            <label className="text-caption font-bold text-ink-muted ">Project Details / Notes</label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 rows={2}
                                 placeholder="Tell us more about what you need..."
-                                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-[12px] text-sm text-slate-800 font-medium focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none resize-none"
+                                className="w-full p-3 bg-canvas border border-line rounded-[12px] text-sm text-ink font-medium focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none resize-none"
                             />
                         </div>
 
                         {/* Attach Design */}
                         <div className="flex flex-col gap-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Attach a Saved 3D Design (Optional)</label>
+                            <label className="text-caption font-bold text-ink-muted ">Attach a Saved 3D Design (Optional)</label>
                             {designs.length > 0 ? (
                                 <div className="relative">
                                     <select
                                         value={selectedDesignId}
                                         onChange={(e) => setSelectedDesignId(e.target.value)}
-                                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-[12px] text-sm text-slate-800 font-semibold focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none appearance-none cursor-pointer"
+                                        className="w-full p-3 bg-canvas border border-line rounded-[12px] text-sm text-ink font-semibold focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none appearance-none cursor-pointer"
                                     >
                                         <option value="">-- Select a saved design --</option>
                                         {designs.map((design) => (
@@ -492,12 +493,12 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                                             </option>
                                         ))}
                                     </select>
-                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-ink-subtle">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                     </div>
                                 </div>
                             ) : (
-                                <p className="text-[11px] text-slate-500 m-0 p-3 bg-slate-50 rounded-[12px] border border-slate-100 leading-normal">
+                                <p className="text-[11px] text-ink-muted m-0 p-3 bg-canvas rounded-[12px] border border-line leading-normal">
                                     No saved designs found.
                                 </p>
                             )}
@@ -507,7 +508,7 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white text-sm font-bold rounded-[12px] border-none cursor-pointer shadow-md transition-all mt-2"
+                            className="w-full py-3.5 bg-accent hover:bg-accent-hover disabled:bg-sage text-white text-sm font-bold rounded-[12px] border-none cursor-pointer shadow-md transition-all mt-2"
                         >
                             {loading ? 'Submitting...' : 'Confirm Booking'}
                         </button>
@@ -515,40 +516,40 @@ function NewBookingModal({ isOpen, onClose, onSuccess }) {
                 </div>
 
                 {/* Right Column: What to Expect */}
-                <div className="w-full md:w-[40%] bg-emerald-50/50 p-6 md:p-8 flex flex-col justify-center border-t md:border-t-0 md:border-l border-emerald-100 overflow-y-auto max-h-[85vh] md:max-h-[90vh]">
-                    <h4 className="text-[16px] font-black text-emerald-800 mb-6 tracking-normal">What Happens Next?</h4>
+                <div className="w-full md:w-[40%] bg-sage-wash/50 p-6 md:p-8 flex flex-col justify-center border-t md:border-t-0 md:border-l border-sage-tint overflow-y-auto max-h-[85vh] md:max-h-[90vh]">
+                    <h4 className="text-[16px] font-bold text-accent mb-6 tracking-normal">What Happens Next?</h4>
 
                     <div className="flex gap-4 mb-6">
-                        <div className="shrink-0 w-9 h-9 rounded-full bg-emerald-100 border-[2px] border-white flex items-center justify-center text-emerald-600 font-bold shadow-sm">
+                        <div className="shrink-0 w-9 h-9 rounded-full bg-sage-tint border-[2px] border-white flex items-center justify-center text-accent font-bold shadow-sm">
                             <CheckCircle2 size={16} />
                         </div>
                         <div>
-                            <div className="font-bold text-emerald-800 text-xs mb-0.5">1. Request Submitted</div>
-                            <div className="text-[11px] text-emerald-700/80 leading-relaxed font-medium">
+                            <div className="font-bold text-accent text-xs mb-0.5">1. Request Submitted</div>
+                            <div className="text-[11px] text-accent/80 leading-relaxed font-medium">
                                 Your booking details are securely sent to our management team for initial review.
                             </div>
                         </div>
                     </div>
 
                     <div className="flex gap-4 mb-6">
-                        <div className="shrink-0 w-9 h-9 rounded-full bg-emerald-100 border-[2px] border-white flex items-center justify-center text-emerald-600 font-bold shadow-sm">
+                        <div className="shrink-0 w-9 h-9 rounded-full bg-sage-tint border-[2px] border-white flex items-center justify-center text-accent font-bold shadow-sm">
                             <Clock size={16} />
                         </div>
                         <div>
-                            <div className="font-bold text-emerald-800 text-xs mb-0.5">2. Expert Review</div>
-                            <div className="text-[11px] text-emerald-700/80 leading-relaxed font-medium">
+                            <div className="font-bold text-accent text-xs mb-0.5">2. Expert Review</div>
+                            <div className="text-[11px] text-accent/80 leading-relaxed font-medium">
                                 Our gardening experts will review your timeline and assess resource availability.
                             </div>
                         </div>
                     </div>
 
                     <div className="flex gap-4">
-                        <div className="shrink-0 w-9 h-9 rounded-full bg-emerald-100 border-[2px] border-white flex items-center justify-center text-emerald-600 font-bold shadow-sm">
+                        <div className="shrink-0 w-9 h-9 rounded-full bg-sage-tint border-[2px] border-white flex items-center justify-center text-accent font-bold shadow-sm">
                             <CalendarCheck size={16} />
                         </div>
                         <div>
-                            <div className="font-bold text-emerald-800 text-xs mb-0.5">3. Booking Confirmed</div>
-                            <div className="text-[11px] text-emerald-700/80 leading-relaxed font-medium">
+                            <div className="font-bold text-accent text-xs mb-0.5">3. Booking Confirmed</div>
+                            <div className="text-[11px] text-accent/80 leading-relaxed font-medium">
                                 You'll receive an email confirmation with full details of your upcoming service.
                             </div>
                         </div>
@@ -564,6 +565,7 @@ const MyBookings = () => {
     const { authTokens } = useAuth();
     const [bookings,         setBookings]         = useState([]);
     const [loading,          setLoading]          = useState(true);
+    const [openCancelled,    setOpenCancelled]    = useState(new Set());   // cancelled bookings the customer expanded
     const [reviewedIds,      setReviewedIds]      = useState(new Set());
     const [reviewsChecked,   setReviewsChecked]   = useState(false); // ?rate= waits for this
     const [ratingModal,      setRatingModal]      = useState(null); // bookingId or null
@@ -639,7 +641,7 @@ const MyBookings = () => {
     useEffect(() => { loadAll(); }, []);
 
     const handleCancelBooking = async (bookingId) => {
-        if (window.confirm("Are you sure you want to cancel this booking?")) {
+        if (await ask({ title: 'Cancel this booking?', confirmLabel: 'Cancel booking', cancelLabel: 'Keep booking' })) {
             try {
                 const res = await fetch(`${API_ROOT}/bookings/${bookingId}/`, {
                     method: 'DELETE',
@@ -650,7 +652,7 @@ const MyBookings = () => {
                     setBookings(prevBookings => prevBookings.map(b => (b.id === bookingId ? { ...b, status: 'Cancelled', cancel_reason: 'Cancelled by the customer' } : b)));
                 } else {
                     const d = await res.json().catch(() => ({}));
-                    alert(d.error || "Failed to cancel booking.");
+                    notify(d.error || "Could not cancel the booking. Try again.");
                 }
             } catch (err) {
                 console.error("Error cancelling booking:", err);
@@ -670,63 +672,67 @@ const MyBookings = () => {
         };
         switch (status) {
             case 'Pending':
-                return { ...base, background: '#FFFBEB', color: '#B45309', borderColor: '#FDE68A' };
+                return { ...base, background: '#F7ECD2', color: '#7A4E00', borderColor: '#EBD3A0' };
             case 'Confirmed':
             case 'Preparing':
-                return { ...base, background: '#ECFDF5', color: '#059669', borderColor: '#6EE7B7' };
+                return { ...base, background: '#ECEEE4', color: '#1F3D2C', borderColor: '#A8B5A0' };
             case 'In Progress':
             case 'Installing':
             case 'For Review':
-                return { ...base, background: '#F1F5F9', color: '#64748B', borderColor: '#CBD5E1' };
+                return { ...base, background: '#EFE8DA', color: '#5E554A', borderColor: '#D8CCB6' };
             case 'Completed':
             case 'Finished':
-                return { ...base, background: '#ECFDF5', color: '#059669', borderColor: '#6EE7B7' };
+                return { ...base, background: '#ECEEE4', color: '#1F3D2C', borderColor: '#A8B5A0' };
             case 'Cancelled':
-                return { ...base, background: '#FEF2F2', color: '#991B1B', borderColor: '#FECACA' };
+                return { ...base, background: '#F8E6DF', color: '#7E2A1D', borderColor: '#EBC9BC' };
             default:
-                return { ...base, background: '#F1F5F9', color: '#94A3B8', borderColor: '#E2E8F0' };
+                return { ...base, background: '#EFE8DA', color: '#6B6155', borderColor: '#E3D9C6' };
         }
     };
 
     // One booking card, shared by the phone carousel/list and the desktop list
-    const renderBooking = (b) => (
+    // A cancelled booking is one short row; "Show details" opens the full card
+    const renderBooking = (b) => (b.status === 'Cancelled' && !openCancelled.has(b.id)) ? (
+            <div key={b.id} style={{
+                display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap',
+                padding: '12px 16px', border: '1px solid #E3D9C6', borderRadius: '10px', background: '#F5EFE3',
+            }}>
+                <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#3A332C', textTransform: 'capitalize' }}>{b.service_type}</span>
+                <span style={{ fontSize: '0.875rem', color: '#5E554A' }}>{b.scheduled_date}</span>
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#7E2A1D', background: '#F8E6DF', padding: '2px 8px', borderRadius: '4px' }}>Cancelled</span>
+                <button type="button" onClick={() => setOpenCancelled(prev => new Set(prev).add(b.id))}
+                    aria-label={`Show details of the cancelled ${b.service_type} booking on ${b.scheduled_date}`}
+                    style={{ marginLeft: 'auto', minHeight: '36px', padding: '0 12px', background: 'transparent', border: '1px solid #D8CCB6',
+                        borderRadius: '6px', fontSize: '0.8125rem', fontWeight: 600, color: '#3A332C', cursor: 'pointer' }}>
+                    Show details
+                </button>
+            </div>
+        ) : (
             <div key={b.id} style={{
                 background: '#ffffff',
                 borderRadius: '16px',
-                border: '1.5px solid #E2E8F0',
+                border: '1.5px solid #E3D9C6',
                 padding: isPhone ? '16px' : '24px',
-                boxShadow: '0 4px 12px rgba(15,23,42, 0.03)',
+                boxShadow: '0 4px 12px rgba(30,26,22, 0.03)',
                 display: 'flex',
                 flexDirection: 'column',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
             onMouseEnter={e => {
                 e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.borderColor = '#6EE7B7';
-                e.currentTarget.style.boxShadow = '0 8px 24px rgba(15,23,42, 0.08)';
+                e.currentTarget.style.borderColor = '#A8B5A0';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(30,26,22, 0.08)';
             }}
             onMouseLeave={e => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = '#E2E8F0';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(15,23,42, 0.03)';
+                e.currentTarget.style.borderColor = '#E3D9C6';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(30,26,22, 0.03)';
             }}
             >
                 {/* Top row: Service Type & Status Badge */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{
-                            padding: '4px 10px',
-                            background: '#ECFDF5',
-                            color: '#059669',
-                            borderRadius: '8px',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                            textTransform: 'uppercase',
-                            letterSpacing: '0.05em'
-                        }}>
-                            Service
-                        </span>
-                        <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0F172A', textTransform: 'capitalize' }}>
+                        <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600, color: '#1E1A16', textTransform: 'capitalize' }}>
                             {b.service_type}
                         </h3>
                     </div>
@@ -738,7 +744,7 @@ const MyBookings = () => {
                             <button
                                 onClick={() => handleCancelBooking(b.id)}
                                 style={{
-                                    fontSize: '0.8rem', fontWeight: 700, color: '#EF4444',
+                                    fontSize: '0.8rem', fontWeight: 700, color: '#9C3424',
                                     background: 'none', border: 'none', padding: 0, cursor: 'pointer',
                                     textDecoration: 'none'
                                 }}
@@ -752,11 +758,11 @@ const MyBookings = () => {
                             reviewSuccessIds.has(b.id) || reviewedIds.has(b.id) ? (
                                 <span style={{
                                     display: 'inline-flex', alignItems: 'center', gap: '5px',
-                                    fontSize: '0.75rem', fontWeight: 700, color: '#059669',
-                                    background: '#ecfdf5', padding: '4px 10px',
-                                    borderRadius: '9999px', border: '1px solid #a7f3d0',
+                                    fontSize: '0.75rem', fontWeight: 700, color: '#1F3D2C',
+                                    background: '#ECEEE4', padding: '4px 10px',
+                                    borderRadius: '9999px', border: '1px solid #C9D0BE',
                                 }}>
-                                    <Star size={11} fill="#059669" color="#059669" /> Reviewed
+                                    <Star size={11} fill="#1F3D2C" color="#1F3D2C" /> Reviewed
                                 </span>
                             ) : (
                                 <button
@@ -764,11 +770,11 @@ const MyBookings = () => {
                                     style={{
                                         display: 'inline-flex', alignItems: 'center', gap: '6px',
                                         fontSize: '0.78rem', fontWeight: 700, color: '#fff',
-                                        background: '#10b981', border: 'none', padding: '5px 12px',
+                                        background: '#2A4F3A', border: 'none', padding: '5px 12px',
                                         borderRadius: '9999px', cursor: 'pointer', transition: 'background .15s',
                                     }}
-                                    onMouseEnter={e => e.currentTarget.style.background = '#059669'}
-                                    onMouseLeave={e => e.currentTarget.style.background = '#10b981'}
+                                    onMouseEnter={e => e.currentTarget.style.background = '#1F3D2C'}
+                                    onMouseLeave={e => e.currentTarget.style.background = '#2A4F3A'}
                                 >
                                     <Star size={12} fill="white" color="white" /> Rate Our Service
                                 </button>
@@ -778,26 +784,26 @@ const MyBookings = () => {
                 </div>
 
                 {/* Booking details grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: isPhone ? '12px' : '16px', marginBottom: isPhone ? '16px' : '24px', paddingBottom: '16px', borderBottom: '1.5px solid #F1F5F9' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: isPhone ? '12px' : '16px', marginBottom: isPhone ? '16px' : '24px', paddingBottom: '16px', borderBottom: '1.5px solid #EFE8DA' }}>
                     <div>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Date & Time</span>
-                        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E293B' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5E554A', display: 'block', marginBottom: '4px' }}>Date & Time</span>
+                        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E1A16' }}>
                             {b.scheduled_date} {b.preferred_time ? `• ${b.preferred_time}` : ''}
                         </span>
                     </div>
                     {b.service_address && (
                         <div style={{ gridColumn: isPhone ? '1 / -1' : 'span 2' }}>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Location</span>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E293B', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <MapPin size={14} style={{ color: '#059669', flexShrink: 0 }} />
+                            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5E554A', display: 'block', marginBottom: '4px' }}>Location</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E1A16', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <MapPin size={14} style={{ color: '#1F3D2C', flexShrink: 0 }} />
                                 {b.service_address}
                             </span>
                         </div>
                     )}
                     {b.contact_number && (
                         <div>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Contact</span>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E293B' }}>{b.contact_number}</span>
+                            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5E554A', display: 'block', marginBottom: '4px' }}>Contact</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: '#1E1A16' }}>{b.contact_number}</span>
                         </div>
                     )}
                 </div>
@@ -811,7 +817,7 @@ const MyBookings = () => {
 
                 {/* Project stage & billing (from the project tracker) */}
                 {b.tracker && b.status !== 'Cancelled' && b.tracker.total_price > 0 && (
-                    <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', padding: '14px 16px', background: '#FFFFFF', borderRadius: '12px', border: '1.5px solid #E2E8F0' }}>
+                    <div style={{ marginTop: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', padding: '14px 16px', background: '#FFFFFF', borderRadius: '12px', border: '1.5px solid #E3D9C6' }}>
                         {[
                             ['Project stage', b.tracker.status_display],
                             ['Project price', `₱${b.tracker.total_price.toLocaleString()}`],
@@ -819,8 +825,8 @@ const MyBookings = () => {
                             ['Balance', b.tracker.remaining_balance > 0 ? `₱${b.tracker.remaining_balance.toLocaleString()}` : 'Fully paid'],
                         ].map(([label, value]) => (
                             <div key={label}>
-                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', display: 'block', marginBottom: '3px' }}>{label}</span>
-                                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: label === 'Balance' && b.tracker.remaining_balance > 0 ? '#B45309' : '#1E293B' }}>{value}</span>
+                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#5E554A', display: 'block', marginBottom: '3px' }}>{label}</span>
+                                <span style={{ fontSize: '0.9rem', fontWeight: 700, color: label === 'Balance' && b.tracker.remaining_balance > 0 ? '#7A4E00' : '#1E1A16' }}>{value}</span>
                             </div>
                         ))}
                     </div>
@@ -828,7 +834,7 @@ const MyBookings = () => {
 
                 {/* How long the work takes (BACKEND duration.py) and when it should be done */}
                 {OPEN_FOR_LENGTH.includes(b.status) && b.tracker?.work_days && (
-                    <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '0.85rem', color: '#334155' }}>
+                    <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '0.85rem', color: '#3A332C' }}>
                         <b>{capitalise(workDaysText(b.tracker.work_days))}</b> on site
                         {b.tracker.estimated_end_date && <>, expected to be done by <b>{new Date(`${b.tracker.estimated_end_date}T00:00`).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })}</b></>}.
                     </p>
@@ -836,7 +842,7 @@ const MyBookings = () => {
 
                 {/* The downpayment is set by the rate card: say it up front, before the office confirms */}
                 {b.status === 'Pending' && b.tracker?.downpayment?.amount > 0 && !b.tracker.downpayment.paid && !b.tracker.downpayment.open_request && (
-                    <p style={{ marginTop: '12px', marginBottom: 0, padding: '10px 14px', background: '#F0FDF4', borderRadius: '12px', border: '1.5px solid #BBF7D0', fontSize: '0.85rem', color: '#166534' }}>
+                    <p style={{ marginTop: '12px', marginBottom: 0, padding: '10px 14px', background: '#ECEEE4', borderRadius: '12px', border: '1.5px solid #C9D0BE', fontSize: '0.85rem', color: '#16301F' }}>
                         Downpayment ({b.tracker.downpayment.percent}% of the project price): <b>₱{b.tracker.downpayment.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</b>.
                         {' '}We'll send you a payment link when we confirm your booking.
                     </p>
@@ -844,16 +850,16 @@ const MyBookings = () => {
 
                 {/* Payments the office has requested (downpayment etc.), payable online */}
                 {b.tracker?.pending_payments?.map(p => (
-                    <div key={p.id} style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 16px', background: '#FFFBEB', borderRadius: '12px', border: '1.5px solid #FDE68A' }}>
+                    <div key={p.id} style={{ marginTop: '12px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 16px', background: '#F7ECD2', borderRadius: '12px', border: '1.5px solid #EBD3A0' }}>
                         <div>
-                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#B45309', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>Payment requested</span>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1E293B' }}>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#7A4E00', display: 'block', marginBottom: '2px' }}>Payment requested</span>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#1E1A16' }}>
                                 {p.label} · ₱{p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                             </span>
                         </div>
                         <Link
                             to={`/pay/${p.token}`}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', background: '#059669', color: '#fff', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}
+                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', background: '#1F3D2C', color: '#fff', borderRadius: 999, fontSize: '0.8rem', fontWeight: 700, textDecoration: 'none' }}
                         >
                             <CreditCard size={14} /> Pay now
                         </Link>
@@ -862,16 +868,16 @@ const MyBookings = () => {
 
                 {/* Notes section if present */}
                 {b.notes && (
-                    <div style={{ marginTop: '16px', padding: '12px 16px', background: '#F9FAFB', borderRadius: '10px', border: '1px solid #F3F4F6' }}>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Notes</span>
-                        <p style={{ margin: 0, fontSize: '0.85rem', color: '#4B5563', lineHeight: 1.5 }}>{b.notes}</p>
+                    <div style={{ marginTop: '16px', padding: '12px 16px', background: '#F5EFE3', borderRadius: '10px', border: '1px solid #EFE8DA' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#5E554A', display: 'block', marginBottom: '4px' }}>Notes</span>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: '#5E554A', lineHeight: 1.5 }}>{b.notes}</p>
                     </div>
                 )}
 
                 {/* Completed Photo Proof */}
                 {['Finished', 'Completed'].includes(b.status) && b.clock_out_photo_url && (
-                    <div style={{ marginTop: '16px', padding: '16px', background: '#ECFDF5', borderRadius: '12px', border: '1px solid #A7F3D0' }}>
-                        <h4 style={{ margin: '0 0 8px 0', fontSize: '0.85rem', color: '#065F46', fontWeight: 800 }}>
+                    <div style={{ marginTop: '16px', padding: '16px', background: '#ECEEE4', borderRadius: '12px', border: '1px solid #C9D0BE' }}>
+                        <h4 style={{ margin: '0 0 8px 0', fontSize: '0.85rem', color: '#16301F', fontWeight: 700 }}>
                             Service Completed Proof Photo
                         </h4>
                         <img 
@@ -883,7 +889,7 @@ const MyBookings = () => {
                                 height: isPhone ? '180px' : '240px',
                                 objectFit: 'cover',
                                 borderRadius: '8px',
-                                border: '1px solid #D1D5DB',
+                                border: '1px solid #D8CCB6',
                                 boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
                             }}
                         />
@@ -905,17 +911,17 @@ const MyBookings = () => {
     const activeBookings = bookings.filter(b => ACTIVE_STATUSES.includes(b.status));
     const pastBookings = bookings.filter(b => !ACTIVE_STATUSES.includes(b.status));
     const sectionTitle = (text, n) => (
-        <h3 style={{ margin: '0 0 12px', fontSize: '0.8rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {text} <span style={{ color: '#94A3B8' }}>({n})</span>
+        <h3 style={{ margin: '0 0 12px', fontSize: '0.8rem', fontWeight: 700, color: '#3A332C', letterSpacing: '0.05em' }}>
+            {text} <span style={{ color: '#6B6155' }}>({n})</span>
         </h3>
     );
 
     const s = {
         page: {
             minHeight: 'calc(100vh - 64px)',
-            background: 'linear-gradient(160deg, #F8FAFC 0%, #ECFDF5 60%, #F1F5F9 100%)',
+            background: 'linear-gradient(160deg, #F5EFE3 0%, #ECEEE4 60%, #EFE8DA 100%)',
             padding: 'clamp(1rem, 4vw, 2.5rem) clamp(0.25rem, 2vw, 1.5rem)',
-            fontFamily: "'Inter', system-ui, sans-serif",
+            fontFamily: 'var(--font-ui)',
         },
         card: {
             width: '100%',
@@ -923,8 +929,8 @@ const MyBookings = () => {
             margin: '0 auto',
             background: '#FFFFFF',
             borderRadius: '20px',
-            border: '1.5px solid #E2E8F0',
-            boxShadow: '0 8px 30px rgba(15,23,42, 0.05)',
+            border: '1.5px solid #E3D9C6',
+            boxShadow: '0 8px 30px rgba(30,26,22, 0.05)',
             overflow: 'hidden',
             padding: 'clamp(1.25rem, 4vw, 2.5rem)',
         },
@@ -934,27 +940,27 @@ const MyBookings = () => {
             gap: '14px',
             marginBottom: '2rem',
             paddingBottom: '1.25rem',
-            borderBottom: '1.5px solid #E2E8F0',
+            borderBottom: '1.5px solid #E3D9C6',
         },
         title: {
-            fontFamily: "'Inter', system-ui, sans-serif",
+            fontFamily: 'var(--font-ui)',
             fontSize: 'clamp(1.5rem, 5vw, 2rem)',
-            fontWeight: 800,
-            color: '#0F172A',
+            fontWeight: 700,
+            color: '#1E1A16',
             letterSpacing: '-0.01em',
             margin: 0,
         },
         empty: {
             padding: '4rem 1rem',
             textAlign: 'center',
-            color: '#94A3B8',
+            color: '#6B6155',
             fontSize: '1rem',
             fontWeight: 500,
         },
         loading: {
             padding: '4rem 1rem',
             textAlign: 'center',
-            color: '#94A3B8',
+            color: '#6B6155',
             fontSize: '1rem',
             fontWeight: 500,
         },
@@ -965,9 +971,9 @@ const MyBookings = () => {
         <div style={s.page}>
             <style>{`
                 @keyframes stepperPulse {
-                    0% { box-shadow: 0 0 0 0 rgba(5,150,105, 0.4); }
-                    70% { box-shadow: 0 0 0 10px rgba(5,150,105, 0); }
-                    100% { box-shadow: 0 0 0 0 rgba(5,150,105, 0); }
+                    0% { box-shadow: 0 0 0 0 rgba(31,61,44, 0.4); }
+                    70% { box-shadow: 0 0 0 10px rgba(31,61,44, 0); }
+                    100% { box-shadow: 0 0 0 0 rgba(31,61,44, 0); }
                 }
                 .stepper-active-node {
                     animation: stepperPulse 2s infinite;
@@ -996,7 +1002,7 @@ const MyBookings = () => {
                 @media (max-width: 480px) {
                     .stepper-label {
                         font-size: 0.55rem !important;
-                        font-weight: 800 !important;
+                        font-weight: 700 !important;
                     }
                     .stepper-node {
                         width: 24px !important;
@@ -1015,31 +1021,28 @@ const MyBookings = () => {
 
                 {/* Card Header */}
                 <div style={{ ...s.header, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                        <Calendar size={28} style={{ color: '#059669' }} />
-                        <h2 style={s.title}>My Bookings</h2>
-                    </div>
+                    <h1 className="ui-page-title">My bookings</h1>
                     <button
                         onClick={() => setShowNewBookingModal(true)}
                         style={{
                             padding: '10px 20px',
-                            background: '#059669',
+                            background: '#1F3D2C',
                             color: '#FFFFFF',
                             border: 'none',
                             borderRadius: '12px',
                             fontSize: '0.85rem',
-                            fontWeight: 800,
+                            fontWeight: 700,
                             cursor: 'pointer',
-                            boxShadow: '0 4px 12px rgba(5,150,105, 0.15)',
+                            boxShadow: '0 4px 12px rgba(31,61,44, 0.15)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '6px',
                             transition: 'all 0.2s',
                         }}
-                        onMouseEnter={e => { e.currentTarget.style.background = '#047857'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = '#059669'; }}
+                        onMouseEnter={e => { e.currentTarget.style.background = '#1F3D2C'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = '#1F3D2C'; }}
                     >
-                        <CalendarPlus size={16} /> New Service
+                        <CalendarPlus size={16} /> Book a service
                     </button>
                 </div>
 

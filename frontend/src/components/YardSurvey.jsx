@@ -479,28 +479,28 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
   // A box's size, for its tag on the picture: while it's drawn or selected
   const sizeOf = (it) => `${(it.x1 - it.x0).toFixed(1)} × ${(it.z1 - it.z0).toFixed(1)} m`;
   const sized = [...(drag ? [draft(drag)] : []), ...(selShape && isBox(selShape) ? [selShape] : [])].filter(it => it && isBox(it));
-  const tone = (kind) => toolOf(kind)?.color || '#64748b';
+  const tone = (kind) => toolOf(kind)?.color || '#5E554A';
 
   if (!(W > 0 && L > 0)) {
-    return <p className="m-0 mt-2 text-xs text-slate-500">Enter your yard's width and length to mark what's in it.</p>;
+    return <p className="m-0 mt-2 text-xs text-ink-muted">Enter your yard's width and length to mark what's in it.</p>;
   }
 
   return (
-    <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+    <div className="mt-3 rounded-card border border-line bg-surface p-3 sm:p-4">
       {/* Steps */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <p className="m-0 text-sm font-extrabold text-slate-900">
+        <p className="m-0 text-sm font-bold text-ink">
           {step === 'line' ? 'Part 1 of 2 · Line up your photo' : imageUrl ? 'Part 2 of 2 · What\'s already in your yard?' : 'What\'s already in your yard?'}
-          <span className="font-normal text-slate-500"> (optional)</span>
+          <span className="font-normal text-ink-muted"> (optional)</span>
         </p>
         {imageUrl && step === 'mark' && (
-          <div className="flex gap-1 p-0.5 rounded-lg bg-slate-100">
+          <div className="flex gap-1 p-0.5 rounded-control bg-sunken">
             {[['photo', 'On my photo', Camera], ['plan', 'On a plan', MapIcon]].map(([k, text, Icon]) => {
               const on = k === 'plan' ? (onPlan || !poseOk) : (!onPlan && poseOk);
               return (
                 <button key={k} type="button" aria-pressed={on} disabled={k === 'photo' && !poseOk}
                   onClick={() => (k === 'photo' ? setOnPlan(false) : setOnPlan(true))}
-                  className={`min-h-[32px] px-2.5 rounded-md border-none text-xs font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed ${on ? 'bg-white text-emerald-800 shadow-sm' : 'bg-transparent text-slate-500'}`}>
+                  className={`min-h-[32px] px-2.5 rounded-md border-none text-xs font-bold cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed ${on ? 'bg-surface text-accent shadow-sm' : 'bg-transparent text-ink-muted'}`}>
                   <Icon size={13} /> {text}
                 </button>
               );
@@ -511,7 +511,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
 
       {step === 'line' ? (
         <>
-          <p className="m-0 mt-1 text-xs text-slate-600 leading-relaxed">
+          <p className="m-0 mt-1 text-xs text-ink-muted leading-relaxed">
             {mode === 'points'
               ? <>Drag each yellow pin onto the spot it names: a <b>corner of your yard</b> you can see in the photo, or a spot you <b>measured</b> (a post, a tree trunk).
                   Pick what each pin is on below.</>
@@ -525,24 +525,24 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             {' '}A fence that runs out of the picture? Drag its pin into the dark border. When the grid lies flat on your ground, you're done.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="Where you took the photo from">
-            <span className="text-xs font-semibold text-slate-600 mr-1">I took it:</span>
+            <span className="text-xs font-semibold text-ink-muted mr-1">I took it:</span>
             {Object.entries(VANTAGES).map(([k, v]) => (
               <button key={k} type="button" role="radio" aria-checked={setup.vantage === k} onClick={() => onPinVantage?.(k)}
-                className={`min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${setup.vantage === k ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600'}`}>
+                className={`min-h-[32px] px-2.5 rounded-control border text-xs font-semibold cursor-pointer ${setup.vantage === k ? 'border-accent bg-sage-wash text-forest-deep' : 'border-line bg-surface text-ink-muted'}`}>
                 {v.label}
               </button>
             ))}
           </div>
-          {shape && <p className="m-0 mt-2 text-[11px] text-slate-500">Your yard isn't a rectangle, so pin the corners or spots you can see.</p>}
+          {shape && <p className="m-0 mt-2 text-[11px] text-ink-muted">Your yard isn't a rectangle, so pin the corners or spots you can see.</p>}
           {!shape && (
             <div className="mt-2">
               <button type="button" aria-expanded={moreOpen} aria-controls="photo-more-options" onClick={() => setMoreOpen(v => !v)}
-                className="min-h-[32px] px-0 border-none bg-transparent text-xs font-bold text-slate-700 hover:text-emerald-700 cursor-pointer inline-flex items-center gap-1">
+                className="min-h-[32px] px-0 border-none bg-transparent text-xs font-bold text-ink-2 hover:text-accent cursor-pointer inline-flex items-center gap-1">
                 <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
-                More accurate options{!moreOpen && <span className="font-normal text-slate-500">: other ways to pin, the house side, a yard that narrows</span>}
+                More accurate options{!moreOpen && <span className="font-normal text-ink-muted">: other ways to pin, the house side, a yard that narrows</span>}
               </button>
-              <div id="photo-more-options" hidden={!moreOpen} className="mt-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
-                <p className="m-0 text-[11px] text-slate-500 leading-relaxed">
+              <div id="photo-more-options" hidden={!moreOpen} className="mt-1 p-2.5 rounded-card border border-line bg-canvas/70">
+                <p className="m-0 text-[11px] text-ink-muted leading-relaxed">
                   Most photos only need the pins above. Each fence gets more than one pin, so we can check them against each other.
                   Use these when your photo shows more of the yard, or the yard isn't the same width all the way.
                 </p>
@@ -558,40 +558,40 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                           onPins(base.pins);
                         } else onPins(defaultPins(k));
                       }}
-                      className={`min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${mode === k ? 'border-amber-500 bg-amber-50 text-amber-900' : 'border-slate-200 bg-white text-slate-600'}`}>
+                      className={`min-h-[32px] px-2.5 rounded-control border text-xs font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${mode === k ? 'border-warning-border bg-warning-bg text-warning' : 'border-line bg-surface text-ink-muted'}`}>
                       {text}
                     </button>
                   ))}
                 </div>
                 {housePin && !shape && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
                     <button type="button" onClick={toggleHousePin} aria-pressed={!housePin.skip}
-                      className={`min-h-[32px] px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${housePin.skip ? 'border-dashed border-amber-400 bg-white text-amber-900' : 'border-amber-500 bg-amber-50 text-amber-900'}`}>
+                      className={`min-h-[32px] px-2.5 rounded-control border text-xs font-semibold cursor-pointer ${housePin.skip ? 'border-dashed border-warning-border bg-surface text-warning' : 'border-warning-border bg-warning-bg text-warning'}`}>
                       {housePin.skip ? '+ House-side pin' : 'Remove the house-side pin'}
                     </button>
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-ink-muted">
                       {housePin.skip ? 'Only if your photo shows where the yard meets the house or the front fence.'
                         : 'Put it where the yard meets the house (or the front fence). It measures the length.'}
                     </span>
                   </div>
                 )}
                 {mode === 'fences' && !shape && (
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-slate-600">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ink-muted">
                     <label className="inline-flex items-center gap-1.5">
                       <span className="font-semibold">Width at the house side</span>
                       <input type="number" inputMode="decimal" step="0.1" min="1" max="60" placeholder={`${W || ''}`}
                         value={pinFront?.width ?? ''} aria-label="The yard's width at the house side, in metres (optional)"
                         onChange={e => onPinFront?.(e.target.value === '' ? null : { width: Math.max(0, Number(e.target.value) || 0), lean: pinFront?.lean || 'both' })}
-                        className="w-20 h-8 px-2 rounded-lg border border-slate-200 text-xs" /> m
+                        className="w-20 h-8 px-2 rounded-control border border-line text-xs" /> m
                     </label>
-                    <span className="text-[11px] text-slate-500">(optional: only if your yard is narrower or wider at the back)</span>
+                    <span className="text-[11px] text-ink-muted">(optional: only if your yard is narrower or wider at the back)</span>
                     {Number(pinFront?.width) > 0 && Math.abs(Number(pinFront.width) - W) >= 0.1 && (
                       <span className="inline-flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Which fence angles">
                         <span className="font-semibold mr-0.5">Which fence angles:</span>
                         {[['both', 'Both'], ['left', 'Left'], ['right', 'Right']].map(([k, t]) => (
                           <button key={k} type="button" role="radio" aria-checked={(pinFront.lean || 'both') === k}
                             onClick={() => onPinFront?.({ ...pinFront, lean: k })}
-                            className={`min-h-[30px] px-2.5 rounded-lg border text-xs font-semibold cursor-pointer ${(pinFront.lean || 'both') === k ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600'}`}>
+                            className={`min-h-[30px] px-2.5 rounded-control border text-xs font-semibold cursor-pointer ${(pinFront.lean || 'both') === k ? 'border-accent bg-sage-wash text-forest-deep' : 'border-line bg-surface text-ink-muted'}`}>
                             {t}
                           </button>
                         ))}
@@ -607,15 +607,15 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               {setup.anchors.map((a, i) => {
                 const measured = a.corner == null;
                 return (
-                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-700">
-                    <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-amber-400 text-slate-900 font-extrabold flex items-center justify-center">{i + 1}</span>
+                  <li key={i} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-2">
+                    <span className="min-w-[22px] h-[22px] px-1 rounded-full bg-warning-border text-ink font-bold flex items-center justify-center">{i + 1}</span>
                     <select aria-label={`What pin ${i + 1} is on`} value={measured ? 'measured' : String(a.corner)}
                       onChange={e => {
                         const v = e.target.value;
                         if (v === 'measured') setAnchor(i, { corner: null, label: `Spot ${i + 1}` });
                         else { const c = yard[Number(v)]; setAnchor(i, { corner: Number(v), x: c.x, z: c.z, label: `Corner ${Number(v) + 1}` }); }
                       }}
-                      className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                      className="h-8 px-1.5 rounded-control border border-line bg-surface text-xs">
                       {yard.map((c, k) => (
                         <option key={k} value={k}>Corner {k + 1} · {c.x.toFixed(1)} m from the left, {(L - c.z).toFixed(1)} m from the house side</option>
                       ))}
@@ -626,20 +626,20 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                         <label className="inline-flex items-center gap-1">
                           <input type="number" step="0.1" min="0" max={W} value={a.x} aria-label={`Pin ${i + 1}: metres from the left side`}
                             onChange={e => setAnchor(i, { x: Math.min(W, Math.max(0, Number(e.target.value) || 0)) })}
-                            className="w-16 h-8 px-1.5 rounded-lg border border-slate-200 text-xs" /> m from the left
+                            className="w-16 h-8 px-1.5 rounded-control border border-line text-xs" /> m from the left
                         </label>
                         <label className="inline-flex items-center gap-1">
                           <input type="number" step="0.1" min="0" max={L} value={Math.round((L - a.z) * 100) / 100} aria-label={`Pin ${i + 1}: metres from the house side`}
                             onChange={e => setAnchor(i, { z: L - Math.min(L, Math.max(0, Number(e.target.value) || 0)) })}
-                            className="w-16 h-8 px-1.5 rounded-lg border border-slate-200 text-xs" /> m from the house side
+                            className="w-16 h-8 px-1.5 rounded-control border border-line text-xs" /> m from the house side
                         </label>
                       </>
                     )}
-                    {i >= 4 && <span className="text-[11px] text-slate-500">check pin</span>}
+                    {i >= 4 && <span className="text-[11px] text-ink-muted">check pin</span>}
                     {setup.anchors.length > 4 && (
                       <button type="button" aria-label={`Remove pin ${i + 1}`}
                         onClick={() => commitPins(setup.pins.filter((_, k) => k !== i), setup.anchors.filter((_, k) => k !== i))}
-                        className="w-8 h-8 rounded-lg border-none bg-transparent text-slate-400 hover:text-red-600 cursor-pointer inline-flex items-center justify-center">
+                        className="w-8 h-8 rounded-control border-none bg-transparent text-ink-subtle hover:text-danger cursor-pointer inline-flex items-center justify-center">
                         <Trash2 size={14} />
                       </button>
                     )}
@@ -655,10 +655,10 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                       const a = k >= 0 ? { x: yard[k].x, z: yard[k].z, corner: k, label: `Corner ${k + 1}` } : { x: W / 2, z: L / 2, corner: null, label: `Spot ${setup.anchors.length + 1}` };
                       commitPins([...setup.pins, guessPin(W, L)(a)], [...setup.anchors, a]);
                     }}
-                    className="min-h-[30px] px-2.5 rounded-lg border border-dashed border-amber-400 bg-white text-amber-900 text-xs font-bold cursor-pointer">
+                    className="min-h-[30px] px-2.5 rounded-control border border-dashed border-warning-border bg-surface text-warning text-xs font-bold cursor-pointer">
                     + Add a check pin
                   </button>
-                  <span className="ml-2 text-[11px] text-slate-500">A 5th pin tells you how well the photo lines up.</span>
+                  <span className="ml-2 text-[11px] text-ink-muted">A 5th pin tells you how well the photo lines up.</span>
                 </li>
               )}
             </ul>
@@ -666,7 +666,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
         </>
       ) : (
         <>
-          <p className="m-0 mt-1 text-xs text-slate-500">
+          <p className="m-0 mt-1 text-xs text-ink-muted">
             Pick what to mark, then tap or drag on the {usePhoto ? 'photo' : 'plan'} below. Skip this if your yard is empty.
           </p>
           <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="radiogroup" aria-label="What to mark">
@@ -674,14 +674,14 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               const on = tool === t.kind, Icon = TOOL_ICONS[t.kind];
               return (
                 <button key={t.kind} type="button" role="radio" aria-checked={on} onClick={() => { setTool(t.kind); setSelId(null); setHint(''); }}
-                  className={`min-h-[56px] p-2 rounded-xl border text-left cursor-pointer flex items-start gap-2 transition-colors ${on ? 'border-transparent text-white shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'}`}
+                  className={`min-h-[56px] p-2 rounded-card border text-left cursor-pointer flex items-start gap-2 transition-colors ${on ? 'border-transparent text-white shadow-sm' : 'bg-surface text-ink-2 border-line hover:border-line-2'}`}
                   style={on ? { background: t.color } : undefined}>
-                  <span className="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center" style={{ background: on ? 'rgba(255,255,255,0.22)' : `${t.color}1a`, color: on ? '#fff' : t.color }}>
+                  <span className="w-8 h-8 shrink-0 rounded-control flex items-center justify-center" style={{ background: on ? 'rgba(255,255,255,0.22)' : `${t.color}1a`, color: on ? '#fff' : t.color }}>
                     {Icon && <Icon size={17} aria-hidden="true" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-bold leading-tight">{t.label}</span>
-                    <span className={`block text-[11px] leading-snug mt-0.5 ${on ? 'text-white/85' : 'text-slate-500'}`}>{t.sub}</span>
+                    <span className={`block text-[11px] leading-snug mt-0.5 ${on ? 'text-white/85' : 'text-ink-muted'}`}>{t.sub}</span>
                   </span>
                 </button>
               );
@@ -691,79 +691,79 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             <div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label="Tree size">
               {KEEP_SIZES.map(s => (
                 <button key={s.r} type="button" role="radio" aria-checked={keepR === s.r} onClick={() => setKeepR(s.r)}
-                  className={`min-h-[32px] px-2.5 rounded-lg border text-xs cursor-pointer ${keepR === s.r ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold' : 'border-slate-200 bg-white text-slate-600'}`}>
-                  {s.label} <span className="text-slate-400 font-normal">· {s.sub}</span>
+                  className={`min-h-[32px] px-2.5 rounded-control border text-xs cursor-pointer ${keepR === s.r ? 'border-accent bg-sage-wash text-forest-deep font-bold' : 'border-line bg-surface text-ink-muted'}`}>
+                  {s.label} <span className="text-ink-subtle font-normal">· {s.sub}</span>
                 </button>
               ))}
             </div>
           )}
           {tool === 'pool' && (
-            <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2 rounded-xl border border-sky-100 bg-sky-50/60 p-2.5">
+            <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2 rounded-card border border-info-border/40 bg-info-bg/60 p-2.5">
               <div className="flex gap-1.5" role="radiogroup" aria-label="Pool shape">
                 {POOL_SHAPES.map(s => (
                   <button key={s.key} type="button" role="radio" aria-checked={poolShape === s.key} onClick={() => setPoolShape(s.key)}
-                    className={`min-h-[34px] px-2.5 rounded-lg border text-xs cursor-pointer ${poolShape === s.key ? 'border-sky-500 bg-white text-sky-900 font-bold' : 'border-slate-200 bg-white text-slate-600'}`}>
+                    className={`min-h-[34px] px-2.5 rounded-control border text-xs cursor-pointer ${poolShape === s.key ? 'border-info bg-surface text-info font-bold' : 'border-line bg-surface text-ink-muted'}`}>
                     {s.label}
                   </button>
                 ))}
               </div>
               <PoolSize w={poolSize.w} d={poolSize.d} onChange={(w, d) => setPoolSize(s => ({ ...s, w, d }))} label="New pool" />
-              <label className="flex flex-col text-[11px] font-semibold text-slate-600">
+              <label className="flex flex-col text-[11px] font-semibold text-ink-muted">
                 Deck round it
                 <select value={String(poolSize.deck)} onChange={e => setPoolSize(s => ({ ...s, deck: Number(e.target.value) }))}
-                  className="h-[34px] px-1.5 rounded-lg border border-slate-200 bg-white text-xs font-normal">
+                  className="h-[34px] px-1.5 rounded-control border border-line bg-surface text-xs font-normal">
                   {POOL_DECKS.map(d => <option key={d} value={String(d)}>{d ? `${d} m` : 'None'}</option>)}
                 </select>
               </label>
             </div>
           )}
           {/* Two lines tall whatever it says: selecting a mark must not move the plan under the finger */}
-          <p className="m-0 mt-1.5 text-xs text-slate-500 leading-[1.35] min-h-[2.7em]" role="status">
+          <p className="m-0 mt-1.5 text-xs text-ink-muted leading-[1.35] min-h-[2.7em]" role="status">
             {selected
-              ? <><b className="text-slate-700">{describe(selected)}</b> selected: drag it to move{isBox(selected) ? ', drag a white corner to resize' : ''}; arrow keys nudge it, Delete removes it. Tap empty ground when you're done.</>
-              : <>{toolOf(tool).hint} <span className="text-slate-400">Tap a mark you've made to move or resize it.</span></>}
+              ? <><b className="text-ink-2">{describe(selected)}</b> selected: drag it to move{isBox(selected) ? ', drag a white corner to resize' : ''}; arrow keys nudge it, Delete removes it. Tap empty ground when you're done.</>
+              : <>{toolOf(tool).hint} <span className="text-ink-subtle">Tap a mark you've made to move or resize it.</span></>}
           </p>
         </>
       )}
 
       {/* The picture: photo (lined up) or plan */}
       <div className={`mt-2 flex justify-center ${lineView ? 'flex-wrap items-start gap-3' : ''}`}>
-        <div className={lineView ? 'relative overflow-hidden rounded-2xl' : 'contents'}
-          style={lineView ? { padding: REACH, background: '#1e293b', width: `min(100%, ${maxH * aspect + 2 * REACH}px)`, boxSizing: 'border-box' } : undefined}>
-        {lineView && <span className="absolute left-2.5 top-1.5 text-[10px] font-bold text-slate-400 pointer-events-none">Beyond your photo</span>}
-        <div ref={frameRef} className={`relative ${lineView ? '' : 'overflow-hidden'} rounded-xl select-none`}
+        <div className={lineView ? 'relative overflow-hidden rounded-card' : 'contents'}
+          style={lineView ? { padding: REACH, background: '#1E1A16', width: `min(100%, ${maxH * aspect + 2 * REACH}px)`, boxSizing: 'border-box' } : undefined}>
+        {lineView && <span className="absolute left-2.5 top-1.5 text-[10px] font-bold text-ink-subtle pointer-events-none">Beyond your photo</span>}
+        <div ref={frameRef} className={`relative ${lineView ? '' : 'overflow-hidden'} rounded-card select-none`}
           role={step === 'mark' ? 'application' : 'img'} tabIndex={step === 'mark' ? 0 : undefined} onKeyDown={keyDown}
           aria-label={step === 'line' ? 'Your photo with the yard grid: drag the yellow pins'
             : `${usePhoto ? 'Your photo' : 'Plan of your yard'}: tap or drag to mark ${toolOf(tool).label.toLowerCase()}; tap a mark to select it, then drag to move it`}
           style={{ width: lineView ? '100%' : `min(100%, ${maxH * aspect}px)`, aspectRatio: `${aspect}`, touchAction: 'none',
-            background: (step === 'line' || usePhoto) && imageUrl ? `#0f172a url("${imageUrl}") center / 100% 100% no-repeat` : '#f8fafc' }}
+            background: (step === 'line' || usePhoto) && imageUrl ? `#1E1A16 url("${imageUrl}") center / 100% 100% no-repeat` : '#F5EFE3' }}
           onPointerDown={step === 'mark' ? down : undefined} onPointerMove={step === 'mark' ? move : undefined}
           onPointerUp={step === 'mark' ? up : undefined} onPointerCancel={() => { setDrag(null); setEdit(null); }}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none"
             style={lineView ? { overflow: 'visible' } : undefined}>
-            {!(step === 'line' || usePhoto) && <path d={toPath(lotOutline, true)} fill={shape ? '#f1f5f9' : '#ecfdf5'} />}
-            {!(step === 'line' || usePhoto) && shape && <path d={toPath(densify(yard), true)} fill="#ecfdf5" />}
+            {!(step === 'line' || usePhoto) && <path d={toPath(lotOutline, true)} fill={shape ? '#EFE8DA' : '#ECEEE4'} />}
+            {!(step === 'line' || usePhoto) && shape && <path d={toPath(densify(yard), true)} fill="#ECEEE4" />}
             {step === 'mark' && sunCells.map(c => (
               <path key={c.key} d={toPath(c.pts, true)} fill={c.color} fillOpacity={usePhoto ? 0.4 : 0.55} stroke="none" />
             ))}
             {(step !== 'line' || poseOk) && grid.map((line, i) => (
-              <path key={i} d={toPath(line, false)} fill="none" stroke={step === 'line' || usePhoto ? 'rgba(255,255,255,0.75)' : '#cbd5e1'}
+              <path key={i} d={toPath(line, false)} fill="none" stroke={step === 'line' || usePhoto ? 'rgba(255,255,255,0.75)' : '#D8CCB6'}
                 strokeWidth="1" vectorEffect="non-scaling-stroke" />
             ))}
             {(step !== 'line' || poseOk) && (
-              <path d={toPath(lotOutline, true)} fill="none" stroke={step === 'line' || usePhoto ? '#fbbf24' : '#059669'}
+              <path d={toPath(lotOutline, true)} fill="none" stroke={step === 'line' || usePhoto ? '#fbbf24' : '#1F3D2C'}
                 strokeWidth={shape && step === 'mark' ? 1.2 : 2.5} strokeDasharray={shape && step === 'mark' ? '4 4' : undefined} vectorEffect="non-scaling-stroke" />
             )}
             {(step === 'mark' || poseOk) && shape && (
-              <path d={toPath(densify(yard), true)} fill="none" stroke={usePhoto ? '#34d399' : '#059669'} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+              <path d={toPath(densify(yard), true)} fill="none" stroke={usePhoto ? '#34d399' : '#1F3D2C'} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
             )}
             {step === 'mark' && shape && sidesOf(yard).filter(sd => sd.house).map(sd => (
-              <path key={`h${sd.i}`} d={toPath(densify([sd.a, sd.b], false), false)} fill="none" stroke="#1e293b" strokeWidth="6"
+              <path key={`h${sd.i}`} d={toPath(densify([sd.a, sd.b], false), false)} fill="none" stroke="#1E1A16" strokeWidth="6"
                 strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             ))}
             {aiMarks.map(m => {
               const o = outline(m, W, L);
-              return <path key={m.id} d={toPath(o.pts, true)} fill="rgba(124,58,237,0.12)" stroke="#7c3aed" strokeWidth="2"
+              return <path key={m.id} d={toPath(o.pts, true)} fill="rgba(124,58,237,0.12)" stroke="#2C5470" strokeWidth="2"
                 strokeDasharray="5 4" vectorEffect="non-scaling-stroke" />;
             })}
             {photoRead && hintsNow.list.map(h => (
@@ -775,7 +775,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               const d = poolDeck(it, W, L);   // the paved deck round the pool, under it
               return (
                 <path key={`deck${it.id || 'draft'}`} d={toPath([{ x: d.x0, z: d.z0 }, { x: d.x1, z: d.z0 }, { x: d.x1, z: d.z1 }, { x: d.x0, z: d.z1 }], true)}
-                  fill="rgba(214,208,196,0.55)" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+                  fill="rgba(214,208,196,0.55)" stroke="#6B6155" strokeWidth="1.5" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
               );
             })}
             {step === 'mark' && shapes.map(({ it, n }) => {
@@ -790,7 +790,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             })}
             {step === 'mark' && selShape && selShape.kind !== 'entry' && (() => {
               const o = outline(selShape, W, L);
-              return <path d={toPath(o.pts, o.closed)} fill="none" stroke="#0f172a" strokeWidth={selShape.kind === 'screen' ? 9 : 3}
+              return <path d={toPath(o.pts, o.closed)} fill="none" stroke="#1E1A16" strokeWidth={selShape.kind === 'screen' ? 9 : 3}
                 strokeOpacity={selShape.kind === 'screen' ? 0.35 : 0.9} strokeDasharray={selShape.kind === 'screen' ? undefined : '5 3'}
                 strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
             })()}
@@ -809,7 +809,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
               const q = pos({ x: mx + (ox / n) * k, z: mz + (oz / n) * k });
               const back = !sd.house && Math.abs(sd.a.z - sd.b.z) < 0.01 && mz < 0.01;
               return q && len >= 0.5 && (
-                <span key={`len${sd.i}`} className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 h-[18px] rounded-md text-[10px] font-bold flex items-center shadow-sm whitespace-nowrap ${sd.house ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-300'}`}
+                <span key={`len${sd.i}`} className={`absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-1.5 h-[18px] rounded-md text-[10px] font-bold flex items-center shadow-sm whitespace-nowrap ${sd.house ? 'bg-ink text-white' : 'bg-surface text-ink-muted border border-line-2'}`}
                   style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }}>
                   {sd.house ? 'House · ' : back ? 'Back · ' : ''}{len.toFixed(1)} m
                 </span>
@@ -820,7 +820,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           {step === 'mark' && sized.map((it, i) => {
             const q = pos({ x: (it.x0 + it.x1) / 2, z: it.z0 });
             return q && (
-              <span key={`sz${i}`} className="absolute -translate-x-1/2 -translate-y-[130%] pointer-events-none px-1.5 h-5 rounded-md text-[11px] font-extrabold text-white bg-slate-900/85 flex items-center whitespace-nowrap"
+              <span key={`sz${i}`} className="absolute -translate-x-1/2 -translate-y-[130%] pointer-events-none px-1.5 h-5 rounded-md text-[11px] font-bold text-white bg-ink/85 flex items-center whitespace-nowrap"
                 style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }}>
                 {sizeOf(it)}
               </span>
@@ -830,15 +830,15 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           {step === 'mark' && selShape && isBox(selShape) && [['x0', 'z0'], ['x1', 'z0'], ['x0', 'z1'], ['x1', 'z1']].map(([cx, cz]) => {
             const q = pos({ x: selShape[cx], z: selShape[cz] });
             return q && (
-              <span key={cx + cz} aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 rounded-[4px] bg-white border-2 border-slate-900 shadow"
+              <span key={cx + cz} aria-hidden="true" className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none w-3.5 h-3.5 rounded-[4px] bg-surface border-2 border-ink shadow"
                 style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%` }} />
             );
           })}
           {aiMarks.map((m, i) => {
             const q = pos(labelPoint(m, W, L));
             return q && (
-              <span key={`l${m.id}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[22px] h-5 px-1 rounded-full text-[11px] font-extrabold text-violet-700 bg-white flex items-center justify-center shadow"
-                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%`, border: '2px dashed #7c3aed' }}>
+              <span key={`l${m.id}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[22px] h-5 px-1 rounded-full text-[11px] font-bold text-info bg-surface flex items-center justify-center shadow"
+                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%`, border: '2px dashed #2C5470' }}>
                 A{i + 1}
               </span>
             );
@@ -846,8 +846,8 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           {photoRead && hintsNow.list.map((h, i) => {
             const q = pos({ x: (h.x0 + h.x1) / 2, z: (h.z0 + h.z1) / 2 });
             return q && (
-              <span key={`h${h.id}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[20px] h-5 px-1 rounded-full text-[11px] font-extrabold text-slate-700 bg-white flex items-center justify-center shadow"
-                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%`, border: '2px dashed #475569' }}>
+              <span key={`h${h.id}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[20px] h-5 px-1 rounded-full text-[11px] font-bold text-ink-2 bg-surface flex items-center justify-center shadow"
+                style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%`, border: '2px dashed #5E554A' }}>
                 ?{i + 1}
               </span>
             );
@@ -857,7 +857,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             const q = pos(it.kind === 'entry' ? { x: it.x, z: it.z } : labelPoint(it, W, L));
             if (!q) return null;
             return (
-              <span key={`l${it.id || 'draft'}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[20px] h-5 px-1 rounded-full text-[11px] font-extrabold text-white flex items-center justify-center shadow"
+              <span key={`l${it.id || 'draft'}`} className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none min-w-[20px] h-5 px-1 rounded-full text-[11px] font-bold text-white flex items-center justify-center shadow"
                 style={{ left: `${q.u * 100}%`, top: `${q.v * 100}%`, background: tone(it.kind), border: '2px solid #fff' }}>
                 {n ?? '+'}
               </span>
@@ -878,7 +878,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
 
       {step === 'line' ? (
         <>
-          <p className={`m-0 mt-2 text-xs font-semibold ${heightOk ? 'text-emerald-700' : 'text-amber-700'}`} role="status">
+          <p className={`m-0 mt-2 text-xs font-semibold ${heightOk ? 'text-accent' : 'text-warning'}`} role="status">
             {!photo ? 'Loading your photo…'
               : !poseOk ? (mode === 'points' ? 'Move each pin onto the spot it names. Use spots spread over the yard, not all in a line.'
                 : 'Move the pins onto the back corners and the side fences of your yard.')
@@ -886,14 +886,14 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                   : `The camera works out ${pose.cameraHeight.toFixed(1)} m high, which doesn't fit "${vantage.label.toLowerCase()}" (about ${vantage.height} m).`}
           </p>
           {mode === 'fences' && offFence.length > 0 && (
-            <p className="m-0 mt-2 p-2.5 rounded-xl border border-red-200 bg-red-50 text-xs leading-relaxed text-red-800" role="alert">
+            <p className="m-0 mt-2 p-2.5 rounded-card border border-danger-border/50 bg-danger-bg text-xs leading-relaxed text-danger" role="alert">
               {(() => {
                 const names = [offFence.includes(6) && 'back', offFence.includes(2) && 'right', offFence.includes(5) && 'left'].filter(Boolean);
                 return <>The {names.join(' and ')} fence pins (red) don't line up. A straight fence is a straight line in the photo too: put
                   {names.includes('back') ? ' the back corners and the middle pin' : ' both pins'} where the fence meets the ground. If a fence
                   really bends, choose <b>Corners or spots I choose</b> under{' '}
                   <button type="button" onClick={() => setMoreOpen(true)}
-                    className="p-0 border-none bg-transparent text-red-800 font-bold underline cursor-pointer">More accurate options</button>.</>;
+                    className="p-0 border-none bg-transparent text-danger font-bold underline cursor-pointer">More accurate options</button>.</>;
               })()}
             </p>
           )}
@@ -901,12 +901,12 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             const pts = pose.taper.outline(L);
             const front = Math.abs(pts[2].x - pts[3].x);
             return (
-              <div className="mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs leading-relaxed text-emerald-900" role="status">
+              <div className="mt-2 p-2.5 rounded-card border border-sage-soft bg-sage-wash text-xs leading-relaxed text-forest-deep" role="status">
                 Your yard is <b>{W} m</b> wide at the back and <b>{front.toFixed(1)} m</b> at the house: not a rectangle.
                 We can use that shape, so plants stay inside your fences and the price uses the real area.
                 <div className="mt-1.5">
                   <button type="button" onClick={applyTaper}
-                    className="min-h-[36px] px-3 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                    className="min-h-[36px] px-3 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer">
                     Use this shape
                   </button>
                 </div>
@@ -914,7 +914,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             );
           })()}
           {poseOk && !heightOk && mode !== 'points' && (
-            <div className="mt-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50 text-xs leading-relaxed text-amber-900" role="status">
+            <div className="mt-2 p-2.5 rounded-card border border-warning-border/50 bg-warning-bg text-xs leading-relaxed text-warning" role="status">
               {fits.length
                 ? <>Usually the yard's size was a guess, or the photo was taken from higher up. Pick what's true and we'll fix the size
                     (you typed {W} × {L} m):</>
@@ -923,22 +923,22 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   {fits.map(({ k, fit: f }) => (
                     <button key={k} type="button" onClick={() => { onPinVantage?.(k); fixSize(f.width, f.length); }}
-                      className="min-h-[38px] px-3 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-900 text-xs font-bold cursor-pointer text-left">
+                      className="min-h-[38px] px-3 rounded-control border border-sage bg-surface hover:bg-sage-wash text-forest-deep text-xs font-bold cursor-pointer text-left">
                       {VANTAGES[k].label}: <span className="whitespace-nowrap">{f.width} × {f.length} m</span>
                     </button>
                   ))}
                 </div>
               )}
-              {fits.length > 0 && <p className="m-0 mt-1.5 text-[11px] text-amber-800/90">None of these? Then a pin is off: side pins go at the bottom of the fences.</p>}
+              {fits.length > 0 && <p className="m-0 mt-1.5 text-[11px] text-warning/90">None of these? Then a pin is off: side pins go at the bottom of the fences.</p>}
             </div>
           )}
           {heightOk && measured && Math.abs(measured - L) >= 0.5 && (
-            <div className="mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs leading-relaxed text-emerald-900" role="status">
+            <div className="mt-2 p-2.5 rounded-card border border-sage-soft bg-sage-wash text-xs leading-relaxed text-forest-deep" role="status">
               Your house-side pin says the yard is about <b>{measured} m</b> long from the back fence (it's set to {L} m).
               {onLotSize && (
                 <div className="mt-1.5">
                   <button type="button" onClick={() => fixSize(W, measured)}
-                    className="min-h-[36px] px-3 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                    className="min-h-[36px] px-3 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer">
                     Make it {measured} m long
                   </button>
                 </div>
@@ -946,13 +946,13 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             </div>
           )}
           {poseOk && heightOk && !measured && fit && fit.changed && fit.length > L + 0.4 && Math.abs(fit.width - W) < 0.5 && (
-            <div className="mt-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs leading-relaxed text-emerald-900" role="status">
+            <div className="mt-2 p-2.5 rounded-card border border-sage-soft bg-sage-wash text-xs leading-relaxed text-forest-deep" role="status">
               You took the photo about <b>{Math.round(fit.standZ * 2) / 2} m</b> from the back fence, but your yard is set to {L} m long, so the grid
               stops short. If you took it from inside the yard or from the house, it's about <b>{fit.length} m</b> long.
               {onLotSize && (
                 <div className="mt-1.5">
                   <button type="button" onClick={() => fixSize(W, fit.length)}
-                    className="min-h-[36px] px-3 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                    className="min-h-[36px] px-3 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer">
                     Make it {fit.length} m long
                   </button>
                 </div>
@@ -960,7 +960,7 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
             </div>
           )}
           {poseOk && pose.checkError != null && (
-            <p className={`m-0 mt-1 text-xs font-semibold ${pose.checkError <= 0.3 ? 'text-emerald-700' : 'text-amber-700'}`} role="status">
+            <p className={`m-0 mt-1 text-xs font-semibold ${pose.checkError <= 0.3 ? 'text-accent' : 'text-warning'}`} role="status">
               {pose.checkError <= 0.3
                 ? `Check pin: every pin lands within ${Math.max(1, Math.round(pose.checkError * 100))} cm of its spot.`
                 : `Check pin: a pin is ${pose.checkError.toFixed(1)} m off its spot. One of the pins is on the wrong spot, or a measurement is off.`}
@@ -969,59 +969,59 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" disabled={!poseOk}
               onClick={() => { commitPins(setup.pins); photoUsed(); setOnPlan(false); setStep('mark'); }}
-              className="min-h-[40px] px-4 rounded-xl border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
+              className="min-h-[40px] px-4 rounded-card border-none bg-accent hover:bg-accent-hover text-white text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5">
               <Check size={15} /> It lines up: mark my yard
             </button>
             <button type="button" onClick={() => { setOnPlan(true); setStep('mark'); }}
-              className="min-h-[40px] px-4 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer">
+              className="min-h-[40px] px-4 rounded-card border border-line bg-surface text-ink-2 text-sm font-semibold cursor-pointer">
               Skip: mark on a plan
             </button>
           </div>
         </>
       ) : (
         <>
-          {hint && <p className="m-0 mt-2 text-xs font-semibold text-amber-700" role="alert">{hint}</p>}
+          {hint && <p className="m-0 mt-2 text-xs font-semibold text-warning" role="alert">{hint}</p>}
           {imageUrl && (
             <button type="button" onClick={() => setStep('line')}
-              className="mt-1.5 inline-flex items-center gap-1 bg-transparent border-none p-0 text-xs font-bold text-emerald-700 cursor-pointer hover:underline">
+              className="mt-1.5 inline-flex items-center gap-1 bg-transparent border-none p-0 text-xs font-bold text-accent cursor-pointer hover:underline">
               <Crosshair size={13} /> {poseOk ? 'Line up the photo again' : 'Line up my photo to mark on it'}
             </button>
           )}
           {photoRead && (
-            <div className="mt-3 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/60" role="region" aria-label="What we found in your photo">
+            <div className="mt-3 p-2.5 rounded-card border border-sage-soft bg-sage-wash/60" role="region" aria-label="What we found in your photo">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="m-0 text-xs font-extrabold text-emerald-900 inline-flex items-center gap-1.5">
+                <p className="m-0 text-xs font-bold text-forest-deep inline-flex items-center gap-1.5">
                   <Sparkles size={13} aria-hidden="true" />
                   {hintsNow.status === 'busy' || hintsNow.status === 'idle' ? 'Reading your photo…' : 'What we found in your photo'}
                 </p>
                 {hintsNow.status === 'done' && (
                   <button type="button" onClick={spotPaving}
-                    className="min-h-[28px] px-2 rounded-md border-none bg-transparent text-[11px] font-bold text-emerald-800 cursor-pointer hover:underline">
+                    className="min-h-[28px] px-2 rounded-md border-none bg-transparent text-[11px] font-bold text-accent cursor-pointer hover:underline">
                     Look again
                   </button>
                 )}
               </div>
               {hintsNow.status === 'failed' && (
-                <p className="m-0 mt-1.5 text-xs font-semibold text-amber-700" role="alert">We couldn't read this photo. Mark the paving yourself with Keep clear.</p>
+                <p className="m-0 mt-1.5 text-xs font-semibold text-warning" role="alert">We couldn't read this photo. Mark the paving yourself with Keep clear.</p>
               )}
               {hintsNow.status === 'done' && (
                 <div className="mt-1.5" role="status">
                   {hintsNow.list.length > 0 && (
                     <>
-                      <p className="m-0 text-xs text-slate-600">
+                      <p className="m-0 text-xs text-ink-muted">
                         These look like paving, concrete or gravel from their colour (dashed on the {usePhoto ? 'photo' : 'plan'}). Keep the ones that are right: the design leaves them clear.
                       </p>
                       <ul className="m-0 mt-1.5 pl-0 list-none flex flex-col gap-1.5">
                         {hintsNow.list.map((h, i) => (
-                          <li key={h.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700">
-                            <span className="min-w-[24px] h-5 px-1 rounded-full text-[11px] font-extrabold text-slate-700 bg-white flex items-center justify-center shrink-0" style={{ border: '2px dashed #475569' }}>?{i + 1}</span>
+                          <li key={h.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+                            <span className="min-w-[24px] h-5 px-1 rounded-full text-[11px] font-bold text-ink-2 bg-surface flex items-center justify-center shrink-0" style={{ border: '2px dashed #5E554A' }}>?{i + 1}</span>
                             <span className="flex-1 min-w-[10rem]">Looks like a {h.label.toLowerCase()} · {(h.x1 - h.x0).toFixed(1)} × {(h.z1 - h.z0).toFixed(1)} m</span>
                             <button type="button" onClick={() => acceptHint(h)}
-                              className="min-h-[32px] px-2.5 rounded-lg border-none bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+                              className="min-h-[32px] px-2.5 rounded-control border-none bg-ink-2 hover:bg-ink text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
                               <Check size={13} /> Keep it clear
                             </button>
                             <button type="button" onClick={() => dropHint(h.id)} aria-label={`Not paving: dismiss suggestion ${i + 1}`}
-                              className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+                              className="min-h-[32px] px-2.5 rounded-control border border-line bg-surface text-ink-muted text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
                               <X size={13} /> Not paving
                             </button>
                           </li>
@@ -1030,50 +1030,50 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                     </>
                   )}
                   {lawnOffer && lawn !== 'keep' && lawnNo !== hintKey && (
-                    <div className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-slate-700 ${hintsNow.list.length ? 'mt-2 pt-2 border-t border-emerald-200' : ''}`}>
+                    <div className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-ink-2 ${hintsNow.list.length ? 'mt-2 pt-2 border-t border-sage-soft' : ''}`}>
                       <span className="flex-1 min-w-[12rem]">
                         About <b>{Math.round(hintsNow.green * 100)}%</b> of your yard looks like grass. Keep your existing lawn instead of laying new grass?
                       </span>
                       <button type="button" onClick={() => onLawn('keep')}
-                        className="min-h-[32px] px-2.5 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+                        className="min-h-[32px] px-2.5 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
                         <Check size={13} /> Keep my grass
                       </button>
                       <button type="button" onClick={() => setLawnNo(hintKey)}
-                        className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer">
+                        className="min-h-[32px] px-2.5 rounded-control border border-line bg-surface text-ink-muted text-xs font-semibold cursor-pointer">
                         Lay new grass
                       </button>
                     </div>
                   )}
                   {lawnOffer && lawn === 'keep' && (
-                    <p className="m-0 mt-1.5 text-xs font-semibold text-emerald-800">
+                    <p className="m-0 mt-1.5 text-xs font-semibold text-accent">
                       <Check size={12} className="inline -mt-0.5" aria-hidden="true" /> Keeping your existing lawn: the design plants around it.
                     </p>
                   )}
                   {!hintsNow.list.length && !lawnOffer && !aiMarks.length && (
-                    <p className="m-0 text-xs text-slate-500">
+                    <p className="m-0 text-xs text-ink-muted">
                       No paving stood out{hintsNow.green > 0.5 ? ': most of what we can see is green' : ''}. Paving in shade is hard to tell from soil, so if there is some, mark it with Keep clear.
                     </p>
                   )}
                 </div>
               )}
               {aiMarks.length > 0 && (
-                <div className={`mt-2 ${hintsNow.status === 'done' ? 'pt-2 border-t border-emerald-200' : ''}`} role="status">
-                  <p className="m-0 text-xs text-slate-600">
-                    <b className="text-violet-800">Spotted by our AI</b> (dashed violet on the {usePhoto ? 'photo' : 'plan'}). Check each one: the design plans around the ones you keep.
+                <div className={`mt-2 ${hintsNow.status === 'done' ? 'pt-2 border-t border-sage-soft' : ''}`} role="status">
+                  <p className="m-0 text-xs text-ink-muted">
+                    <b className="text-info">Spotted by our AI</b> (dashed violet on the {usePhoto ? 'photo' : 'plan'}). Check each one: the design plans around the ones you keep.
                   </p>
                   <ul className="m-0 mt-1.5 pl-0 list-none flex flex-col gap-1.5">
                     {aiMarks.map((m, i) => (
-                      <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700">
-                        <span className="min-w-[26px] h-5 px-1 rounded-full text-[11px] font-extrabold text-violet-700 bg-white flex items-center justify-center shrink-0" style={{ border: '2px dashed #7c3aed' }}>A{i + 1}</span>
+                      <li key={m.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+                        <span className="min-w-[26px] h-5 px-1 rounded-full text-[11px] font-bold text-info bg-surface flex items-center justify-center shrink-0" style={{ border: '2px dashed #2C5470' }}>A{i + 1}</span>
                         <span className="flex-1 min-w-[10rem]">
                           {m.label} · {m.kind === 'keep' ? `about ${(m.r * 2).toFixed(1)} m wide` : `${(m.x1 - m.x0).toFixed(1)} × ${(m.z1 - m.z0).toFixed(1)} m`}
                         </span>
                         <button type="button" onClick={() => acceptAi(m)}
-                          className="min-h-[32px] px-2.5 rounded-lg border-none bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+                          className="min-h-[32px] px-2.5 rounded-control border-none bg-ink-2 hover:bg-ink text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1">
                           <Check size={13} /> {m.kind === 'keep' ? 'It stays' : 'Keep it clear'}
                         </button>
                         <button type="button" onClick={() => doneAi(m.id)} aria-label={`Not right: dismiss AI suggestion ${i + 1}`}
-                          className="min-h-[32px] px-2.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
+                          className="min-h-[32px] px-2.5 rounded-control border border-line bg-surface text-ink-muted text-xs font-semibold cursor-pointer inline-flex items-center gap-1">
                           <X size={13} /> Not right
                         </button>
                       </li>
@@ -1082,52 +1082,52 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                 </div>
               )}
               {aiNow.status === 'busy' && (
-                <p className="m-0 mt-1.5 text-[11px] text-slate-500" role="status">Our AI is also looking for trees, sheds and paving…</p>
+                <p className="m-0 mt-1.5 text-[11px] text-ink-muted" role="status">Our AI is also looking for trees, sheds and paving…</p>
               )}
               {(aiNow.status === 'quota' || aiNow.status === 'unavailable' || aiNow.status === 'failed') && (
-                <p className="m-0 mt-1.5 text-[11px] text-slate-500" role="status">
+                <p className="m-0 mt-1.5 text-[11px] text-ink-muted" role="status">
                   {aiNow.status === 'quota' ? 'Our AI has used today\'s photo checks' : 'Our AI photo check isn\'t available right now'}: the colour check above still works.
                   Mark trees you're keeping with <b>Keep a tree</b>.
                 </p>
               )}
               {aiNow.status === 'ok' && !aiNow.objects.length && hintsNow.status === 'done' && (
-                <p className="m-0 mt-1.5 text-[11px] text-slate-500" role="status">Our AI didn't spot trees or structures in your yard.</p>
+                <p className="m-0 mt-1.5 text-[11px] text-ink-muted" role="status">Our AI didn't spot trees or structures in your yard.</p>
               )}
             </div>
           )}
           {sun && (
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <button type="button" aria-pressed={showSun} onClick={() => setShowSun(v => !v)}
-                className={`min-h-[32px] px-3 rounded-full border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 ${showSun ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-700'}`}>
+                className={`min-h-[32px] px-3 rounded-full border text-xs font-bold cursor-pointer inline-flex items-center gap-1.5 ${showSun ? 'bg-warning-bg border-warning-border text-warning' : 'bg-surface border-line text-ink-2'}`}>
                 <Sun size={13} /> {showSun ? 'Hide sun & shade' : 'Show sun & shade'}
               </button>
               {showSun && (sunData ? (
-                <span className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-600" role="status">
+                <span className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-muted" role="status">
                   {SUN_LEGEND.map(l => (
                     <span key={l.key} className="inline-flex items-center gap-1">
                       <span className="w-3 h-3 rounded-sm" style={{ background: l.color, opacity: 0.75 }} />
-                      <b className="text-slate-800">{l.label}</b> {l.sub} · {Math.round((sunData.summary[l.key] || 0) * 100)}%
+                      <b className="text-ink">{l.label}</b> {l.sub} · {Math.round((sunData.summary[l.key] || 0) * 100)}%
                     </span>
                   ))}
                 </span>
               ) : sunMap.key === sunKey && sunMap.error
-                ? <span className="text-xs font-semibold text-amber-700" role="alert">{sunMap.error}</span>
-                : <span className="text-xs text-slate-500" role="status">Working out the sun…</span>)}
+                ? <span className="text-xs font-semibold text-warning" role="alert">{sunMap.error}</span>
+                : <span className="text-xs text-ink-muted" role="status">Working out the sun…</span>)}
             </div>
           )}
           {items.length > 0 ? (
             <ul className="m-0 mt-3 pl-0 list-none flex flex-col gap-1.5">
               {items.map((it, i) => (
-                <li key={it.id} className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-700 rounded-lg px-1.5 py-1 -mx-1.5 ${it.id === selId ? 'bg-amber-50 ring-1 ring-amber-300' : ''}`}>
-                  <span className="w-5 h-5 rounded-full text-[11px] font-extrabold text-white flex items-center justify-center shrink-0" style={{ background: tone(it.kind) }}>{i + 1}</span>
+                <li key={it.id} className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2 rounded-control px-1.5 py-1 -mx-1.5 ${it.id === selId ? 'bg-warning-bg ring-1 ring-warning-border' : ''}`}>
+                  <span className="w-5 h-5 rounded-full text-[11px] font-bold text-white flex items-center justify-center shrink-0" style={{ background: tone(it.kind) }}>{i + 1}</span>
                   <button type="button" onClick={() => setSelId(it.id === selId ? null : it.id)} aria-pressed={it.id === selId}
-                    className="flex-1 min-w-[11rem] text-left bg-transparent border-none p-0 text-sm text-slate-700 cursor-pointer hover:text-slate-900">
+                    className="flex-1 min-w-[11rem] text-left bg-transparent border-none p-0 text-sm text-ink-2 cursor-pointer hover:text-ink">
                     {describe(it)}
                   </button>
                   {it.kind === 'clear' && (
                     <select value={it.label || 'Path'} aria-label={`What area ${i + 1} is`}
                       onChange={e => put(items.map(x => (x.id === it.id ? { ...x, label: e.target.value } : x)))}
-                      className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                      className="h-8 px-1.5 rounded-control border border-line bg-surface text-xs">
                       {(it.label && !CLEAR_LABELS.includes(it.label) ? [it.label, ...CLEAR_LABELS] : CLEAR_LABELS).map(l => <option key={l}>{l}</option>)}
                     </select>
                   )}
@@ -1136,12 +1136,12 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                       <PoolSize w={it.x1 - it.x0} d={it.z1 - it.z0} onChange={(w, d) => setPoolDims(it, w, d)} label={`Pool ${i + 1}`} compact />
                       <select value={it.shape === 'round' ? 'round' : 'rect'} aria-label={`Shape of pool ${i + 1}`}
                         onChange={e => put(items.map(x => (x.id === it.id ? { ...x, shape: e.target.value } : x)))}
-                        className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                        className="h-8 px-1.5 rounded-control border border-line bg-surface text-xs">
                         {POOL_SHAPES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                       </select>
                       <select value={String(Number(it.deck) || 0)} aria-label={`Paved deck round pool ${i + 1}`}
                         onChange={e => put(items.map(x => (x.id === it.id ? { ...x, deck: Number(e.target.value) } : x)))}
-                        className="h-8 px-1.5 rounded-lg border border-slate-200 bg-white text-xs">
+                        className="h-8 px-1.5 rounded-control border border-line bg-surface text-xs">
                         {(POOL_DECKS.includes(Number(it.deck) || 0) ? POOL_DECKS : [Number(it.deck), ...POOL_DECKS]).map(d => (
                           <option key={d} value={String(d)}>{d ? `${d} m deck` : 'No deck'}</option>
                         ))}
@@ -1151,17 +1151,17 @@ export default function YardSurvey({ imageUrl, lotWidth, lotLength, pinSetup, pi
                   {it.kind === 'keep' && (
                     <input value={it.label || ''} maxLength={40} placeholder="e.g. Mango tree" aria-label={`Name of plant ${i + 1}`}
                       onChange={e => put(items.map(x => (x.id === it.id ? { ...x, label: e.target.value } : x)))}
-                      className="h-8 w-32 px-2 rounded-lg border border-slate-200 text-xs" />
+                      className="h-8 w-32 px-2 rounded-control border border-line text-xs" />
                   )}
                   <button type="button" onClick={() => { put(items.filter(x => x.id !== it.id)); if (it.id === selId) setSelId(null); }} aria-label={`Remove mark ${i + 1}`}
-                    className="w-8 h-8 rounded-lg border-none bg-transparent text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer inline-flex items-center justify-center">
+                    className="w-8 h-8 rounded-control border-none bg-transparent text-ink-subtle hover:text-danger hover:bg-danger-bg cursor-pointer inline-flex items-center justify-center">
                     <Trash2 size={15} />
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="m-0 mt-2 text-xs text-slate-500">Nothing marked yet.</p>
+            <p className="m-0 mt-2 text-xs text-ink-muted">Nothing marked yet.</p>
           )}
           <SunSetup sun={sun} onChange={(next) => { save({ sun: next }); if (!next) setShowSun(false); }} />
         </>
@@ -1185,17 +1185,17 @@ function PoolSize({ w, d, onChange, label, compact = false }) {
       setText({ ...next, for: `${nw}|${nd}` });
     }
   };
-  const box = `${compact ? 'h-8 w-14' : 'h-[34px] w-16'} px-1.5 rounded-lg border border-slate-200 bg-white text-xs text-right`;
+  const box = `${compact ? 'h-8 w-14' : 'h-[34px] w-16'} px-1.5 rounded-control border border-line bg-surface text-xs text-right`;
   return (
-    <span className={`flex ${compact ? 'items-center' : 'flex-col'} gap-0.5 text-[11px] font-semibold text-slate-600`}>
+    <span className={`flex ${compact ? 'items-center' : 'flex-col'} gap-0.5 text-[11px] font-semibold text-ink-muted`}>
       {!compact && <span>Size (width × length)</span>}
       <span className="inline-flex items-center gap-1">
         <input type="number" inputMode="decimal" min={POOL_MIN} max={50} step={0.1} value={shown.w} aria-label={`${label} width in metres`}
           onChange={e => set('w', e.target.value)} className={box} />
-        <span className="text-slate-400">×</span>
+        <span className="text-ink-subtle">×</span>
         <input type="number" inputMode="decimal" min={POOL_MIN} max={50} step={0.1} value={shown.d} aria-label={`${label} length in metres`}
           onChange={e => set('d', e.target.value)} className={box} />
-        <span className="text-slate-500 font-normal">m</span>
+        <span className="text-ink-muted font-normal">m</span>
       </span>
     </span>
   );

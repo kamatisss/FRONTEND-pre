@@ -3,6 +3,7 @@ import { CalendarX2, Plus, X } from 'lucide-react';
 import TimeOffForm from './TimeOffForm';
 import { errorText } from '../data/crewSchedule';
 
+import { ask } from './ui/dialogs';
 /*
  * Crew "Me" tab: the days I can't work (panel revision 8). Mark them myself, no approval needed; the office sees
  * them in the dispatch calendar and won't be offered me on those days. Jobs already on those days are declined
@@ -32,7 +33,7 @@ export default function CrewDaysOff({ api, headers, toast, onChanged }) {
   };
 
   const cancel = async (entry) => {
-    if (!window.confirm(`Cancel "${entry.label}"? You can be given jobs on those days again.`)) return;
+    if (!(await ask({ title: `Cancel "${entry.label}"?`, text: 'You can be given jobs on those days again.', confirmLabel: 'Cancel days off', cancelLabel: 'Keep them' }))) return;
     setBusy(entry.id);
     try {
       const r = await fetch(`${api}/crew-time-off/${entry.id}/cancel/`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}' });
@@ -45,29 +46,29 @@ export default function CrewDaysOff({ api, headers, toast, onChanged }) {
   };
 
   return (
-    <section className="bg-white rounded-2xl border border-slate-200 p-4">
+    <section className="bg-surface rounded-card border border-line p-4">
       <div className="flex items-center gap-2">
-        <p className="m-0 flex-1 text-xs font-extrabold tracking-wider uppercase text-slate-500">Days I can’t work</p>
+        <p className="m-0 flex-1 text-xs font-bold text-ink-muted">Days I can’t work</p>
         <button type="button" onClick={() => setAdding(v => !v)} aria-expanded={adding}
-          className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold text-emerald-700 cursor-pointer inline-flex items-center gap-1">
+          className="min-h-[40px] px-3 rounded-card border border-line bg-surface text-sm font-bold text-accent cursor-pointer inline-flex items-center gap-1">
           {adding ? <><X size={15} /> Close</> : <><Plus size={15} /> Add</>}
         </button>
       </div>
       {adding && <div className="mt-3"><TimeOffForm api={api} headers={headers} onSaved={saved} /></div>}
-      {!entries ? <p className="m-0 mt-2 text-sm text-slate-500">Loading…</p> : !entries.length ? (
-        !adding && <p className="m-0 mt-2 text-sm text-slate-500">None marked. Sick, on leave or a day off? Add it so the office plans around it.</p>
+      {!entries ? <p className="m-0 mt-2 text-sm text-ink-muted">Loading…</p> : !entries.length ? (
+        !adding && <p className="m-0 mt-2 text-sm text-ink-muted">None marked. Sick, on leave or a day off? Add it so the office plans around it.</p>
       ) : (
-        <ul className="m-0 mt-2 p-0 list-none divide-y divide-slate-100">
+        <ul className="m-0 mt-2 p-0 list-none divide-y divide-line">
           {entries.map(e => (
             <li key={e.id} className="py-2.5 flex items-center gap-3">
-              <CalendarX2 size={16} className="text-slate-400 shrink-0" />
+              <CalendarX2 size={16} className="text-ink-subtle shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="m-0 text-sm font-semibold text-slate-800">{e.label}</p>
-                <p className="m-0 text-xs text-slate-500">{e.note}{e.note && e.by_office ? ' · ' : ''}{e.by_office ? `Marked by ${e.created_by_name}` : ''}</p>
+                <p className="m-0 text-sm font-semibold text-ink">{e.label}</p>
+                <p className="m-0 text-xs text-ink-muted">{e.note}{e.note && e.by_office ? ' · ' : ''}{e.by_office ? `Marked by ${e.created_by_name}` : ''}</p>
               </div>
               {!e.by_office && (
                 <button type="button" onClick={() => cancel(e)} disabled={busy === e.id}
-                  className="min-h-[40px] px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-red-600 cursor-pointer disabled:opacity-50">Cancel</button>
+                  className="min-h-[40px] px-3 rounded-card border border-line bg-surface text-xs font-bold text-danger cursor-pointer disabled:opacity-50">Cancel</button>
               )}
             </li>
           ))}

@@ -21,22 +21,23 @@ import InstallAppCard from './InstallAppCard';
 import ProfileNudge from './ProfileNudge';
 import { Aftercare, ComingUp } from './dashboard/CustomerCards';
 
-const CARD = 'rounded-2xl border border-slate-200 bg-white shadow-sm';
-const H2 = 'm-0 text-lg font-extrabold text-slate-900';
-const LINK = 'inline-flex items-center gap-1 text-sm font-bold text-emerald-700 no-underline hover:text-emerald-800 hover:underline';
+import { notify } from './ui/dialogs';
+const CARD = 'rounded-card border border-line bg-surface shadow-sm';
+const H2 = 'm-0 text-lg font-bold text-ink';
+const LINK = 'inline-flex items-center gap-1 text-sm font-bold text-accent no-underline hover:text-accent hover:underline';
 const SOURCES = ['designs', 'bookings', 'orders', 'reviews'];
 
 function Skeleton({ className = '' }) {
-    return <div aria-hidden="true" className={`animate-pulse rounded-2xl bg-slate-200/70 ${className}`} />;
+    return <div aria-hidden="true" className={`animate-pulse rounded-card bg-sand-deep/70 ${className}`} />;
 }
 
 function SectionError({ what, onRetry }) {
     return (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <AlertTriangle size={18} className="shrink-0 text-amber-600" />
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-warning-border/50 bg-warning-bg px-4 py-3 text-sm text-warning">
+            <AlertTriangle size={18} className="shrink-0 text-warning" />
             <span className="flex-1 min-w-[12rem] font-medium">We couldn't load your {what}.</span>
             <button type="button" onClick={onRetry}
-                className="inline-flex items-center gap-1.5 rounded-lg border-none bg-amber-600 px-3 py-2 text-xs font-bold text-white cursor-pointer hover:bg-amber-700">
+                className="inline-flex items-center gap-1.5 rounded-control border-none bg-warning px-3 py-2 text-xs font-bold text-white cursor-pointer hover:bg-warning">
                 <RotateCw size={13} /> Try again
             </button>
         </div>
@@ -56,8 +57,8 @@ function Header({ user, children }) {
     return (
         <header className="flex flex-col gap-4">
             <div>
-                <h1 className="m-0 text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">{greeting()}{name ? `, ${name}` : ''}</h1>
-                <p className="m-0 mt-0.5 text-sm text-slate-500">
+                <h1 className="ui-page-title m-0">{greeting()}{name ? `, ${name}` : ''}</h1>
+                <p className="m-0 mt-0.5 text-sm text-ink-muted">
                     {new Date().toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric' })} · your garden projects, designs and orders in one place
                 </p>
             </div>
@@ -65,17 +66,17 @@ function Header({ user, children }) {
             <nav aria-label="Shortcuts" className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {SHORTCUTS.map(({ to, icon: Icon, title, text, primary }) => (
                     <Link key={to} to={to}
-                        className={`group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${primary
-                            ? 'border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700'
-                            : 'border-slate-200 bg-white text-slate-900 hover:border-emerald-300 hover:bg-emerald-50/50'}`}>
-                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${primary ? 'bg-white/20' : 'bg-emerald-50 text-emerald-700'}`}>
+                        className={`group flex items-center gap-3 rounded-card border p-3.5 no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${primary
+                            ? 'border-accent bg-accent text-white hover:bg-accent'
+                            : 'border-line bg-surface text-ink hover:border-sage hover:bg-sage-wash/50'}`}>
+                        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-card ${primary ? 'bg-surface/20' : 'bg-sage-wash text-accent'}`}>
                             <Icon size={20} />
                         </span>
                         <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-extrabold">{title}</span>
-                            <span className={`block text-xs ${primary ? 'text-white/85' : 'text-slate-500'}`}>{text}</span>
+                            <span className="block text-sm font-bold">{title}</span>
+                            <span className={`block text-xs ${primary ? 'text-white/85' : 'text-ink-muted'}`}>{text}</span>
                         </span>
-                        <ChevronRight size={16} className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${primary ? 'text-white/80' : 'text-slate-400'}`} />
+                        <ChevronRight size={16} className={`shrink-0 transition-transform group-hover:translate-x-0.5 ${primary ? 'text-white/80' : 'text-ink-subtle'}`} />
                     </Link>
                 ))}
             </nav>
@@ -89,25 +90,25 @@ const ATTENTION_ICON = { approve: Layers, pay: CreditCard, rate: Star };
 function Attention({ items }) {
     if (!items.length) return null;
     return (
-        <section aria-labelledby="attention-title" className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
-            <h2 id="attention-title" className="m-0 text-base font-extrabold text-slate-900">
-                Needs your attention <span className="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-xs text-white align-middle">{items.length}</span>
+        <section aria-labelledby="attention-title" className="rounded-card border border-warning-border/50 bg-warning-bg/70 p-4 sm:p-5">
+            <h2 id="attention-title" className="m-0 text-base font-bold text-ink">
+                Needs your attention <span className="ml-1 rounded-full bg-warning-border px-2 py-0.5 text-xs text-white align-middle">{items.length}</span>
             </h2>
             <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
                 {items.map(it => {
                     const Icon = ATTENTION_ICON[it.kind] || AlertTriangle;
                     return (
-                        <li key={it.key} className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-100 bg-white p-3">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700"><Icon size={18} /></span>
+                        <li key={it.key} className="flex flex-wrap items-center gap-3 rounded-card border border-warning-border/40 bg-surface p-3">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-warning-bg text-warning"><Icon size={18} /></span>
                             <div className="min-w-[12rem] flex-1">
-                                <p className="m-0 text-sm font-extrabold text-slate-900">{it.title}</p>
-                                <p className="m-0 mt-0.5 text-xs leading-relaxed text-slate-600">{it.text}</p>
+                                <p className="m-0 text-sm font-bold text-ink">{it.title}</p>
+                                <p className="m-0 mt-0.5 text-xs leading-relaxed text-ink-muted">{it.text}</p>
                             </div>
                             <Link to={it.to}
-                                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold no-underline ${it.kind === 'rate'
-                                    ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                                    : 'bg-emerald-600 text-white hover:bg-emerald-700'}`}>
-                                {it.action} <ArrowRight size={13} />
+                                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-control px-3.5 text-xs font-bold no-underline ${it.kind === 'rate'
+                                    ? 'border border-line bg-surface text-ink-2 hover:bg-canvas'
+                                    : 'bg-accent text-white hover:bg-accent'}`}>
+                                {it.action}
                             </Link>
                         </li>
                     );
@@ -126,16 +127,16 @@ function Stepper({ labels, index, label }) {
                 const state = i < index ? 'done' : i === index ? 'now' : 'next';
                 return (
                     <li key={l} className="min-w-0 flex-1" aria-current={state === 'now' ? 'step' : undefined}>
-                        <div className={`h-1.5 rounded-full ${state === 'next' ? 'bg-slate-200' : 'bg-emerald-500'} ${state === 'now' ? 'opacity-60' : ''}`} />
+                        <div className={`h-1.5 rounded-full ${state === 'next' ? 'bg-sand-deep' : 'bg-accent-hover'} ${state === 'now' ? 'opacity-60' : ''}`} />
                         {/* Phones: the bars only (the card title names the stage); labels stay for screen readers */}
-                        <span className={`sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:truncate text-[11px] ${state === 'now' ? 'font-extrabold text-emerald-700' : state === 'done' ? 'font-semibold text-slate-600' : 'text-slate-400'}`}>
+                        <span className={`sr-only sm:not-sr-only sm:mt-1.5 sm:block sm:truncate text-[11px] ${state === 'now' ? 'font-bold text-accent' : state === 'done' ? 'font-semibold text-ink-muted' : 'text-ink-subtle'}`}>
                             {state === 'done' && <Check size={10} strokeWidth={3} className="mr-0.5 inline align-[-1px]" />}{l}
                         </span>
                     </li>
                 );
             })}
         </ol>
-        <p aria-hidden="true" className="m-0 mt-1.5 text-[11px] font-semibold text-slate-500 sm:hidden">Step {index + 1} of {labels.length}</p>
+        <p aria-hidden="true" className="m-0 mt-1.5 text-[11px] font-semibold text-ink-muted sm:hidden">Step {index + 1} of {labels.length}</p>
         </div>
     );
 }
@@ -149,37 +150,37 @@ function ProjectCard({ booking: b }) {
         <article className={`${CARD} flex flex-col gap-4 p-5`}>
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">{serviceName(b.service_type)}</p>
-                    <h3 className="m-0 mt-0.5 text-base font-extrabold text-slate-900">{stage}</h3>
+                    <p className="m-0 text-xs font-bold text-ink-muted">{serviceName(b.service_type)}</p>
+                    <h3 className="m-0 mt-0.5 text-base font-bold text-ink">{stage}</h3>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-2">
                     <Calendar size={12} /> {fmtDate(b.scheduled_date, { month: 'short', day: 'numeric' })}
                 </span>
             </div>
             {crew && (
-                <p className="m-0 inline-flex items-center gap-2 self-start rounded-lg bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800">
+                <p className="m-0 inline-flex items-center gap-2 self-start rounded-control bg-info-bg px-3 py-1.5 text-xs font-bold text-info">
                     <Truck size={14} /> {crew}
                 </p>
             )}
             <Stepper labels={steps.map(s => s.label)} index={index} label={`Project progress: ${stage}`} />
-            <p className="m-0 text-sm text-slate-600">
+            <p className="m-0 text-sm text-ink-muted">
                 {help}{end && index < steps.length - 1 ? ` Expected to finish around ${fmtDate(end, { month: 'short', day: 'numeric' })}.` : ''}
             </p>
             {pay && (
                 <div>
                     <div className="flex justify-between text-xs">
-                        <span className="font-semibold text-slate-600">Paid {peso(pay.paid)} of {peso(pay.total)}</span>
-                        <span className={`font-bold ${pay.balance > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                        <span className="font-semibold text-ink-muted">Paid {peso(pay.paid)} of {peso(pay.total)}</span>
+                        <span className={`font-bold ${pay.balance > 0 ? 'text-warning' : 'text-accent'}`}>
                             {pay.balance > 0 ? `${peso(pay.balance)} left` : 'Fully paid'}
                         </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Paid so far"
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-label="Paid so far"
                         aria-valuemin={0} aria-valuemax={100} aria-valuenow={pay.pct}>
-                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pay.pct}%` }} />
+                        <div className="h-full rounded-full bg-accent-hover" style={{ width: `${pay.pct}%` }} />
                     </div>
                 </div>
             )}
-            <Link to="/my-bookings" className={`${LINK} mt-auto self-start`}>Booking details <ArrowRight size={14} /></Link>
+            <Link to="/my-bookings" className={`${LINK} mt-auto self-start`}>Booking details</Link>
         </article>
     );
 }
@@ -190,17 +191,17 @@ function OrderCard({ order: o }) {
         <article className={`${CARD} flex flex-col gap-4 p-5`}>
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="m-0 text-xs font-bold uppercase tracking-wide text-slate-500">Order #{o.id}</p>
-                    <h3 className="m-0 mt-0.5 text-base font-extrabold text-slate-900">{ORDER_STEPS[orderStep(o)]}</h3>
+                    <p className="m-0 text-xs font-bold text-ink-muted">Order #{o.id}</p>
+                    <h3 className="m-0 mt-0.5 text-base font-bold text-ink">{ORDER_STEPS[orderStep(o)]}</h3>
                 </div>
-                <span className="shrink-0 text-sm font-extrabold text-slate-900">{peso(o.total_price)}</span>
+                <span className="shrink-0 text-sm font-bold text-ink">{peso(o.total_price)}</span>
             </div>
             <Stepper labels={ORDER_STEPS} index={orderStep(o)} label={`Delivery progress: ${ORDER_STEPS[orderStep(o)]}`} />
-            <p className="m-0 text-sm text-slate-600">
+            <p className="m-0 text-sm text-ink-muted">
                 {n} item{n === 1 ? '' : 's'} · {o.payment_method === 'cod' ? 'Cash on delivery' : o.payment_status === 'Paid' ? 'Paid online' : 'Online payment'}
                 {o.delivery_crew_name && o.status === 'Out for Delivery' ? ` · ${o.delivery_crew_name} is bringing it` : ''}
             </p>
-            <Link to="/my-orders" className={`${LINK} mt-auto self-start`}>Track order <ArrowRight size={14} /></Link>
+            <Link to="/my-orders" className={`${LINK} mt-auto self-start`}>Track order</Link>
         </article>
     );
 }
@@ -215,13 +216,13 @@ function Projects({ projects, orders }) {
             </div>
             {empty ? (
                 <div className={`${CARD} flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center`}>
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Sparkles size={22} /></span>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-sage-wash text-accent"><Sparkles size={22} /></span>
                     <div className="flex-1">
-                        <p className="m-0 text-sm font-extrabold text-slate-900">Nothing in progress right now</p>
-                        <p className="m-0 mt-0.5 text-sm text-slate-600">Start with a free AI design of your yard, then book us to build it.</p>
+                        <p className="m-0 text-sm font-bold text-ink">Nothing in progress right now</p>
+                        <p className="m-0 mt-0.5 text-sm text-ink-muted">Start with a free AI design of your yard, then book us to build it.</p>
                     </div>
-                    <Link to="/ai-designer" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white no-underline hover:bg-emerald-700">
-                        Design my yard <ArrowRight size={14} />
+                    <Link to="/ai-designer" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control bg-accent px-4 text-sm font-bold text-white no-underline hover:bg-accent">
+                        Design my yard
                     </Link>
                 </div>
             ) : (
@@ -272,27 +273,27 @@ function Designs({ designs, onOpen, opening }) {
                     const dims = d.dimensions || {};
                     return (
                         <article key={d.id} className={`${CARD} flex flex-col overflow-hidden`}>
-                            <div className="relative aspect-[8/5] bg-gradient-to-br from-emerald-50 to-emerald-100"
+                            <div className="relative aspect-[8/5] bg-gradient-to-br from-sage-wash to-sage-tint"
                                 style={img ? { background: `url(${img}) center/cover no-repeat` } : undefined}>
-                                {!img && <Sparkles size={26} className="absolute inset-0 m-auto text-emerald-600/70" />}
+                                {!img && <Sparkles size={26} className="absolute inset-0 m-auto text-accent/70" />}
                                 {d.locked && (
                                     <span title="A booking uses this design. Our crew builds from it, so changes save as a new design."
-                                        className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700 shadow-sm">
+                                        className="absolute left-2 top-2 rounded-full bg-surface/95 px-2 py-0.5 text-[11px] font-bold text-accent shadow-sm">
                                         Booked
                                     </span>
                                 )}
                             </div>
                             <div className="flex flex-1 flex-col gap-3 p-4">
                                 <div className="min-w-0">
-                                    <h3 className="m-0 truncate text-sm font-extrabold text-slate-900" title={d.name}>{d.name || 'Untitled design'}</h3>
-                                    <p className="m-0 mt-0.5 text-xs text-slate-500">
+                                    <h3 className="m-0 truncate text-sm font-bold text-ink" title={d.name}>{d.name || 'Untitled design'}</h3>
+                                    <p className="m-0 mt-0.5 text-xs text-ink-muted">
                                         {dims.width && dims.length ? `${dims.width} × ${dims.length} m · ` : ''}
                                         {d.total_cost > 0 ? `${peso(d.total_cost)} · ` : ''}
                                         Edited {fmtDate(d.updated_at, { month: 'short', day: 'numeric' })}
                                     </p>
                                 </div>
                                 <button type="button" onClick={() => onOpen(d.id)} disabled={opening === d.id}
-                                    className="mt-auto inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-bold text-emerald-700 cursor-pointer hover:bg-emerald-50 disabled:opacity-60">
+                                    className="mt-auto inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-control border border-sage-soft bg-surface text-xs font-bold text-accent cursor-pointer hover:bg-sage-wash disabled:opacity-60">
                                     {opening === d.id ? 'Opening…' : 'Open in 3D Studio'}
                                 </button>
                             </div>
@@ -301,10 +302,10 @@ function Designs({ designs, onOpen, opening }) {
                 })}
                 {shown.length < SHELF && (
                     <Link to="/ai-designer"
-                        className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-white/60 p-4 text-center no-underline text-slate-600 hover:border-emerald-400 hover:text-emerald-700">
+                        className="flex min-h-[12rem] flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-line-2 bg-surface/60 p-4 text-center no-underline text-ink-muted hover:border-sage hover:text-accent">
                         <Plus size={24} />
-                        <span className="text-sm font-extrabold">{designs.length ? 'New design' : 'Make your first design'}</span>
-                        <span className="text-xs text-slate-500">Upload a yard photo and get 3 ideas in 3D</span>
+                        <span className="text-sm font-bold">{designs.length ? 'New design' : 'Make your first design'}</span>
+                        <span className="text-xs text-ink-muted">Upload a yard photo and get 3 ideas in 3D</span>
                     </Link>
                 )}
             </div>
@@ -313,7 +314,7 @@ function Designs({ designs, onOpen, opening }) {
 }
 
 /* ── Recent activity ──────────────────────────────────────────────────────── */
-const DOT = { slate: 'bg-slate-300', emerald: 'bg-emerald-500', amber: 'bg-amber-500', red: 'bg-red-400' };
+const DOT = { slate: 'bg-line-2', emerald: 'bg-accent-hover', amber: 'bg-warning-border', red: 'bg-danger-border' };
 
 function Activity({ rows }) {
     if (!rows.length) return null;
@@ -323,13 +324,13 @@ function Activity({ rows }) {
                 <h2 id="activity-title" className={H2}>Recent activity</h2>
                 <Link to="/my-orders" className={LINK}>Order history <ChevronRight size={14} /></Link>
             </div>
-            <ul className={`${CARD} m-0 list-none divide-y divide-slate-100 p-0`}>
+            <ul className={`${CARD} m-0 list-none divide-y divide-line p-0`}>
                 {rows.map((r, i) => (
                     <li key={`${r.at}-${i}`}>
-                        <Link to={r.to} className="flex items-center gap-3 px-4 py-3 no-underline hover:bg-slate-50">
+                        <Link to={r.to} className="flex items-center gap-3 px-4 py-3 no-underline hover:bg-canvas">
                             <span className={`h-2 w-2 shrink-0 rounded-full ${DOT[r.tone]}`} />
-                            <span className="min-w-0 flex-1 text-sm text-slate-800">{r.text}</span>
-                            <time dateTime={r.at} className="shrink-0 text-xs text-slate-500">{fmtDate(r.at, { month: 'short', day: 'numeric' })}</time>
+                            <span className="min-w-0 flex-1 text-sm text-ink">{r.text}</span>
+                            <time dateTime={r.at} className="shrink-0 text-xs text-ink-muted">{fmtDate(r.at, { month: 'short', day: 'numeric' })}</time>
                         </Link>
                     </li>
                 ))}
@@ -386,7 +387,7 @@ const UserDashboard = () => {
             navigate('/studio');
         } catch (err) {
             console.error('Failed to load design:', err);
-            alert('Could not open the design. Please try again.');
+            notify('Could not open the design. Try again.');
             setOpening(null);
         }
     };

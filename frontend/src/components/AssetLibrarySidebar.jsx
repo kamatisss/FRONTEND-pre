@@ -20,19 +20,19 @@ function SkeletonCard() {
     <div style={{
       borderRadius: 14,
       overflow: 'hidden',
-      background: '#f8fafc',
-      border: '1px solid #f1f5f9',
+      background: '#F5EFE3',
+      border: '1px solid #EFE8DA',
     }}>
       <div style={{
         height: 96,
-        background: 'linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%)',
+        background: 'linear-gradient(90deg, #EFE8DA 25%, #E3D9C6 50%, #EFE8DA 75%)',
         backgroundSize: '200% 100%',
         animation: 'als-shimmer 1.4s infinite',
       }} />
       <div style={{ padding: '10px 10px 12px' }}>
-        <div style={{ height: 10, borderRadius: 6, background: '#e2e8f0', marginBottom: 6, width: '70%', animation: 'als-shimmer 1.4s infinite' }} />
-        <div style={{ height: 8,  borderRadius: 6, background: '#f1f5f9', marginBottom: 6, width: '50%', animation: 'als-shimmer 1.4s infinite' }} />
-        <div style={{ height: 10, borderRadius: 6, background: '#dcfce7', width: '40%', animation: 'als-shimmer 1.4s infinite' }} />
+        <div style={{ height: 10, borderRadius: 6, background: '#E3D9C6', marginBottom: 6, width: '70%', animation: 'als-shimmer 1.4s infinite' }} />
+        <div style={{ height: 8,  borderRadius: 6, background: '#EFE8DA', marginBottom: 6, width: '50%', animation: 'als-shimmer 1.4s infinite' }} />
+        <div style={{ height: 10, borderRadius: 6, background: '#E4E8DA', width: '40%', animation: 'als-shimmer 1.4s infinite' }} />
       </div>
     </div>
   );
@@ -55,16 +55,16 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
         borderRadius: 14,
         overflow: 'hidden',
         border: isSelected
-          ? '2px solid #10b981'
+          ? '2px solid #2A4F3A'
           : hovered
-          ? '2px solid #a7f3d0'
+          ? '2px solid #A8B5A0'
           : '2px solid transparent',
-        background: isSelected ? '#ecfdf5' : hovered ? '#f8fafc' : 'white',
+        background: isSelected ? '#ECEEE4' : hovered ? '#F5EFE3' : 'white',
         boxShadow: isSelected
-          ? '0 0 0 3px rgba(16,185,129,0.15), 0 4px 12px rgba(16,185,129,0.1)'
+          ? '0 0 0 3px rgba(31,61,44,0.15), 0 4px 12px rgba(31,61,44,0.1)'
           : hovered
-          ? '0 4px 16px rgba(15,23,42,0.08)'
-          : '0 1px 3px rgba(15,23,42,0.05)',
+          ? '0 4px 16px rgba(30,26,22,0.08)'
+          : '0 1px 3px rgba(30,26,22,0.05)',
         cursor: 'pointer',
         transition: 'all 0.18s cubic-bezier(0.22,1,0.36,1)',
         transform: hovered && !isSelected ? 'translateY(-2px)' : 'none',
@@ -76,7 +76,7 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
         height: 96,
         background: hasImage
           ? 'transparent'
-          : 'linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%)',
+          : 'linear-gradient(135deg, #F2F3EC 0%, #ECEEE4 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -98,8 +98,8 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
             display: 'flex', flexDirection: 'column',
             alignItems: 'center', gap: 4,
           }}>
-            <Leaf size={22} color="#a7f3d0" />
-            <span style={{ fontSize: 9, color: '#94a3b8', fontWeight: 700, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+            <Leaf size={22} color="#A8B5A0" />
+            <span style={{ fontSize: 12, color: '#6B6155', fontWeight: 700, letterSpacing: 0 }}>
               Preview
             </span>
           </div>
@@ -110,9 +110,9 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
           <div style={{
             position: 'absolute', top: 6, right: 6,
             width: 20, height: 20, borderRadius: '50%',
-            background: '#10b981',
+            background: '#2A4F3A',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 6px rgba(16,185,129,0.4)',
+            boxShadow: '0 2px 6px rgba(31,61,44,0.4)',
           }}>
             <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
               <path d="M1 4l2.5 2.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
@@ -125,11 +125,11 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
           <div style={{
             position: 'absolute', top: 6, left: 6,
             padding: '2px 6px', borderRadius: 100,
-            background: 'rgba(255,255,255,0.9)',
+            background: 'rgba(251,248,242,0.9)',
             backdropFilter: 'blur(4px)',
-            fontSize: 9, fontWeight: 800, color: '#059669',
-            letterSpacing: 0.3, textTransform: 'uppercase',
-            border: '1px solid rgba(167,243,208,0.6)',
+            fontSize: 12, fontWeight: 600, color: '#1F3D2C',
+            letterSpacing: 0, textTransform: 'capitalize',
+            border: '1px solid rgba(168,181,160,0.6)',
           }}>
             {product.category}
           </div>
@@ -139,7 +139,7 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
       {/* Info */}
       <div style={{ padding: '9px 10px 11px' }}>
         <p style={{
-          fontSize: 12.5, fontWeight: 700, color: '#0f172a',
+          fontSize: 12.5, fontWeight: 700, color: '#1E1A16',
           margin: '0 0 3px',
           whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
         }}>
@@ -149,7 +149,7 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
         {stock !== null && (
           <p style={{
             fontSize: 10.5, fontWeight: 600,
-            color: stock > 10 ? '#64748b' : stock > 0 ? '#f59e0b' : '#ef4444',
+            color: stock > 10 ? '#6B6155' : stock > 0 ? '#B7791F' : '#C0442E',
             margin: '0 0 5px',
           }}>
             {stock > 0 ? `${stock} available` : 'Out of stock'}
@@ -157,8 +157,8 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
         )}
 
         <p style={{
-          fontSize: 13, fontWeight: 800,
-          color: '#059669', margin: 0, letterSpacing: '-0.3px',
+          fontSize: 13, fontWeight: 700,
+          color: '#1F3D2C', margin: 0, letterSpacing: '-0.3px',
         }}>
           ₱{price.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </p>
@@ -168,12 +168,12 @@ function EnhancedAssetCard({ product, isSelected, onClick }) {
       {hovered && !isSelected && (
         <div style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
-          background: 'linear-gradient(to top, rgba(16,185,129,0.92) 0%, transparent 100%)',
+          background: 'linear-gradient(to top, rgba(31,61,44,0.92) 0%, transparent 100%)',
           padding: '20px 10px 8px',
           display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
           pointerEvents: 'none',
         }}>
-          <span style={{ fontSize: 10, fontWeight: 800, color: 'white', letterSpacing: 0.3 }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: 'white', letterSpacing: 0.3 }}>
             CLICK TO PLACE
           </span>
           <ChevronRight size={10} color="white" />
@@ -251,72 +251,72 @@ export default function AssetLibrarySidebar({ category, onPick }) {
           letter-spacing: -0.1px;
         }
         .als-tab-btn.active {
-          background: #ecfdf5; color: #059669;
-          box-shadow: 0 0 0 1.5px #a7f3d0;
+          background: #ECEEE4; color: #1F3D2C;
+          box-shadow: 0 0 0 1.5px #A8B5A0;
         }
         .als-tab-btn:not(.active) {
-          background: transparent; color: #64748b;
+          background: transparent; color: #6B6155;
         }
         .als-tab-btn:not(.active):hover {
-          background: #f8fafc; color: #10b981;
+          background: #F5EFE3; color: #2A4F3A;
         }
         .als-count {
           display: inline-flex; align-items: center; justify-content: center;
           min-width: 18px; height: 16px; border-radius: 100px;
-          font-size: 10px; font-weight: 800; padding: 0 4px;
+          font-size: 10px; font-weight: 700; padding: 0 4px;
         }
         .als-tab-btn.active .als-count {
-          background: #10b981; color: white;
+          background: #2A4F3A; color: white;
         }
         .als-tab-btn:not(.active) .als-count {
-          background: #e2e8f0; color: #94a3b8;
+          background: #E3D9C6; color: #6B6155;
         }
         .als-search {
           width: 100%; padding: 9px 12px 9px 36px;
-          background: #f8fafc; border: 1.5px solid #e2e8f0;
+          background: #F5EFE3; border: 1.5px solid #E3D9C6;
           border-radius: 12px; font-size: 13px; font-weight: 500;
-          color: #0f172a; outline: none; font-family: inherit;
+          color: #1E1A16; outline: none; font-family: inherit;
           transition: border-color 0.18s, box-shadow 0.18s;
         }
         .als-search:focus {
-          border-color: #10b981;
-          box-shadow: 0 0 0 3px rgba(16,185,129,0.12);
+          border-color: #2A4F3A;
+          box-shadow: 0 0 0 3px rgba(31,61,44,0.12);
           background: white;
         }
-        .als-search::placeholder { color: #94a3b8; }
+        .als-search::placeholder { color: #6B6155; }
         .als-scroll::-webkit-scrollbar { width: 4px; }
         .als-scroll::-webkit-scrollbar-track { background: transparent; }
-        .als-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 4px; }
-        .als-scroll::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+        .als-scroll::-webkit-scrollbar-thumb { background: #E3D9C6; border-radius: 4px; }
+        .als-scroll::-webkit-scrollbar-thumb:hover { background: #D8CCB6; }
       `}</style>
 
       <div style={{
         display: 'flex', flexDirection: 'column',
         height: '100%', overflow: 'hidden',
-        background: 'white', fontFamily: "'Inter', system-ui, sans-serif",
+        background: '#FBF8F2', fontFamily: "'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif",
       }}>
 
         {/* ── Header ── */}
         <div style={{
           padding: '16px 16px 0',
-          borderBottom: '1px solid #f1f5f9',
+          borderBottom: '1px solid #EFE8DA',
           flexShrink: 0,
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <div style={{
                 width: 28, height: 28, borderRadius: 8,
-                background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+                background: 'linear-gradient(135deg, #1F3D2C 0%, #2A4F3A 100%)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 2px 6px rgba(16,185,129,0.3)',
+                boxShadow: '0 2px 6px rgba(31,61,44,0.3)',
               }}>
-                <Package size={14} color="white" />
+                <Package size={14} color="#FBF8F2" />
               </div>
               <div>
-                <h3 style={{ margin: 0, fontSize: 14, fontWeight: 800, color: '#0f172a', letterSpacing: '-0.3px' }}>
-                  Asset Library
+                <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#1E1A16', letterSpacing: '-0.3px' }}>
+                  Asset library
                 </h3>
-                <p style={{ margin: 0, fontSize: 10.5, color: '#94a3b8', fontWeight: 600 }}>
+                <p style={{ margin: 0, fontSize: 10.5, color: '#6B6155', fontWeight: 600 }}>
                   {state.products.length} items available
                 </p>
               </div>
@@ -325,7 +325,7 @@ export default function AssetLibrarySidebar({ category, onPick }) {
 
           {/* Search */}
           <div style={{ position: 'relative', marginBottom: 12 }}>
-            <Search size={14} color="#94a3b8" style={{
+            <Search size={14} color="#857B6E" style={{
               position: 'absolute', left: 11, top: '50%',
               transform: 'translateY(-50%)', pointerEvents: 'none',
             }} />
@@ -342,13 +342,13 @@ export default function AssetLibrarySidebar({ category, onPick }) {
                 style={{
                   position: 'absolute', right: 10, top: '50%',
                   transform: 'translateY(-50%)',
-                  background: '#e2e8f0', border: 'none', borderRadius: '50%',
+                  background: '#E3D9C6', border: 'none', borderRadius: '50%',
                   width: 16, height: 16, cursor: 'pointer',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   padding: 0,
                 }}
               >
-                <X size={10} color="#64748b" />
+                <X size={10} color="#6B6155" />
               </button>
             )}
           </div>
@@ -397,16 +397,16 @@ export default function AssetLibrarySidebar({ category, onPick }) {
             }}>
               <div style={{
                 width: 56, height: 56, borderRadius: 16,
-                background: '#f8fafc', border: '1.5px solid #e2e8f0',
+                background: '#F5EFE3', border: '1.5px solid #E3D9C6',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 marginBottom: 14,
               }}>
-                <Search size={22} color="#cbd5e1" />
+                <Search size={22} color="#D8CCB6" />
               </div>
-              <p style={{ fontSize: 14, fontWeight: 700, color: '#334155', margin: '0 0 6px' }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: '#3A332C', margin: '0 0 6px' }}>
                 No assets found
               </p>
-              <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 16px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 12, color: '#6B6155', margin: '0 0 16px', lineHeight: 1.5 }}>
                 {search ? `No results for "${search}"` : 'Nothing in this category yet.'}
               </p>
               {search && (
@@ -414,8 +414,8 @@ export default function AssetLibrarySidebar({ category, onPick }) {
                   onClick={() => setSearch('')}
                   style={{
                     padding: '7px 16px', borderRadius: 100,
-                    background: '#ecfdf5', border: '1px solid #a7f3d0',
-                    fontSize: 12, fontWeight: 700, color: '#059669',
+                    background: '#ECEEE4', border: '1px solid #A8B5A0',
+                    fontSize: 12, fontWeight: 700, color: '#1F3D2C',
                     cursor: 'pointer', fontFamily: 'inherit',
                   }}
                 >
@@ -431,23 +431,23 @@ export default function AssetLibrarySidebar({ category, onPick }) {
           <div style={{
             margin: '0 12px 12px',
             padding: '12px 14px',
-            background: 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)',
-            border: '1.5px solid #a7f3d0',
+            background: 'linear-gradient(135deg, #ECEEE4 0%, #F2F3EC 100%)',
+            border: '1.5px solid #A8B5A0',
             borderRadius: 14,
-            boxShadow: '0 4px 12px rgba(16,185,129,0.1)',
+            boxShadow: '0 4px 12px rgba(31,61,44,0.1)',
             animation: 'als-slide-up 0.25s cubic-bezier(0.22,1,0.36,1)',
             flexShrink: 0,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
               <span style={{
-                fontSize: 9.5, fontWeight: 800, color: '#059669',
-                textTransform: 'uppercase', letterSpacing: 0.8,
+                fontSize: 12, fontWeight: 700, color: '#1F3D2C',
+ letterSpacing: 0,
                 display: 'flex', alignItems: 'center', gap: 4,
               }}>
                 <span style={{
                   width: 6, height: 6, borderRadius: '50%',
-                  background: '#10b981',
-                  boxShadow: '0 0 0 3px rgba(16,185,129,0.25)',
+                  background: '#2A4F3A',
+                  boxShadow: '0 0 0 3px rgba(31,61,44,0.25)',
                   display: 'inline-block',
                   animation: 'als-pulse 1.5s infinite',
                 }} />
@@ -457,13 +457,13 @@ export default function AssetLibrarySidebar({ category, onPick }) {
                 onClick={() => dispatch({ type: 'CANCEL_PLACEMENT' })}
                 style={{
                   width: 20, height: 20, borderRadius: 6,
-                  background: 'rgba(239,68,68,0.1)', border: 'none',
+                  background: 'rgba(192,68,46,0.1)', border: 'none',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: '#ef4444', padding: 0,
+                  color: '#C0442E', padding: 0,
                   transition: 'background 0.15s',
                 }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(239,68,68,0.2)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'rgba(239,68,68,0.1)'}
+                onMouseEnter={e => e.currentTarget.style.background = 'rgba(192,68,46,0.2)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'rgba(192,68,46,0.1)'}
                 title="Cancel placement"
               >
                 <X size={11} />
@@ -472,7 +472,7 @@ export default function AssetLibrarySidebar({ category, onPick }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <div style={{
                 width: 38, height: 38, borderRadius: 10,
-                background: 'white', border: '1px solid #d1fae5',
+                background: '#FBF8F2', border: '1px solid #E4E8DA',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 flexShrink: 0, overflow: 'hidden',
               }}>
@@ -483,25 +483,25 @@ export default function AssetLibrarySidebar({ category, onPick }) {
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 ) : (
-                  <Leaf size={18} color="#10b981" />
+                  <Leaf size={18} color="#2A4F3A" />
                 )}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{
-                  fontSize: 13, fontWeight: 800, color: '#0f172a',
+                  fontSize: 13, fontWeight: 700, color: '#1E1A16',
                   margin: '0 0 2px', overflow: 'hidden',
                   textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
                   {state.previewObject.name}
                 </p>
-                <p style={{ fontSize: 12, fontWeight: 700, color: '#059669', margin: 0 }}>
+                <p style={{ fontSize: 12, fontWeight: 700, color: '#1F3D2C', margin: 0 }}>
                   ₱{Number(state.previewObject.unit_price || state.previewObject.price || 0)
                     .toLocaleString('en-PH', { minimumFractionDigits: 2 })}
                 </p>
               </div>
             </div>
             <p style={{
-              fontSize: 10.5, color: '#64748b', margin: '8px 0 0',
+              fontSize: 10.5, color: '#6B6155', margin: '8px 0 0',
               fontWeight: 500, lineHeight: 1.4,
             }}>
               Click anywhere on the canvas to place this asset.

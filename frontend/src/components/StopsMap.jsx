@@ -5,8 +5,8 @@ import { planRoute, routeUrl } from '../data/route';
 // Leaflet only downloads when a map is actually shown (crew phones, slow data)
 const PinMap = lazy(() => import('./PinMap'));
 
-const STOP_COLORS = { job: '#059669', delivery: '#2563eb', pack: '#d97706', crew: '#7c3aed' };
-const START_COLOR = '#334155';
+const STOP_COLORS = { job: '#1F3D2C', delivery: '#2C5470', pack: '#7A4E00', crew: '#2C5470' };
+const START_COLOR = '#3A332C';
 const KIND_WORDS = { job: ['job', 'jobs'], delivery: ['delivery', 'deliveries'], pack: ['to pack', 'to pack'], crew: ['crew live', 'crew live'] };
 
 /*
@@ -70,8 +70,8 @@ export default function StopsMap({ stops, online = true, height = 260, title = "
   return (
     <section aria-label={title}>
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-        <h2 className="m-0 text-xs font-extrabold tracking-wider uppercase text-slate-500">{title}</h2>
-        <div className="flex items-center gap-3 text-xs font-semibold text-slate-500">
+        <h2 className="m-0 text-xs font-bold text-ink-muted">{title}</h2>
+        <div className="flex items-center gap-3 text-xs font-semibold text-ink-muted">
           {counts.map(([kind, n]) => (
             <span key={kind} className="inline-flex items-center gap-1">
               <span className="w-2.5 h-2.5 rounded-full" style={{ background: STOP_COLORS[kind] }} /> {n} {KIND_WORDS[kind][n > 1 ? 1 : 0]}
@@ -82,64 +82,64 @@ export default function StopsMap({ stops, online = true, height = 260, title = "
 
       {plan && pinned.length > 1 && (
         <div role="radiogroup" aria-label="Start the route from" className="flex items-center gap-2 mb-2 flex-wrap text-xs">
-          <span className="font-bold text-slate-500">Start from</span>
+          <span className="font-bold text-ink-muted">Start from</span>
           {base && (
             <button type="button" role="radio" aria-checked={from === 'base'} onClick={() => setFrom('base')}
-              className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full border font-bold cursor-pointer ${from === 'base' ? 'border-slate-700 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600'}`}>
+              className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full border font-bold cursor-pointer ${from === 'base' ? 'border-ink-2 bg-ink text-white' : 'border-line bg-surface text-ink-muted'}`}>
               <Home size={13} /> Base
             </button>
           )}
           <button type="button" role="radio" aria-checked={from === 'here'} onClick={locate}
-            className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full border font-bold cursor-pointer ${from === 'here' ? 'border-slate-700 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600'}`}>
+            className={`inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full border font-bold cursor-pointer ${from === 'here' ? 'border-ink-2 bg-ink text-white' : 'border-line bg-surface text-ink-muted'}`}>
             {locating ? <Loader2 size={13} className="animate-spin" /> : <LocateFixed size={13} />} Where I am
           </button>
         </div>
       )}
 
       {pinned.length > 0 && (online ? (
-        <Suspense fallback={<div style={{ height }} className="rounded-xl bg-slate-100 animate-pulse" />}>
+        <Suspense fallback={<div style={{ height }} className="rounded-card bg-sunken animate-pulse" />}>
           <PinMap markers={markers} path={path} fit={fit} readOnly height={height} ariaLabel={`${title}: ${pinned.length} on the map`} />
         </Suspense>
       ) : (
-        <div style={{ height: Math.min(height, 120) }} className="rounded-xl border border-dashed border-slate-300 flex items-center justify-center gap-2 text-sm text-slate-500 px-3 text-center">
+        <div style={{ height: Math.min(height, 120) }} className="rounded-card border border-dashed border-line-2 flex items-center justify-center gap-2 text-sm text-ink-muted px-3 text-center">
           <WifiOff size={16} className="shrink-0" /> The map needs signal. The order below and each stop's Navigate still work.
         </div>
       ))}
 
       {route && route.order.length > 1 && (
-        <div className="mt-3 bg-white border border-slate-200 rounded-2xl p-3">
-          <p className="m-0 text-sm font-bold text-slate-800 flex items-center gap-1.5">
-            <Route size={15} className="text-emerald-600" /> Suggested order · about {route.km < 10 ? route.km.toFixed(1) : Math.round(route.km)} km, {route.minutes} min driving
+        <div className="mt-3 bg-surface border border-line rounded-card p-3">
+          <p className="m-0 text-sm font-bold text-ink flex items-center gap-1.5">
+            <Route size={15} className="text-accent" /> Suggested order · about {route.km < 10 ? route.km.toFixed(1) : Math.round(route.km)} km, {route.minutes} min driving
           </p>
           <ol className="m-0 mt-2 p-0 list-none space-y-1">
             {route.order.map((s, i) => (
               <li key={s.key}>
                 <button type="button" onClick={() => handlers.current[s.key]?.()}
-                  className="w-full text-left flex items-center gap-2.5 min-h-[40px] px-2 rounded-lg bg-transparent border-none cursor-pointer hover:bg-slate-50">
-                  <span className="w-6 h-6 rounded-full text-white text-xs font-extrabold flex items-center justify-center shrink-0" style={{ background: STOP_COLORS[s.kind] }}>{i + 1}</span>
-                  <span className="flex-1 min-w-0 text-sm text-slate-800 truncate">{s.title}</span>
-                  {route.legs[i] > 0 && <span className="text-xs text-slate-400 shrink-0">{route.legs[i] < 10 ? route.legs[i].toFixed(1) : Math.round(route.legs[i])} km</span>}
+                  className="w-full text-left flex items-center gap-2.5 min-h-[40px] px-2 rounded-control bg-transparent border-none cursor-pointer hover:bg-canvas">
+                  <span className="w-6 h-6 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0" style={{ background: STOP_COLORS[s.kind] }}>{i + 1}</span>
+                  <span className="flex-1 min-w-0 text-sm text-ink truncate">{s.title}</span>
+                  {route.legs[i] > 0 && <span className="text-xs text-ink-subtle shrink-0">{route.legs[i] < 10 ? route.legs[i].toFixed(1) : Math.round(route.legs[i])} km</span>}
                 </button>
               </li>
             ))}
           </ol>
           {link && (
             <a href={link.url} target="_blank" rel="noopener noreferrer"
-              className="mt-2 min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold no-underline flex items-center justify-center gap-2">
+              className="mt-2 min-h-[48px] rounded-card bg-ink hover:bg-ink-2 text-white text-sm font-bold no-underline flex items-center justify-center gap-2">
               <Navigation size={16} /> Open the whole route in Google Maps
             </a>
           )}
           {link && link.included < link.total && (
-            <p className="m-0 mt-1.5 text-xs text-slate-500">Google Maps takes {link.included} stops at a time: open the rest from stop {link.included + 1}.</p>
+            <p className="m-0 mt-1.5 text-xs text-ink-muted">Google Maps takes {link.included} stops at a time: open the rest from stop {link.included + 1}.</p>
           )}
-          <p className="m-0 mt-1.5 text-[11px] text-slate-400">
+          <p className="m-0 mt-1.5 text-[11px] text-ink-subtle">
             {locateNote || 'Distances and times are estimates from the map pins; traffic and roads may differ.'}
           </p>
         </div>
       )}
 
       {unpinned > 0 && (
-        <p className="m-0 mt-1.5 text-xs text-slate-500 flex items-center gap-1">
+        <p className="m-0 mt-1.5 text-xs text-ink-muted flex items-center gap-1">
           <MapPin size={12} /> {unpinned} older stop{unpinned > 1 ? 's have' : ' has'} no map pin; use the written address.
         </p>
       )}

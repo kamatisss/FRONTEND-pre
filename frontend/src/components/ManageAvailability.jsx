@@ -109,7 +109,7 @@ const ManageAvailability = () => {
     ];
 
     return (
-        <div style={{ backgroundColor: '#f1f5f9', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: "'Inter', sans-serif" }}>
+        <div style={{ backgroundColor: '#EFE8DA', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: 'var(--font-ui)' }}>
             <div style={{ 
                 maxWidth: '1200px', 
                 margin: '0 auto', 
@@ -125,17 +125,17 @@ const ManageAvailability = () => {
                     alignItems: 'center',
                     marginBottom: '32px'
                 }}>
-                    <CalendarIcon size={28} color="#1e293b" style={{ marginRight: '16px' }} />
+                    <CalendarIcon size={28} color="#1E1A16" style={{ marginRight: '16px' }} />
                     <div>
-                        <h1 style={{ color: '#1e293b', fontSize: '24px', margin: '0 0 4px 0', fontWeight: '800' }}>Manage Availability</h1>
-                        <p style={{ color: '#64748b', margin: 0, fontSize: '15px' }}>Pick a date to close it for bookings (with a reason) or open it again.</p>
+                        <h1 className="ui-page-title">Manage availability</h1>
+                        <p style={{ color: '#5E554A', margin: 0, fontSize: '15px' }}>Pick a date to close it for bookings (with a reason) or open it again.</p>
                     </div>
                 </div>
 
                 <style>{`
                     .custom-datepicker-container .react-datepicker {
-                        font-family: 'Inter', sans-serif;
-                        border: 1px solid #e2e8f0;
+                        font-family: var(--font-ui);
+                        border: 1px solid #E3D9C6;
                         border-radius: 12px;
                         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
                         padding: 16px;
@@ -146,20 +146,20 @@ const ManageAvailability = () => {
                         padding-top: 0;
                     }
                     .custom-datepicker-container .react-datepicker__current-month {
-                        color: #1e293b;
+                        color: #1E1A16;
                         font-weight: 700;
                         font-size: 16px;
                         margin-bottom: 8px;
                     }
                     .custom-datepicker-container .react-datepicker__day-name {
-                        color: #64748b;
+                        color: #5E554A;
                         font-weight: 600;
                         font-size: 13px;
                         width: 40px;
                         margin: 4px;
                     }
                     .custom-datepicker-container .react-datepicker__day {
-                        color: #334155;
+                        color: #3A332C;
                         width: 40px;
                         line-height: 40px;
                         margin: 4px;
@@ -174,18 +174,18 @@ const ManageAvailability = () => {
                         .custom-datepicker-container .react-datepicker__day { width: 34px; line-height: 34px; margin: 2px; }
                     }
                     .custom-datepicker-container .react-datepicker__day:hover {
-                        background-color: #f1f5f9;
+                        background-color: #EFE8DA;
                         border-radius: 50%;
                     }
                     .custom-datepicker-container .react-datepicker__day--selected,
                     .custom-datepicker-container .react-datepicker__day--keyboard-selected {
-                        background-color: #3b82f6 !important;
+                        background-color: #1F3D2C !important;
                         color: white !important;
                         border-radius: 50%;
                         font-weight: 700;
                     }
                     .custom-datepicker-container .react-datepicker__day--highlighted-custom-1 {
-                        background-color: #ef4444 !important;
+                        background-color: #9C3424 !important;
                         color: white !important;
                         border-radius: 50%;
                         font-weight: 700;
@@ -194,14 +194,14 @@ const ManageAvailability = () => {
                         top: 16px;
                     }
                     .custom-datepicker-container .react-datepicker__navigation-icon::before {
-                        border-color: #64748b;
+                        border-color: #5E554A;
                     }
                 `}</style>
 
                 <div style={{ display: 'flex', gap: '40px', flexWrap: 'wrap' }}>
                     {/* Left Side: Calendar */}
                     <div className="custom-datepicker-container" style={{ flex: '1', minWidth: 'min(350px, 100%)' }}>
-                        {loading ? <p style={{ color: '#64748b' }}>Loading calendar...</p> : (
+                        {loading ? <p style={{ color: '#5E554A' }}>Loading calendar...</p> : (
                             <DatePicker
                                 selected={selectedDate}
                                 onChange={selectDay}
@@ -212,19 +212,19 @@ const ManageAvailability = () => {
                     </div>
 
                     {/* Right Side: Details Panel */}
-                    <div style={{ flex: '1', minWidth: 'min(300px, 100%)', background: '#f8fafc', borderRadius: '12px', padding: '24px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ flex: '1', minWidth: 'min(300px, 100%)', background: '#F5EFE3', borderRadius: '12px', padding: '24px', border: '1px solid #E3D9C6' }}>
                         {/* The selected day: close it with a reason, edit the reason, or reopen it */}
-                        <section aria-labelledby="day-heading" style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
+                        <section aria-labelledby="day-heading" style={{ background: '#fff', border: '1px solid #E3D9C6', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-                                <h2 id="day-heading" style={{ margin: 0, color: '#1e293b', fontSize: '17px', fontWeight: 800 }}>{longDay(selectedKey)}</h2>
+                                <h2 id="day-heading" style={{ margin: 0, color: '#1E1A16', fontSize: '17px', fontWeight: 700 }}>{longDay(selectedKey)}</h2>
                                 <span style={{
                                     fontSize: '12px', fontWeight: 700, padding: '3px 10px', borderRadius: '999px',
-                                    background: selectedBlackout ? '#fee2e2' : '#dcfce7', color: selectedBlackout ? '#b91c1c' : '#15803d',
+                                    background: selectedBlackout ? '#F8E6DF' : '#E4E8DA', color: selectedBlackout ? '#9C3424' : '#1F3D2C',
                                 }}>{selectedBlackout ? 'Closed' : 'Open for bookings'}</span>
                             </div>
 
-                            <label htmlFor="closed-reason" style={{ display: 'block', color: '#334155', fontSize: '14px', fontWeight: 600, marginBottom: '6px' }}>
-                                Reason <span style={{ color: '#64748b', fontWeight: 400 }}>(optional, only the office sees it)</span>
+                            <label htmlFor="closed-reason" style={{ display: 'block', color: '#3A332C', fontSize: '14px', fontWeight: 600, marginBottom: '6px' }}>
+                                Reason <span style={{ color: '#5E554A', fontWeight: 400 }}>(optional, only the office sees it)</span>
                             </label>
                             <input
                                 id="closed-reason"
@@ -238,15 +238,15 @@ const ManageAvailability = () => {
                                     if (!selectedBlackout) closeDay();
                                     else if (cleanReason !== savedReason) saveReason();
                                 }}
-                                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '15px', border: '1px solid #cbd5e1', borderRadius: '10px', color: '#1e293b' }}
+                                style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', fontSize: '15px', border: '1px solid #D8CCB6', borderRadius: '10px', color: '#1E1A16' }}
                             />
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '8px 0 16px' }}>
                                 {REASON_PICKS.map((pick) => (
                                     <button key={pick} type="button" onClick={() => setReason(pick)} aria-pressed={cleanReason === pick}
                                         style={{
                                             padding: '5px 10px', fontSize: '13px', borderRadius: '999px', cursor: 'pointer',
-                                            border: `1px solid ${cleanReason === pick ? '#3b82f6' : '#e2e8f0'}`,
-                                            background: cleanReason === pick ? '#eff6ff' : '#fff', color: '#334155',
+                                            border: `1px solid ${cleanReason === pick ? '#1F3D2C' : '#E3D9C6'}`,
+                                            background: cleanReason === pick ? '#ECEEE4' : '#FBF8F2', color: '#3A332C',
                                         }}>{pick}</button>
                                 ))}
                             </div>
@@ -255,43 +255,43 @@ const ManageAvailability = () => {
                                 {selectedBlackout ? (
                                     <>
                                         <button type="button" onClick={saveReason} disabled={busy || cleanReason === savedReason}
-                                            style={{ ...button('#1e293b', '#fff', '#1e293b'), ...(cleanReason === savedReason ? { opacity: 0.4, cursor: 'default' } : {}) }}>
+                                            style={{ ...button('#1E1A16', '#fff', '#1E1A16'), ...(cleanReason === savedReason ? { opacity: 0.4, cursor: 'default' } : {}) }}>
                                             Save reason
                                         </button>
-                                        <button type="button" onClick={reopenDay} disabled={busy} style={button('#fff', '#15803d', '#86efac')}>
+                                        <button type="button" onClick={reopenDay} disabled={busy} style={button('#fff', '#1F3D2C', '#A8B5A0')}>
                                             Open this date again
                                         </button>
                                     </>
                                 ) : (
-                                    <button type="button" onClick={closeDay} disabled={busy} style={button('#ef4444', '#fff', '#ef4444')}>
+                                    <button type="button" onClick={closeDay} disabled={busy} style={button('#9C3424', '#fff', '#9C3424')}>
                                         Close this date
                                     </button>
                                 )}
                             </div>
-                            <p role="status" aria-live="polite" style={{ margin: message ? '12px 0 0' : 0, fontSize: '14px', color: message?.ok ? '#15803d' : '#b91c1c' }}>
+                            <p role="status" aria-live="polite" style={{ margin: message ? '12px 0 0' : 0, fontSize: '14px', color: message?.ok ? '#1F3D2C' : '#9C3424' }}>
                                 {message?.text}
                             </p>
                         </section>
 
-                        <h3 style={{ margin: '0 0 16px 0', color: '#1e293b', fontSize: '16px', fontWeight: '700' }}>Legend</h3>
+                        <h3 style={{ margin: '0 0 16px 0', color: '#1E1A16', fontSize: '16px', fontWeight: '700' }}>Legend</h3>
                         
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#3b82f6' }}></div>
-                                <span style={{ color: '#475569', fontSize: '14px', fontWeight: '500' }}>Current / Selected</span>
+                                <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#1F3D2C' }}></div>
+                                <span style={{ color: '#5E554A', fontSize: '14px', fontWeight: '500' }}>Current / Selected</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#ef4444' }}></div>
-                                <span style={{ color: '#475569', fontSize: '14px', fontWeight: '500' }}>Unavailable / Closed</span>
+                                <div style={{ width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#9C3424' }}></div>
+                                <span style={{ color: '#5E554A', fontSize: '14px', fontWeight: '500' }}>Unavailable / Closed</span>
                             </div>
                         </div>
 
-                        <hr style={{ border: 'none', borderTop: '1px solid #e2e8f0', marginBottom: '24px' }} />
+                        <hr style={{ border: 'none', borderTop: '1px solid #E3D9C6', marginBottom: '24px' }} />
 
-                        <h3 style={{ margin: '0 0 16px 0', color: '#1e293b', fontSize: '16px', fontWeight: '700' }}>Upcoming Closed Dates</h3>
+                        <h3 style={{ margin: '0 0 16px 0', color: '#1E1A16', fontSize: '16px', fontWeight: '700' }}>Upcoming Closed Dates</h3>
                         
                         {blackoutDates.length === 0 ? (
-                            <p style={{ color: '#64748b', fontSize: '14px' }}>No blackout dates set.</p>
+                            <p style={{ color: '#5E554A', fontSize: '14px' }}>No blackout dates set.</p>
                         ) : (
                             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {blackoutDates.filter(b => new Date(b.date) >= new Date(new Date().setHours(0,0,0,0))).slice(0, 10).map(b => (
@@ -301,12 +301,12 @@ const ManageAvailability = () => {
                                             style={{
                                                 width: '100%', textAlign: 'left', display: 'flex', alignItems: 'baseline', gap: '8px', padding: '6px 8px',
                                                 borderRadius: '8px', border: 'none', cursor: 'pointer', font: 'inherit',
-                                                background: b.date === selectedKey ? '#e2e8f0' : 'transparent',
+                                                background: b.date === selectedKey ? '#E3D9C6' : 'transparent',
                                             }}>
-                                            <span aria-hidden="true" style={{ flex: 'none', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#ef4444', transform: 'translateY(-2px)' }}></span>
+                                            <span aria-hidden="true" style={{ flex: 'none', width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#9C3424', transform: 'translateY(-2px)' }}></span>
                                             <span style={{ minWidth: 0 }}>
-                                                <span style={{ color: '#334155', fontSize: '14px', fontWeight: 500 }}>{longDay(b.date)}</span>
-                                                {b.reason && <span style={{ display: 'block', color: '#64748b', fontSize: '13px', overflowWrap: 'anywhere' }}>{b.reason}</span>}
+                                                <span style={{ color: '#3A332C', fontSize: '14px', fontWeight: 500 }}>{longDay(b.date)}</span>
+                                                {b.reason && <span style={{ display: 'block', color: '#5E554A', fontSize: '13px', overflowWrap: 'anywhere' }}>{b.reason}</span>}
                                             </span>
                                         </button>
                                     </li>

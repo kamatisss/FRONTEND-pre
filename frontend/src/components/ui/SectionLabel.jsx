@@ -1,11 +1,9 @@
-import { labelStyle } from './tokens';
-
-// Form/section label — same as Book a Service ("SERVICE TYPE").
+// Form/section label: the shared .ui-label (sentence case, 14px, semibold). `hint` reads as "(optional)"-style text.
 export default function SectionLabel({ children, htmlFor, hint, style }) {
   return (
-    <label htmlFor={htmlFor} style={{ ...labelStyle, ...style }}>
+    <label htmlFor={htmlFor} className="ui-label" style={style}>
       {children}
-      {hint && <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500, color: '#94a3b8' }}> {hint}</span>}
+      {hint && <span className="ui-label-optional"> {hint}</span>}
     </label>
   );
 }

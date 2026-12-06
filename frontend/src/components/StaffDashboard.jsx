@@ -44,12 +44,12 @@ function ToastStack({ toasts, dismiss }) {
       {toasts.map(t => (
         <div
           key={t.id}
-          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold min-w-[260px] max-w-sm border transition-all
-            ${t.type === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200'}`}
+          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-card shadow-lg text-sm font-semibold min-w-[260px] max-w-sm border transition-all
+            ${t.type === 'success' ? 'bg-sage-wash text-accent border-sage-soft' : 'bg-danger-bg text-danger border-danger-border/50'}`}
         >
           {t.type === 'success'
-            ? <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
-            : <AlertTriangle size={16} className="shrink-0 text-red-500" />}
+            ? <CheckCircle2 size={16} className="shrink-0 text-accent" />
+            : <AlertTriangle size={16} className="shrink-0 text-danger" />}
           <span className="flex-1">{t.msg}</span>
           <button onClick={() => dismiss(t.id)} className="shrink-0 opacity-50 hover:opacity-100 cursor-pointer bg-transparent border-none p-0">
             <X size={14} />
@@ -63,39 +63,39 @@ function ToastStack({ toasts, dismiss }) {
 /* ─── Skeleton loader ────────────────────────────────────────────────────── */
 function SkeletonCard() {
   return (
-    <div className="border border-slate-100 rounded-2xl bg-white p-5 shadow-sm animate-pulse">
-      <div className="w-full h-36 bg-slate-100 rounded-xl mb-4" />
-      <div className="h-4 bg-slate-100 rounded w-3/4 mb-2" />
-      <div className="h-3 bg-slate-100 rounded w-1/2 mb-4" />
+    <div className="border border-line rounded-card bg-surface p-5 shadow-sm animate-pulse">
+      <div className="w-full h-36 bg-sunken rounded-card mb-4" />
+      <div className="h-4 bg-sunken rounded w-3/4 mb-2" />
+      <div className="h-3 bg-sunken rounded w-1/2 mb-4" />
       <div className="space-y-2">
-        <div className="h-3 bg-slate-100 rounded" />
-        <div className="h-3 bg-slate-100 rounded" />
-        <div className="h-3 bg-slate-100 rounded w-4/5" />
+        <div className="h-3 bg-sunken rounded" />
+        <div className="h-3 bg-sunken rounded" />
+        <div className="h-3 bg-sunken rounded w-4/5" />
       </div>
-      <div className="mt-5 h-9 bg-slate-100 rounded-xl" />
+      <div className="mt-5 h-9 bg-sunken rounded-card" />
     </div>
   );
 }
 
 /* ─── Status badge ───────────────────────────────────────────────────────── */
 const STATUS_STYLES = {
-  Pending:          'bg-amber-50   text-amber-700   border-amber-200',
-  Preparing:        'bg-blue-50    text-blue-700    border-blue-200',
-  Installing:       'bg-orange-50  text-orange-700  border-orange-200',
-  'For Review':     'bg-violet-50  text-violet-700  border-violet-200',
-  Finished:         'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Paid:            'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Shipped:          'bg-blue-50    text-blue-700    border-blue-200',
-  'Out for Delivery':'bg-sky-50    text-sky-700     border-sky-200',
-  Delivered:        'bg-emerald-50 text-emerald-700 border-emerald-200',
-  Cancelled:        'bg-red-50     text-red-700     border-red-200',
-  Confirmed:        'bg-blue-50    text-blue-700    border-blue-200',
-  'In Progress':    'bg-amber-50   text-amber-700   border-amber-200',
-  'Awaiting Review':'bg-purple-50  text-purple-700  border-purple-200',
+  Pending:          'bg-warning-bg   text-warning   border-warning-border/50',
+  Preparing:        'bg-info-bg    text-info    border-info-border/50',
+  Installing:       'bg-warning-bg  text-warning  border-warning-border/50',
+  'For Review':     'bg-info-bg  text-info  border-info-border/50',
+  Finished:         'bg-sage-wash text-accent border-sage-soft',
+  Paid:            'bg-sage-wash text-accent border-sage-soft',
+  Shipped:          'bg-info-bg    text-info    border-info-border/50',
+  'Out for Delivery':'bg-info-bg    text-info     border-info-border/50',
+  Delivered:        'bg-sage-wash text-accent border-sage-soft',
+  Cancelled:        'bg-danger-bg     text-danger     border-danger-border/50',
+  Confirmed:        'bg-info-bg    text-info    border-info-border/50',
+  'In Progress':    'bg-warning-bg   text-warning   border-warning-border/50',
+  'Awaiting Review':'bg-info-bg  text-info  border-info-border/50',
 };
 
 function Badge({ label }) {
-  const cls = STATUS_STYLES[label] || 'bg-slate-100 text-slate-600 border-slate-200';
+  const cls = STATUS_STYLES[label] || 'bg-sunken text-ink-muted border-line';
   return (
     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold border ${cls}`}>
       {label}
@@ -106,12 +106,12 @@ function Badge({ label }) {
 /* ─── Empty state ────────────────────────────────────────────────────────── */
 function EmptyState({ icon: Icon, title, sub }) {
   return (
-    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center bg-white border border-slate-100 rounded-2xl">
-      <div className="p-4 bg-slate-50 rounded-2xl mb-4">
-        <Icon size={36} className="text-slate-300" strokeWidth={1.5} />
+    <div className="col-span-full flex flex-col items-center justify-center py-20 text-center bg-surface border border-line rounded-card">
+      <div className="p-4 bg-canvas rounded-card mb-4">
+        <Icon size={36} className="text-line-2" strokeWidth={1.5} />
       </div>
-      <p className="text-slate-700 font-semibold text-base">{title}</p>
-      <p className="text-slate-400 text-sm mt-1">{sub}</p>
+      <p className="text-ink-2 font-semibold text-base">{title}</p>
+      <p className="text-ink-subtle text-sm mt-1">{sub}</p>
     </div>
   );
 }
@@ -338,42 +338,36 @@ const StaffDashboard = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-canvas">
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-5 md:py-8">
 
         {/* ── Page Header ── */}
         <div className="flex items-start justify-between mb-6 md:mb-8 gap-4 relative">
           {/* Same header as the owner's Business overview */}
           <div className="min-w-0">
-            <h1 className="m-0 text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight truncate">
+            <h1 className="ui-page-title m-0 truncate">
               {greeting}, {user?.first_name || user?.username || 'Staff'}
             </h1>
-            <p className="m-0 mt-0.5 text-sm text-slate-500 truncate">
-              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700"><Shield size={13} aria-hidden="true" /> Staff Portal</span> · {dateStr}
+            <p className="m-0 mt-0.5 text-sm text-ink-muted truncate">
+              <span className="inline-flex items-center gap-1 font-semibold text-accent"><Shield size={13} aria-hidden="true" /> Staff Portal</span> · {dateStr}
             </p>
           </div>
 
         </div>
 
         {/* ── Tab Navigation Bar (desktop + OFFICE_ADMIN) ── */}
-        <div className="flex items-center gap-1 mb-6 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-sm w-fit max-w-full overflow-x-auto">
+        <div className="ui-tabs mb-6">
           {TABS.map(({ key, label, Icon, badge }) => (
             <button
               key={key}
+              type="button"
               onClick={() => goTab(key)}
-              className={`relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 cursor-pointer border-none shrink-0 whitespace-nowrap
-                ${activeTab === key
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50 bg-transparent'}`}
+              aria-current={activeTab === key ? 'page' : undefined}
+              className={`ui-tab${activeTab === key ? ' is-active' : ''}`}
             >
-              <Icon size={15} />
+              <Icon size={15} aria-hidden="true" />
               <span>{label}</span>
-              {badge != null && (
-                <span className={`inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold
-                  ${activeTab === key ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-700'}`}>
-                  {badge}
-                </span>
-              )}
+              {badge != null && <span className="ui-tab-count">{badge}</span>}
             </button>
           ))}
         </div>
@@ -402,12 +396,12 @@ const StaffDashboard = () => {
               const terrain = design.dimensions?.terrainType || 'flat';
               const isAct = actionLoading === design.id;
               return (
-                <div key={design.id} className="bg-white border border-slate-100 rounded-2xl shadow-sm overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+                <div key={design.id} className="bg-surface border border-line rounded-card shadow-sm overflow-hidden flex flex-col hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
                   {/* Thumbnail */}
-                  <div className="relative w-full h-40 bg-slate-50">
+                  <div className="relative w-full h-40 bg-canvas">
                     {design.original_image_url
                       ? <img src={design.original_image_url} alt={design.name} className="w-full h-full object-cover" />
-                      : <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-300">
+                      : <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-line-2">
                           <FileText size={36} strokeWidth={1} /><span className="text-xs">No reference image</span>
                         </div>
                     }
@@ -415,20 +409,20 @@ const StaffDashboard = () => {
                   </div>
 
                   <div className="p-5 flex flex-col flex-1">
-                    <h3 className="font-bold text-slate-800 truncate mb-0.5">{design.name}</h3>
-                    <p className="text-xs text-slate-400 mb-4">#{design.id} · {new Date(design.updated_at).toLocaleDateString()}</p>
+                    <h3 className="font-bold text-ink truncate mb-0.5">{design.name}</h3>
+                    <p className="text-xs text-ink-subtle mb-4">#{design.id} · {new Date(design.updated_at).toLocaleDateString()}</p>
 
                     <div className="space-y-2 text-sm mb-5">
                       <Row label="Customer"      value={design.customer_name || 'Anonymous'} />
                       <Row label="Lot"           value={`${w}m × ${l}m (${terrain})`} />
-                      <Row label="Estimate"      value={`₱${Number(design.total_cost).toLocaleString()}`} valueClass="font-bold text-emerald-600" />
+                      <Row label="Estimate"      value={`₱${Number(design.total_cost).toLocaleString()}`} valueClass="font-bold text-accent" />
                     </div>
 
                     <div className="flex flex-col gap-2 mt-auto">
                       <button
                         onClick={() => handleViewDesign(design.id)}
                         disabled={isAct}
-                        className="flex items-center justify-center gap-2 w-full py-2.5 bg-slate-900 hover:bg-slate-700 text-white text-sm font-bold rounded-xl transition-colors cursor-pointer border-none disabled:opacity-50"
+                        className="flex items-center justify-center gap-2 w-full py-2.5 bg-ink hover:bg-ink-2 text-white text-sm font-bold rounded-card transition-colors cursor-pointer border-none disabled:opacity-50"
                       >
                         <Eye size={14} /> Review in 3D Studio
                       </button>
@@ -436,14 +430,14 @@ const StaffDashboard = () => {
                         <button
                           onClick={() => updateDesignStatus(design.id, 'approved')}
                           disabled={isAct}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl border border-emerald-200 transition-colors cursor-pointer disabled:opacity-50"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-sage-wash hover:bg-sage-tint text-accent text-xs font-bold rounded-card border border-sage-soft transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <CheckCircle size={13} /> Approve
                         </button>
                         <button
                           onClick={() => updateDesignStatus(design.id, 'rejected')}
                           disabled={isAct}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl border border-red-200 transition-colors cursor-pointer disabled:opacity-50"
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 bg-danger-bg hover:bg-danger-bg text-danger text-xs font-bold rounded-card border border-danger-border/50 transition-colors cursor-pointer disabled:opacity-50"
                         >
                           <XCircle size={13} /> Reject
                         </button>
@@ -507,10 +501,10 @@ const StaffDashboard = () => {
 
 
 /* ─── Inline key-value row helper ──────────────────────────────────────── */
-function Row({ label, value, valueClass = 'font-semibold text-slate-700' }) {
+function Row({ label, value, valueClass = 'font-semibold text-ink-2' }) {
   return (
     <div className="flex justify-between gap-2">
-      <span className="text-slate-400 shrink-0">{label}</span>
+      <span className="text-ink-subtle shrink-0">{label}</span>
       <span className={`truncate max-w-[160px] text-right ${valueClass}`}>{value}</span>
     </div>
   );
@@ -526,23 +520,23 @@ function DesignReviewModal({ design, arMode, setArMode, onClose, toCanvasPlants 
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[24px] border border-slate-200 overflow-hidden w-full shadow-2xl"
+        className="bg-surface rounded-[24px] border border-line overflow-hidden w-full shadow-2xl"
         style={{ maxWidth: '860px' }}
         onClick={e => e.stopPropagation()}
       >
         {/* Modal header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-line">
           <div>
-            <h3 className="font-extrabold text-slate-900 text-lg leading-none mb-1">
+            <h3 className="font-bold text-ink text-lg leading-none mb-1">
               {design.name || 'Unnamed Design'}
             </h3>
-            <p className="text-slate-400 text-xs font-semibold">
+            <p className="text-ink-subtle text-xs font-semibold">
               {arMode ? 'AR Photo Overlay · Read-only Preview' : '3D Garden Layout · Read-only Preview'}
             </p>
           </div>
           <div className="flex items-center gap-3">
             {(design.reference_image_url || design.image_url) && (
-              <div style={{ display: 'inline-flex', background: '#F1F5F9', borderRadius: '8px', padding: '3px', gap: '2px' }}>
+              <div style={{ display: 'inline-flex', background: '#EFE8DA', borderRadius: '8px', padding: '3px', gap: '2px' }}>
                 {[{ key: false, label: '3D View' }, { key: true, label: 'AR Overlay' }].map(({ key, label }) => (
                   <button
                     key={String(key)}
@@ -551,12 +545,12 @@ function DesignReviewModal({ design, arMode, setArMode, onClose, toCanvasPlants 
                     style={{
                       padding: '4px 12px',
                       borderRadius: '6px',
-                      border: arMode === key ? '1.5px solid #10b981' : '1.5px solid transparent',
+                      border: arMode === key ? '1.5px solid #2A4F3A' : '1.5px solid transparent',
                       cursor: 'pointer',
                       fontSize: '0.75rem',
                       fontWeight: 700,
-                      background: arMode === key ? '#10b981' : 'transparent',
-                      color: arMode === key ? '#ffffff' : '#64748B',
+                      background: arMode === key ? '#2A4F3A' : 'transparent',
+                      color: arMode === key ? '#ffffff' : '#5E554A',
                       transition: 'all 0.18s',
                       whiteSpace: 'nowrap',
                     }}
@@ -568,7 +562,7 @@ function DesignReviewModal({ design, arMode, setArMode, onClose, toCanvasPlants 
             )}
             <button
               onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer bg-transparent border-none"
+              className="p-1.5 text-ink-subtle hover:text-ink-2 hover:bg-sunken rounded-control transition-colors cursor-pointer bg-transparent border-none"
             >
               <X size={18} />
             </button>

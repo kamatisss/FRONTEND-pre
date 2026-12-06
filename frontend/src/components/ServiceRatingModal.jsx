@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL as API_ROOT } from '../config';
+import { hex } from './ui/tokens';
 
 // Defaults review a service booking; pass `endpoint` + `payload` (and copy props)
 // to reuse the same modal for other reviews, e.g. delivered shop products.
@@ -59,31 +60,34 @@ export default function ServiceRatingModal({
   return (
     <>
       <style>{`
-        .srm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px}
-        .srm-card{background:#fff;border-radius:20px;padding:32px 28px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,.18);position:relative}
-        .srm-close{position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:#64748b;padding:4px;border-radius:8px;display:flex;align-items:center}
-        .srm-close:hover{background:#f1f5f9;color:#0f172a}
-        .srm-title{font-size:1.25rem;font-weight:800;color:#0f172a;margin:0 0 4px}
-        .srm-sub{font-size:.85rem;color:#64748b;margin:0 0 24px}
-        .srm-stars{display:flex;gap:6px;margin-bottom:20px}
-        .srm-star{background:none;border:none;cursor:pointer;padding:2px;transition:transform .12s}
-        .srm-star:hover{transform:scale(1.15)}
-        .srm-label{font-size:.75rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px}
-        .srm-textarea{width:100%;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;font-size:.9rem;color:#0f172a;resize:vertical;min-height:90px;font-family:inherit;box-sizing:border-box;outline:none;transition:border-color .15s}
-        .srm-textarea:focus{border-color:#10b981}
-        .srm-error{font-size:.8rem;color:#dc2626;margin:8px 0 0;font-weight:600}
-        .srm-submit{margin-top:20px;width:100%;padding:13px;background:#10b981;color:#fff;font-size:.95rem;font-weight:700;border:none;border-radius:12px;cursor:pointer;transition:background .15s}
-        .srm-submit:hover:not(:disabled){background:#059669}
-        .srm-submit:disabled{opacity:.6;cursor:not-allowed}
-        .srm-privacy{margin-top:14px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
-        .srm-privacy-text{font-size:.75rem;color:#64748b;line-height:1.5;margin:0 0 6px}
-        .srm-privacy-check{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:#334155;cursor:pointer}
-        .srm-rating-label{font-size:.85rem;font-weight:600;color:#10b981;margin-left:8px;min-width:80px}
+        .srm-overlay{position:fixed;inset:0;background:var(--color-overlay);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px;animation:ui-fade var(--duration-ui) ease}
+        .srm-card{background:var(--color-surface);border-radius:var(--radius-panel);padding:28px 24px;width:100%;max-width:440px;box-shadow:var(--shadow-overlay);position:relative;font-family:var(--font-ui);color:var(--color-ink);animation:ui-modal-in var(--duration-overlay) var(--ease-ui)}
+        .srm-close{position:absolute;top:12px;right:12px;width:40px;height:40px;background:none;border:none;cursor:pointer;color:var(--color-ink-muted);border-radius:var(--radius-control);display:flex;align-items:center;justify-content:center}
+        .srm-title{font-size:var(--text-title-sm);font-weight:600;color:var(--color-ink);margin:0 0 4px;padding-right:40px}
+        .srm-sub{font-size:var(--text-ui);line-height:1.5;color:var(--color-ink-muted);margin:0 0 20px}
+        .srm-stars{display:flex;gap:4px;margin-bottom:20px;align-items:center}
+        .srm-star{background:none;border:none;cursor:pointer;padding:4px;border-radius:var(--radius-control);transition:transform var(--duration-press) var(--ease-ui)}
+        .srm-star:active{transform:scale(0.92)}
+        @media (hover:hover) and (pointer:fine){.srm-close:hover{background:var(--color-sunken);color:var(--color-ink)}}
+        .srm-close:focus-visible,.srm-star:focus-visible,.srm-submit:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+        .srm-label{font-size:var(--text-ui);font-weight:600;color:var(--color-ink);display:block;margin-bottom:6px}
+        .srm-textarea{width:100%;border:1px solid var(--color-line-input);border-radius:var(--radius-control);padding:10px 12px;font-size:var(--text-body);color:var(--color-ink);background:var(--color-surface);resize:vertical;min-height:90px;font-family:inherit;box-sizing:border-box;transition:border-color var(--duration-ui) ease}
+        .srm-textarea:focus{outline:2px solid var(--color-focus);outline-offset:1px;border-color:var(--color-accent)}
+        .srm-error{font-size:var(--text-ui-sm);color:var(--color-danger);margin:8px 0 0;font-weight:500}
+        .srm-submit{margin-top:20px;width:100%;min-height:48px;background:var(--color-accent);color:var(--color-on-accent);font-size:var(--text-body);font-weight:600;font-family:inherit;border:none;border-radius:var(--radius-control);cursor:pointer;transition:background-color var(--duration-ui) ease,transform var(--duration-press) var(--ease-ui)}
+        .srm-submit:active:not(:disabled){transform:scale(0.97)}
+        @media (hover:hover) and (pointer:fine){.srm-submit:hover:not(:disabled){background:var(--color-accent-hover)}}
+        .srm-submit:disabled{background:var(--color-sunken);color:var(--color-ink-subtle);cursor:not-allowed}
+        .srm-privacy{margin-top:14px;padding:10px 12px;background:var(--color-sunken);border-radius:var(--radius-control)}
+        .srm-privacy-text{font-size:var(--text-ui-sm);color:var(--color-ink-muted);line-height:1.5;margin:0 0 6px}
+        .srm-privacy-check{display:flex;align-items:center;gap:8px;font-size:var(--text-ui-sm);font-weight:500;color:var(--color-ink-2);cursor:pointer}
+        .srm-privacy-check input{width:18px;height:18px;accent-color:var(--color-accent)}
+        .srm-rating-label{font-size:var(--text-ui);font-weight:600;color:var(--color-ink);margin-left:8px;min-width:80px}
       `}</style>
 
       <div className="srm-overlay" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
         <div className="srm-card">
-          <button className="srm-close" onClick={onClose}><X size={18} /></button>
+          <button type="button" className="srm-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
           <p className="srm-title">{title}</p>
           <p className="srm-sub">{subtitle}</p>
 
@@ -96,14 +100,16 @@ export default function ServiceRatingModal({
                     key={n}
                     type="button"
                     className="srm-star"
+                    aria-label={`${n} star${n === 1 ? '' : 's'}`}
+                    aria-pressed={n <= rating}
                     onMouseEnter={() => setHovered(n)}
                     onMouseLeave={() => setHovered(0)}
                     onClick={() => setRating(n)}
                   >
                     <Star
                       size={32}
-                      fill={n <= active ? '#10b981' : 'none'}
-                      color={n <= active ? '#10b981' : '#cbd5e1'}
+                      fill={n <= active ? hex.clay : 'none'}
+                      color={n <= active ? hex.clay : hex.lineInput}
                       strokeWidth={1.5}
                     />
                   </button>

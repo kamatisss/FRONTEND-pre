@@ -31,14 +31,14 @@ export default function InstallOffer({ priceKey, plantsOnlyTotal, fetchEstimate,
   }, [priceKey]);
 
   return (
-    <section className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4" aria-labelledby="install-offer-title">
+    <section className="mt-5 rounded-card border border-sage-soft bg-sage-wash/60 p-4" aria-labelledby="install-offer-title">
       <div className="flex items-start gap-3">
-        <span className="w-9 h-9 rounded-xl bg-white border border-emerald-200 flex items-center justify-center shrink-0">
-          <Hammer size={18} className="text-emerald-700" />
+        <span className="w-9 h-9 rounded-card bg-surface border border-sage-soft flex items-center justify-center shrink-0">
+          <Hammer size={18} className="text-accent" />
         </span>
         <div className="min-w-0">
-          <h4 id="install-offer-title" className="m-0 text-sm font-extrabold text-slate-900">Want our crew to plant it?</h4>
-          <p className="m-0 mt-0.5 text-xs text-slate-600 leading-relaxed">
+          <h4 id="install-offer-title" className="m-0 text-sm font-bold text-ink">Want our crew to plant it?</h4>
+          <p className="m-0 mt-0.5 text-xs text-ink-muted leading-relaxed">
             We check your yard first, adjust the design to it, and you approve the final version before any work starts.
             Our crew then plants it exactly as approved.
           </p>
@@ -50,12 +50,12 @@ export default function InstallOffer({ priceKey, plantsOnlyTotal, fetchEstimate,
           return (
             <button key={scope} type="button" disabled={disabled || price === undefined || price === 'error'}
               onClick={() => onChoose(scope)}
-              className="text-left rounded-xl border border-slate-200 bg-white p-3 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50 disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]">
-              <span className="block text-sm font-bold text-slate-900">{title}</span>
-              <span className="block text-xs text-slate-500">{sub}</span>
-              <span className="block mt-1 text-sm font-extrabold text-emerald-700">
-                {price === undefined ? <span className="inline-flex items-center gap-1 text-slate-400 font-semibold"><Loader size={12} className="animate-spin" /> Pricing…</span>
-                  : price === 'error' ? <span className="text-slate-400 font-semibold">Price not available</span>
+              className="text-left rounded-card border border-line bg-surface p-3 cursor-pointer hover:border-sage hover:bg-sage-wash disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]">
+              <span className="block text-sm font-bold text-ink">{title}</span>
+              <span className="block text-xs text-ink-muted">{sub}</span>
+              <span className="block mt-1 text-sm font-bold text-accent">
+                {price === undefined ? <span className="inline-flex items-center gap-1 text-ink-subtle font-semibold"><Loader size={12} className="animate-spin" /> Pricing…</span>
+                  : price === 'error' ? <span className="text-ink-subtle font-semibold">Price not available</span>
                     : <>about {peso(price)} installed</>}
               </span>
             </button>
@@ -63,7 +63,7 @@ export default function InstallOffer({ priceKey, plantsOnlyTotal, fetchEstimate,
         })}
       </div>
       {plantsOnlyTotal > 0 && (
-        <p className="m-0 mt-2 text-[11px] text-slate-500">Plants only (you plant them): {peso(plantsOnlyTotal)}. You can switch back any time.</p>
+        <p className="m-0 mt-2 text-[11px] text-ink-muted">Plants only (you plant them): {peso(plantsOnlyTotal)}. You can switch back any time.</p>
       )}
     </section>
   );

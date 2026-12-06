@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Wallet, Sprout, Camera, ArrowRight, Box } from 'lucide-react';
+import { Sparkles, Wallet, Sprout, Camera, Box } from 'lucide-react';
 import { PublicHeader } from './ProjectHub';
 import { SiteFooter } from './SiteChrome';
 import GuestAuthModal from './GuestAuthModal';
@@ -23,50 +23,44 @@ export default function AIDesignerGate() {
   const [showAuth, setShowAuth] = useState(false);
 
   return (
-    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="min-h-screen bg-canvas" style={{ fontFamily: 'var(--font-ui)' }}>
       <PublicHeader />
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      <main className="max-w-6xl mx-auto px-5 md:px-6 py-10 md:py-16 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-14 items-center">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-widest uppercase text-emerald-700 bg-white border border-emerald-200 rounded-full px-3 py-1 m-0 mb-4">
-            <Sparkles size={13} /> AI Garden Designer
-          </p>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight m-0 mb-4 leading-tight">
-            Tell us your yard and budget.<br /><span className="text-emerald-600">AI designs the garden.</span>
+          <h1 className="ui-page-title" style={{ fontSize: 'clamp(32px, 4.6vw, 48px)', maxWidth: '16ch' }}>
+            Tell us about your yard and budget. Get three garden layouts back.
           </h1>
-          <p className="text-lg text-slate-500 m-0 mb-8 leading-relaxed max-w-xl">
+          <p className="text-body-lg text-ink-muted m-0 mt-4 mb-8 leading-relaxed max-w-xl">
             The AI Designer is free with a Garden Studio account. Sign in and you'll have three ready-to-build layouts in under a minute.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <ul className="list-none m-0 p-0 mb-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 border-t border-line">
             {POINTS.map(({ Icon, title, text }) => (
-              <div key={title} className="flex gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><Icon size={17} /></div>
+              <li key={title} className="flex gap-3 py-4 border-b border-line">
+                <Icon size={18} aria-hidden="true" className="text-accent shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold text-slate-800 m-0 text-sm">{title}</p>
-                  <p className="text-sm text-slate-500 m-0 leading-snug">{text}</p>
+                  <p className="font-semibold text-ink m-0 text-ui">{title}</p>
+                  <p className="text-ui text-ink-muted m-0 mt-0.5 leading-snug">{text}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={() => setShowAuth(true)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold border-none cursor-pointer shadow-lg shadow-emerald-500/30">
-              Sign in to start, free <ArrowRight size={16} />
+            <button type="button" onClick={() => setShowAuth(true)} className="ui-btn ui-btn-primary ui-btn-lg">
+              Sign in to start, free
             </button>
-            <Link to="/try-studio" className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white border border-slate-300 text-slate-700 font-bold no-underline hover:border-emerald-400">
-              <Box size={16} /> Try the 3D Studio first, no account
+            <Link to="/try-studio" className="ui-btn ui-btn-secondary ui-btn-lg">
+              <Box size={17} aria-hidden="true" /> Try the 3D Studio, no account
             </Link>
           </div>
         </div>
 
-        <div className="relative">
+        <figure className="m-0">
           <img src={aiPreview} alt="An AI-generated garden layout shown in the interactive 3D canvas"
-               className="w-full rounded-3xl border border-slate-200 shadow-xl block" />
-          <span className="absolute -bottom-3 left-6 bg-white border border-slate-200 shadow text-xs font-bold text-slate-600 px-3 py-1.5 rounded-full">
-            A real AI layout in the 3D canvas
-          </span>
-        </div>
+               className="w-full rounded-panel border border-line shadow-float block" />
+          <figcaption className="mt-3 text-ui-sm text-ink-muted">A real AI layout, opened in the 3D canvas.</figcaption>
+        </figure>
       </main>
 
       <SiteFooter />

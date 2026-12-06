@@ -29,15 +29,15 @@ import { layoutSpacing } from '../data/pricing';
 import CornerPins from './PhotoPins';
 const TOOL_BTN = (fg) => ({
   display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 40, padding: '0 12px', borderRadius: 999, border: 'none',
-  background: 'transparent', color: fg, fontSize: 12.5, fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap',
+  background: 'transparent', color: fg, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
 });
 const FIT_WARN = 0.025;   // pins further than this (share of the photo) from a W × L rectangle: say so
 
 // The lot size labels on the dimension lines (same look as the Studio's)
 const LOT_LABEL = {
   position: 'absolute', left: 0, top: 0, visibility: 'hidden', padding: '3px 9px', borderRadius: 999,
-  background: 'rgba(255,255,255,0.92)', color: '#065F46', fontFamily: "'Inter', system-ui, sans-serif",
-  fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', boxShadow: '0 1px 4px rgba(0,0,0,0.18)', userSelect: 'none',
+  background: 'rgba(255,255,255,0.92)', color: '#065F46', fontFamily: 'var(--font-ui)',
+  fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', boxShadow: '0 1px 4px rgba(0,0,0,0.18)', userSelect: 'none',
 };   // m: a photo taken standing in the yard; outside this the pins or width are likely off
 
 // height: canvas height in px. enableZoom / enablePan / autoRotate tune the orbit controls
@@ -85,6 +85,7 @@ export default function ThreeGardenCanvas({
   photoTone = null, preserveDrawingBuffer = false,
   height = 450, enableZoom = true, enablePan = true, autoRotate = false, active = true,
   lite = false, timeOfDay = null, sun = null, allowSpecimen = false,
+  plantRoom = PLANT_ROOM,   // m of plant height the opening view keeps in frame (the landing hero's sample has tall palms)
   editable = false, onPlantsChange, showHeights = editable, growthStage = DEFAULT_GROWTH_STAGE,
   notesByUid = null, onSwapRequest = null, focus = null, previewMoves = null,
   showGrid = false, lotLabels = true, survey = null, photoGround = false, onPhotoGround = null, groundcover = null,
@@ -345,7 +346,7 @@ export default function ThreeGardenCanvas({
 
     // 2. Camera
     const camera = new THREE.PerspectiveCamera(45, width / viewHeight, 0.1, arMode ? 1000 : 2500);   // 3D view: out to the sky dome
-    placeOverview(camera, currentWidth, currentLength, !arMode && lotLabelsRef.current ? DIM_MARGIN : 0);   // the photo overlay replaces this with the photo's camera
+    placeOverview(camera, currentWidth, currentLength, !arMode && lotLabelsRef.current ? DIM_MARGIN : 0, plantRoom);   // the photo overlay replaces this with the photo's camera
 
     // 3. Renderer
     // preserveDrawingBuffer lets callers snapshot the canvas (portfolio 3D renders)
@@ -1202,7 +1203,7 @@ export default function ThreeGardenCanvas({
         <div ref={toolbarRef} role="toolbar" aria-label={`${focusMatch?.name || 'Plant'} actions`}
           style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', pointerEvents: 'auto', display: 'flex', gap: 4,
             padding: 4, borderRadius: 999, background: 'rgba(255,255,255,0.96)', boxShadow: '0 6px 18px rgba(15,23,42,0.22)',
-            border: '1px solid #E2E8F0', fontFamily: "'Inter', system-ui, sans-serif" }}>
+            border: '1px solid #E2E8F0', fontFamily: 'var(--font-ui)' }}>
           {actionsFor(focusMatch, focusSpecimen, focusPlant)}
         </div>
       )}
@@ -1211,7 +1212,7 @@ export default function ThreeGardenCanvas({
 
   const detailsBody = sel && (
     <div role="region" aria-label={`${sel.props.name}: details`}
-      style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: "'Inter', system-ui, sans-serif" }}>
+      style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: 'var(--font-ui)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <PlantHeightCard {...sel.props} panel style={{ flex: 1 }} />
         <button type="button" onClick={letGo} aria-label="Close the plant details (Esc)" title="Close (Esc)"
@@ -1298,7 +1299,7 @@ const PLANT_ROOM = 3;                          // m of plant height to keep in f
 const FRAME_FILL = 0.9;                        // the lot's farthest corner at 90% of the way to the frame edge
 
 // margin: metres past the front and right edges to keep in view too (the dimension lines)
-function placeOverview(camera, w, l, margin = 0) {
+function placeOverview(camera, w, l, margin = 0, room = PLANT_ROOM) {
   const at = (d) => {
     camera.position.set(w / 2, Math.sin(VIEW_ELEVATION) * d, l / 2 + Math.cos(VIEW_ELEVATION) * d);
     camera.lookAt(w / 2, 0, l / 2);
@@ -1306,7 +1307,7 @@ function placeOverview(camera, w, l, margin = 0) {
   };
   camera.updateProjectionMatrix();
   const corners = [];
-  for (const x of [0, w + margin]) for (const z of [0, l + margin]) for (const y of [0, PLANT_ROOM]) corners.push(new THREE.Vector3(x, y, z));
+  for (const x of [0, w + margin]) for (const z of [0, l + margin]) for (const y of [0, room]) corners.push(new THREE.Vector3(x, y, z));
   const reach = (d) => {   // how far towards the frame edge the lot reaches from distance d (1 = the edge)
     at(d);
     return Math.max(...corners.map(c => {
@@ -1318,7 +1319,7 @@ function placeOverview(camera, w, l, margin = 0) {
   // Bracket from well outside the bounding sphere's distance in to where the lot just fills the frame
   const vfov = (camera.fov * Math.PI) / 180;
   const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  let far = (0.5 * Math.hypot(w, l, PLANT_ROOM)) / Math.sin(Math.min(vfov, hfov) / 2);
+  let far = (0.5 * Math.hypot(w, l, room)) / Math.sin(Math.min(vfov, hfov) / 2);
   for (let i = 0; i < 8 && reach(far) > FRAME_FILL; i++) far *= 1.5;   // tall-for-its-size lots need more room
   let near = far * 0.3;
   for (let i = 0; i < 24; i++) {
@@ -1371,7 +1372,7 @@ function drawPill(ctx, at, camera, W, H, text) {
   if (p.z > 1) return;
   const scale = Math.max(1, W / 1000);
   ctx.save();
-  ctx.font = `800 ${Math.round(13 * scale)}px Inter, system-ui, sans-serif`;
+  ctx.font = `700 ${Math.round(13 * scale)}px "Instrument Sans", system-ui, sans-serif`;
   const tw = ctx.measureText(text).width, ph = 22 * scale, pw = tw + 20 * scale;
   const x = Math.min(W - pw - 8, Math.max(8, (p.x + 1) / 2 * W - pw / 2));
   const y = Math.min(H - ph - 8, Math.max(8, (1 - p.y) / 2 * H - ph / 2));

@@ -3,6 +3,7 @@ import { CloudUpload, ChevronDown, AlertTriangle, Trash2, RotateCw, Clock } from
 import { discardAction, retryAction } from './outbox';
 import { useOutbox } from './useOutbox';
 
+import { ask } from '../components/ui/dialogs';
 const time = (iso) => new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
 const when = (iso) => new Date(iso).toLocaleString('en-PH', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const STALE_MS = 24 * 60 * 60 * 1000;
@@ -22,13 +23,13 @@ export default function OutboxBar({ online }) {
   if (!items.length) return null;
   const failed = items.filter((e) => e.state === 'failed');
   const waiting = items.length - failed.length;
-  const tone = failed.length ? 'bg-red-50 border-red-200 text-red-900' : 'bg-amber-50 border-amber-200 text-amber-900';
+  const tone = failed.length ? 'bg-danger-bg border-danger-border/50 text-danger' : 'bg-warning-bg border-warning-border/50 text-warning';
   // Something has waited more than a day: say how to get it out, and what would lose it
   const oldest = items.reduce((min, e) => (!min || e.at < min ? e.at : min), null);
   const stale = oldest && now - new Date(oldest).getTime() > STALE_MS;
 
   return (
-    <section className={`mb-4 rounded-2xl border ${tone}`} aria-label="Waiting to send">
+    <section className={`mb-4 rounded-card border ${tone}`} aria-label="Waiting to send">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
         className="w-full flex items-center gap-3 p-3.5 bg-transparent border-none cursor-pointer text-left text-inherit">
         {failed.length ? <AlertTriangle size={19} className="shrink-0" /> : <CloudUpload size={19} className="shrink-0" />}
@@ -40,7 +41,7 @@ export default function OutboxBar({ online }) {
         <ChevronDown size={18} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {stale && (
-        <div className="mx-3.5 mb-3 rounded-xl bg-white border border-amber-300 p-3 text-sm text-amber-950" role="alert">
+        <div className="mx-3.5 mb-3 rounded-card bg-surface border border-warning-border p-3 text-sm text-warning" role="alert">
           <p className="m-0 font-bold">Waiting since {when(oldest)}.</p>
           <p className="m-0 mt-1">Open the app where there is signal (Wi-Fi works too) so the office gets it. Don&apos;t sign out: unsent work would be deleted from this phone.</p>
           {isIos() && <p className="m-0 mt-1">On iPhone, open the app at least every few days, or the phone may clear what's waiting.</p>}
@@ -49,23 +50,23 @@ export default function OutboxBar({ online }) {
       {open && (
         <ul className="m-0 px-3.5 pb-3.5 list-none flex flex-col gap-2">
           {items.map((e) => (
-            <li key={e.id} className="bg-white rounded-xl border border-slate-200 p-3 text-slate-800">
+            <li key={e.id} className="bg-surface rounded-card border border-line p-3 text-ink">
               <div className="flex items-start gap-2">
-                <Clock size={15} className="shrink-0 mt-0.5 text-slate-400" />
+                <Clock size={15} className="shrink-0 mt-0.5 text-ink-subtle" />
                 <div className="flex-1 min-w-0">
                   <p className="m-0 text-sm font-semibold">{e.label}</p>
-                  <p className="m-0 text-xs text-slate-500">{e.kind === 'photo' ? 'Taken' : 'Tapped'} at {time(e.at)} · {e.state === 'failed' ? 'not accepted' : 'waiting'}</p>
-                  {e.error && <p className="m-0 mt-1 text-xs font-semibold text-red-700">{e.error}</p>}
+                  <p className="m-0 text-xs text-ink-muted">{e.kind === 'photo' ? 'Taken' : 'Tapped'} at {time(e.at)} · {e.state === 'failed' ? 'not accepted' : 'waiting'}</p>
+                  {e.error && <p className="m-0 mt-1 text-xs font-semibold text-danger">{e.error}</p>}
                 </div>
               </div>
               {e.state === 'failed' && (
                 <div className="mt-2 flex gap-2">
                   <button type="button" onClick={() => retryAction(e.id)}
-                    className="min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-700 cursor-pointer inline-flex items-center gap-1.5">
+                    className="min-h-[40px] px-3 rounded-control border border-line-2 bg-surface text-sm font-bold text-ink-2 cursor-pointer inline-flex items-center gap-1.5">
                     <RotateCw size={14} /> Try again
                   </button>
-                  <button type="button" onClick={() => { if (window.confirm(`Discard "${e.label}"? It will not be sent.`)) discardAction(e.id); }}
-                    className="min-h-[40px] px-3 rounded-lg border border-red-200 bg-white text-sm font-bold text-red-700 cursor-pointer inline-flex items-center gap-1.5">
+                  <button type="button" onClick={async () => { if (await ask({ title: `Discard "${e.label}"?`, text: 'It will not be sent to the office.', confirmLabel: 'Discard' })) discardAction(e.id); }}
+                    className="min-h-[40px] px-3 rounded-control border border-danger-border/50 bg-surface text-sm font-bold text-danger cursor-pointer inline-flex items-center gap-1.5">
                     <Trash2 size={14} /> Discard
                   </button>
                 </div>

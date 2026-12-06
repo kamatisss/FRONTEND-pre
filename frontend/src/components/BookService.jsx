@@ -13,6 +13,7 @@ import SavePhoneToggle from './ui/SavePhoneToggle';
 import { normalizePhMobile } from '../services/checkout';
 import { useBusiness } from '../services/business';
 import { earliestBookingDate, leadTimeHint } from '../data/bookingDates';
+import { takePendingBooking } from '../data/pendingBooking';
 const BookService = () => {
     const { authTokens, applyTokens } = useAuth();
     const me = useMe();   // My account: the saved mobile number fills the contact number
@@ -48,29 +49,26 @@ const BookService = () => {
 
     // Load pending booking context on mount
     useEffect(() => {
-        const contextStr = localStorage.getItem('pending_booking_context');
-        if (contextStr) {
+        const context = takePendingBooking();
+        if (context) {
             try {
-                const context = JSON.parse(contextStr);
-                if (context) {
-                    if (context.budget) setBudget(context.budget);
-                    if (context.lotWidth) setLotWidth(context.lotWidth);
-                    if (context.lotLength) setLotLength(context.lotLength);
-                    if (context.selectedProfile || context.designName) {
-                        setDesignProfile(context.selectedProfile || context.designName);
-                    }
-                    if (context.estimatedPricing || context.totalCost) {
-                        setEstimatedPricing(context.estimatedPricing || context.totalCost);
-                    }
-                    if (context.imagePreview) {
-                        setPreviewImage(context.imagePreview);
-                    }
-                    // "Book a similar project" from the Project Hub sets serviceType + notes
-                    setServiceType(context.serviceType || 'consultation');
-                    if (context.notes) setNotes(context.notes);
+                if (context.budget) setBudget(context.budget);
+                if (context.lotWidth) setLotWidth(context.lotWidth);
+                if (context.lotLength) setLotLength(context.lotLength);
+                if (context.selectedProfile || context.designName) {
+                    setDesignProfile(context.selectedProfile || context.designName);
                 }
+                if (context.estimatedPricing || context.totalCost) {
+                    setEstimatedPricing(context.estimatedPricing || context.totalCost);
+                }
+                if (context.imagePreview) {
+                    setPreviewImage(context.imagePreview);
+                }
+                // "Book a similar project" from the Project Hub sets serviceType + notes
+                setServiceType(context.serviceType || 'consultation');
+                if (context.notes) setNotes(context.notes);
             } catch (e) {
-                console.error("Error parsing pending_booking_context:", e);
+                console.error("Error reading the saved booking:", e);
             }
         }
     }, []);
@@ -209,46 +207,47 @@ const BookService = () => {
     const styles = {
         page: {
             minHeight: '100vh',
-            background: '#F3F4F6',
+            background: '#F5EFE3',
             display: 'flex',
             alignItems: 'flex-start',
             justifyContent: 'center',
             padding: 'clamp(1rem, 4vw, 6rem) clamp(0px, 3vw - 8px, 2rem) 5rem',
-            fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+            fontFamily: 'var(--font-ui)',
             boxSizing: 'border-box',
             overflowY: 'auto',
         },
         card: {
             width: '100%',
             maxWidth: '960px',
-            background: '#ffffff',
-            borderRadius: '16px',
-            boxShadow: '0 4px 24px rgba(0,0,0,0.08)',
+            background: '#FBF8F2',
+            borderRadius: '14px',
+            border: '1px solid #E3D9C6',
+            boxShadow: '0 1px 2px rgba(30,26,22,0.05), 0 12px 32px -20px rgba(30,26,22,0.25)',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'row',
             alignItems: 'stretch',
         },
         leftCol: {
-            width: '55%',
-            padding: 'clamp(1.25rem, 5vw, 3rem) clamp(1.25rem, 5vw, 3rem) 80px',
+            width: '58%',
+            padding: 'clamp(1.25rem, 5vw, 3rem) clamp(1.25rem, 5vw, 3rem) 48px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
+            justifyContent: 'flex-start',
         },
         rightCol: {
-            width: '45%',
-            background: '#F0FDF4',
+            width: '42%',
+            background: '#EFE8DA',
             padding: 'clamp(1.25rem, 5vw, 3rem)',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'center',
-            borderLeft: '1px solid #DCFCE7',
+            justifyContent: 'flex-start',
+            borderLeft: '1px solid #E3D9C6',
         },
         heading: {
             fontSize: '1.75rem',
-            fontWeight: 900,
-            color: '#0f172a',
+            fontWeight: 700,
+            color: '#1E1A16',
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
@@ -256,29 +255,29 @@ const BookService = () => {
             letterSpacing: '-0.02em',
         },
         subtitle: {
-            fontSize: '1rem',
-            color: '#6b7280',
-            fontWeight: 500,
-            marginBottom: '2rem',
+            fontSize: '0.9375rem',
+            lineHeight: 1.5,
+            color: '#5E554A',
+            fontWeight: 400,
+            margin: '8px 0 2rem',
         },
         label: {
             display: 'block',
-            fontSize: '0.8rem',
-            fontWeight: 700,
-            color: '#334155',
-            marginBottom: '8px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.03em',
+            fontSize: '0.875rem',
+            fontWeight: 600,
+            color: '#1E1A16',
+            marginBottom: '6px',
         },
         inputBase: {
             width: '100%',
-            padding: '12px 16px',
-            borderRadius: '10px',
-            border: '1px solid #e2e8f0',
-            background: '#f8fafc',
-            color: '#334155',
-            fontSize: '0.95rem',
-            fontWeight: 500,
+            minHeight: '44px',
+            padding: '10px 12px',
+            borderRadius: '6px',
+            border: '1px solid #8A7F6E',
+            background: '#FBF8F2',
+            color: '#1E1A16',
+            fontSize: '0.9375rem',
+            fontWeight: 400,
             outline: 'none',
             boxSizing: 'border-box',
             transition: 'border-color 0.2s, box-shadow 0.2s',
@@ -292,7 +291,7 @@ const BookService = () => {
             top: '50%',
             transform: 'translateY(-50%)',
             pointerEvents: 'none',
-            color: '#94a3b8',
+            color: '#6B6155',
         },
         formGroup: {
             marginBottom: '1.5rem',
@@ -306,29 +305,29 @@ const BookService = () => {
         },
         button: {
             width: '100%',
-            padding: '16px',
-            background: '#10b981',
-            color: '#fff',
+            minHeight: '52px',
+            padding: '0 16px',
+            background: '#1F3D2C',
+            color: '#FBF8F2',
             border: 'none',
-            borderRadius: '12px',
-            fontSize: '1rem',
-            fontWeight: 700,
+            borderRadius: '6px',
+            fontSize: '0.9375rem',
+            fontWeight: 600,
             cursor: 'pointer',
-            marginTop: '2rem',
-            marginBottom: '1rem',
-            boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
+            marginTop: '1.5rem',
+            marginBottom: '0.5rem',
             transition: 'background 0.2s, transform 0.15s',
         },
         buttonDisabled: {
-            background: '#86efac',
+            background: '#EFE8DA',
+            color: '#6B6155',
             cursor: 'not-allowed',
         },
         rightHeading: {
-            fontSize: '1.4rem',
-            fontWeight: 700,
-            color: '#14532d',
-            marginBottom: '2rem',
-            letterSpacing: '-0.01em',
+            fontSize: '1.125rem',
+            fontWeight: 600,
+            color: '#1E1A16',
+            margin: '0 0 1.5rem',
         },
         stepRow: {
             display: 'flex',
@@ -337,26 +336,25 @@ const BookService = () => {
         },
         stepIcon: {
             flexShrink: 0,
-            width: '48px',
-            height: '48px',
+            width: '36px',
+            height: '36px',
             borderRadius: '50%',
-            background: '#DCFCE7',
-            border: '3px solid #ffffff',
+            background: '#FBF8F2',
+            border: '1px solid #D8CCB6',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#16a34a',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+            color: '#1F3D2C',
         },
         stepTitle: {
-            fontWeight: 700,
-            color: '#14532d',
-            fontSize: '1.05rem',
-            marginBottom: '4px',
+            fontWeight: 600,
+            color: '#1E1A16',
+            fontSize: '0.9375rem',
+            marginBottom: '2px',
         },
         stepDesc: {
-            color: 'rgba(22,101,52,0.75)',
-            fontSize: '0.85rem',
+            color: '#5E554A',
+            fontSize: '0.875rem',
             lineHeight: 1.5,
         },
         alertSuccess: {
@@ -366,9 +364,9 @@ const BookService = () => {
             display: 'flex',
             alignItems: 'flex-start',
             gap: '10px',
-            background: '#F0FDF4',
-            border: '1px solid #BBF7D0',
-            color: '#166534',
+            background: '#ECEEE4',
+            border: '1px solid #C9D0BE',
+            color: '#16301F',
             fontSize: '0.88rem',
             fontWeight: 500,
         },
@@ -379,9 +377,9 @@ const BookService = () => {
             display: 'flex',
             alignItems: 'flex-start',
             gap: '10px',
-            background: '#FEF2F2',
-            border: '1px solid #FECACA',
-            color: '#991B1B',
+            background: '#F8E6DF',
+            border: '1px solid #EBC9BC',
+            color: '#7E2A1D',
             fontSize: '0.88rem',
             fontWeight: 500,
         },
@@ -395,10 +393,7 @@ const BookService = () => {
 
                 {/* Left Column: The Form */}
                 <div style={styles.leftCol}>
-                    <h2 style={styles.heading}>
-                        <CalendarPlus style={{ color: '#10b981' }} size={30} />
-                        Book a Service
-                    </h2>
+                    <h1 className="ui-page-title">Book a service</h1>
                     <p style={styles.subtitle}>
                         Select a date, service type, and let us know how we can help.
                     </p>
@@ -416,9 +411,10 @@ const BookService = () => {
                     <form onSubmit={handleSubmit}>
                         {/* Service Type */}
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Service Type</label>
+                            <label style={styles.label}>Service type</label>
                             <div style={styles.selectWrap}>
                                 <select
+                                    aria-label="Service type"
                                     value={serviceType}
                                     onChange={(e) => setServiceType(e.target.value)}
                                     style={{ ...styles.inputBase, appearance: 'none', cursor: 'pointer', paddingRight: '40px' }}
@@ -432,6 +428,123 @@ const BookService = () => {
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                                 </div>
                             </div>
+                        </div>
+
+                        {/* Service address: town & barangay in Quezon, street, landmark, and a pin our crew navigates
+                            to (and checks in at) */}
+                        <div style={styles.formGroup}>
+                            <label style={styles.label}>Service address</label>
+                            <AddressPicker value={siteAddress} onChange={setSiteAddress} signedIn />
+                        </div>
+
+                        {/* Scheduled Date + Preferred Time (Side by Side) */}
+                        <div style={{ ...styles.formGroup, ...styles.twoColRow }}>
+                            <div style={styles.halfCol}>
+                                <label style={styles.label}>Preferred date</label>
+                                <div className="custom-datepicker-wrapper" style={{ position: 'relative' }}>
+                                    <DatePicker
+                                        selected={selectedDate}
+                                        onChange={(date) => setSelectedDate(date)}
+                                        excludeDates={blackoutDates}
+                                        minDate={earliestDate}
+                                        placeholderText="Select a date"
+                                        className="book-date-input"
+                                        ariaDescribedBy="bookservice-lead-hint"
+                                    />
+                                    <div style={styles.selectArrow}>
+                                        <CalendarPlus size={18} />
+                                    </div>
+                                </div>
+                                {leadTimeHint(minLeadDays) && (
+                                    <span id="bookservice-lead-hint" style={{ display: 'block', marginTop: 6, fontSize: 12, color: '#5E554A' }}>{leadTimeHint(minLeadDays)}</span>
+                                )}
+                                <style>{`
+                                    .custom-datepicker-wrapper .react-datepicker-wrapper {
+                                        width: 100%;
+                                    }
+                                    .book-date-input {
+                                        width: 100%;
+                                        padding: 12px 40px 12px 16px;
+                                        border-radius: 10px;
+                                        border: 1px solid #E3D9C6;
+                                        background: #F5EFE3;
+                                        color: #3A332C;
+                                        font-size: 0.95rem;
+                                        font-weight: 500;
+                                        outline: none;
+                                        box-sizing: border-box;
+                                        cursor: pointer;
+                                        transition: border-color 0.2s, box-shadow 0.2s;
+                                    }
+                                    .book-date-input:focus {
+                                        border-color: #2A4F3A;
+                                        box-shadow: 0 0 0 3px rgba(31,61,44,0.15);
+                                    }
+                                    .book-date-input::placeholder {
+                                        color: #6B6155;
+                                    }
+                                    .react-datepicker {
+                                        font-family: inherit;
+                                        border: 1px solid #E3D9C6;
+                                        border-radius: 12px;
+                                        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+                                        padding: 8px;
+                                    }
+                                    .react-datepicker__header {
+                                        background-color: white;
+                                        border-bottom: 1px solid #EFE8DA;
+                                    }
+                                    .react-datepicker__day--selected,
+                                    .react-datepicker__day--keyboard-selected {
+                                        background-color: #2A4F3A !important;
+                                        color: white !important;
+                                        border-radius: 8px;
+                                    }
+                                    .react-datepicker__day:hover {
+                                        border-radius: 8px;
+                                        background-color: #E4E8DA;
+                                    }
+                                    .react-datepicker__day--excluded {
+                                        color: #D8CCB6 !important;
+                                        text-decoration: line-through;
+                                    }
+                                    @keyframes spin {
+                                        from { transform: rotate(0deg); }
+                                        to { transform: rotate(360deg); }
+                                    }
+                                `}</style>
+                            </div>
+                            <div style={styles.halfCol}>
+                                <label style={styles.label}>Preferred time</label>
+                                <div style={styles.selectWrap}>
+                                    <select aria-label="Preferred time"
+                                        value={preferredTime}
+                                        onChange={(e) => setPreferredTime(e.target.value)}
+                                        style={{ ...styles.inputBase, appearance: 'none', cursor: 'pointer', paddingRight: '40px' }}
+                                    >
+                                        <option value="anytime">Anytime</option>
+                                        <option value="morning">Morning (8AM – 12PM)</option>
+                                        <option value="afternoon">Afternoon (1PM – 5PM)</option>
+                                    </select>
+                                    <div style={styles.selectArrow}>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Contact Number */}
+                        <div style={styles.formGroup}>
+                            <label style={styles.label}>Contact number</label>
+                            <input
+                                type="tel"
+                                value={contactValue}
+                                onChange={(e) => setContactNumber(e.target.value)}
+                                placeholder="e.g. 09171234567"
+                                style={styles.inputBase}
+                            />
+                            {contactInvalid && <span style={{ fontSize: 11, color: '#9C3424', fontWeight: 600 }}>Enter a PH mobile number, e.g. 09171234567.</span>}
+                            <SavePhoneToggle me={me} phone={contactValue} checked={savePhoneOn} onChange={setSavePhone} id="bookservice-save-phone" />
                         </div>
 
                         {/* Budget (₱) */}
@@ -449,7 +562,7 @@ const BookService = () => {
                         {/* Dimensions (Lot Width x Lot Length in meters) */}
                         <div style={{ ...styles.formGroup, ...styles.twoColRow }}>
                             <div style={styles.halfCol}>
-                                <label style={styles.label}>Lot Width (m)</label>
+                                <label style={styles.label}>Lot width (m)</label>
                                 <input
                                     type="number"
                                     value={lotWidth}
@@ -459,7 +572,7 @@ const BookService = () => {
                                 />
                             </div>
                             <div style={styles.halfCol}>
-                                <label style={styles.label}>Lot Length (m)</label>
+                                <label style={styles.label}>Lot length (m)</label>
                                 <input
                                     type="number"
                                     value={lotLength}
@@ -470,126 +583,9 @@ const BookService = () => {
                             </div>
                         </div>
 
-                        {/* Contact Number */}
-                        <div style={styles.formGroup}>
-                            <label style={styles.label}>Contact Number</label>
-                            <input
-                                type="tel"
-                                value={contactValue}
-                                onChange={(e) => setContactNumber(e.target.value)}
-                                placeholder="e.g. 09171234567"
-                                style={styles.inputBase}
-                            />
-                            {contactInvalid && <span style={{ fontSize: 11, color: '#dc2626', fontWeight: 600 }}>Enter a PH mobile number, e.g. 09171234567.</span>}
-                            <SavePhoneToggle me={me} phone={contactValue} checked={savePhoneOn} onChange={setSavePhone} id="bookservice-save-phone" />
-                        </div>
-
-                        {/* Scheduled Date + Preferred Time (Side by Side) */}
-                        <div style={{ ...styles.formGroup, ...styles.twoColRow }}>
-                            <div style={styles.halfCol}>
-                                <label style={styles.label}>Scheduled Date</label>
-                                <div className="custom-datepicker-wrapper" style={{ position: 'relative' }}>
-                                    <DatePicker
-                                        selected={selectedDate}
-                                        onChange={(date) => setSelectedDate(date)}
-                                        excludeDates={blackoutDates}
-                                        minDate={earliestDate}
-                                        placeholderText="Select a date"
-                                        className="book-date-input"
-                                        ariaDescribedBy="bookservice-lead-hint"
-                                    />
-                                    <div style={styles.selectArrow}>
-                                        <CalendarPlus size={18} />
-                                    </div>
-                                </div>
-                                {leadTimeHint(minLeadDays) && (
-                                    <span id="bookservice-lead-hint" style={{ display: 'block', marginTop: 6, fontSize: 12, color: '#64748b' }}>{leadTimeHint(minLeadDays)}</span>
-                                )}
-                                <style>{`
-                                    .custom-datepicker-wrapper .react-datepicker-wrapper {
-                                        width: 100%;
-                                    }
-                                    .book-date-input {
-                                        width: 100%;
-                                        padding: 12px 40px 12px 16px;
-                                        border-radius: 10px;
-                                        border: 1px solid #e2e8f0;
-                                        background: #f8fafc;
-                                        color: #334155;
-                                        font-size: 0.95rem;
-                                        font-weight: 500;
-                                        outline: none;
-                                        box-sizing: border-box;
-                                        cursor: pointer;
-                                        transition: border-color 0.2s, box-shadow 0.2s;
-                                    }
-                                    .book-date-input:focus {
-                                        border-color: #10b981;
-                                        box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
-                                    }
-                                    .book-date-input::placeholder {
-                                        color: #94a3b8;
-                                    }
-                                    .react-datepicker {
-                                        font-family: inherit;
-                                        border: 1px solid #e2e8f0;
-                                        border-radius: 12px;
-                                        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-                                        padding: 8px;
-                                    }
-                                    .react-datepicker__header {
-                                        background-color: white;
-                                        border-bottom: 1px solid #f1f5f9;
-                                    }
-                                    .react-datepicker__day--selected,
-                                    .react-datepicker__day--keyboard-selected {
-                                        background-color: #10b981 !important;
-                                        color: white !important;
-                                        border-radius: 8px;
-                                    }
-                                    .react-datepicker__day:hover {
-                                        border-radius: 8px;
-                                        background-color: #d1fae5;
-                                    }
-                                    .react-datepicker__day--excluded {
-                                        color: #cbd5e1 !important;
-                                        text-decoration: line-through;
-                                    }
-                                    @keyframes spin {
-                                        from { transform: rotate(0deg); }
-                                        to { transform: rotate(360deg); }
-                                    }
-                                `}</style>
-                            </div>
-                            <div style={styles.halfCol}>
-                                <label style={styles.label}>Preferred Time</label>
-                                <div style={styles.selectWrap}>
-                                    <select
-                                        value={preferredTime}
-                                        onChange={(e) => setPreferredTime(e.target.value)}
-                                        style={{ ...styles.inputBase, appearance: 'none', cursor: 'pointer', paddingRight: '40px' }}
-                                    >
-                                        <option value="anytime">Anytime</option>
-                                        <option value="morning">Morning (8AM – 12PM)</option>
-                                        <option value="afternoon">Afternoon (1PM – 5PM)</option>
-                                    </select>
-                                    <div style={styles.selectArrow}>
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Service address: town & barangay in Quezon, street, landmark, and a pin our crew navigates
-                            to (and checks in at) */}
-                        <div style={styles.formGroup}>
-                            <label style={styles.label}>Service Address</label>
-                            <AddressPicker value={siteAddress} onChange={setSiteAddress} signedIn />
-                        </div>
-
                         {/* Notes */}
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Project Details / Notes</label>
+                            <label style={styles.label}>Project details or notes</label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
@@ -601,7 +597,7 @@ const BookService = () => {
 
                         {/* Attach a Saved 3D Design (Optional) */}
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Attach a Saved 3D Design (Optional)</label>
+                            <label style={styles.label}>Attach a saved 3D design (optional)</label>
 
                             {/* Confirmation badge — shown when navigated from AI Designer or loaded from context */}
                             {(incomingDesign.designName || designProfile) && (
@@ -610,24 +606,24 @@ const BookService = () => {
                                     alignItems: 'center',
                                     gap: '16px',
                                     padding: '14px 18px',
-                                    background: '#F0FDF4',
-                                    border: '1.5px solid #BBF7D0',
+                                    background: '#ECEEE4',
+                                    border: '1.5px solid #C9D0BE',
                                     borderRadius: '12px',
                                     marginBottom: '14px',
                                 }}>
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                                            <Sparkles size={15} color="#10b981" style={{ flexShrink: 0 }} />
-                                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                                            <Sparkles size={15} color="#2A4F3A" style={{ flexShrink: 0 }} />
+                                            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#16301F', letterSpacing: '0.06em' }}>
                                                 Pre-filled from AI Designer
                                             </div>
                                         </div>
-                                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#14532d', marginBottom: '4px' }}>
+                                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#16301F', marginBottom: '4px' }}>
                                             {incomingDesign.designName || designProfile}
                                         </div>
                                         {(incomingDesign.totalCost != null || estimatedPricing) && (
-                                            <div style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 600 }}>
-                                                Estimated Pricing: <span style={{ color: '#10b981' }}>₱{Number(incomingDesign.totalCost || estimatedPricing).toLocaleString()}</span>
+                                            <div style={{ fontSize: '0.85rem', color: '#5E554A', fontWeight: 600 }}>
+                                                Estimated Pricing: <span style={{ color: '#2A4F3A' }}>₱{Number(incomingDesign.totalCost || estimatedPricing).toLocaleString()}</span>
                                             </div>
                                         )}
                                     </div>
@@ -640,7 +636,7 @@ const BookService = () => {
                                                     maxWidth: '120px',
                                                     height: 'auto',
                                                     borderRadius: '8px',
-                                                    border: '1.5px solid #BBF7D0',
+                                                    border: '1.5px solid #C9D0BE',
                                                     boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
                                                     display: 'block'
                                                 }}
@@ -648,7 +644,7 @@ const BookService = () => {
                                         </div>
                                     )}
                                     {(selectedDesignId || designProfile) && (
-                                        <CheckCircle2 size={20} color="#10b981" style={{ flexShrink: 0 }} />
+                                        <CheckCircle2 size={20} color="#2A4F3A" style={{ flexShrink: 0 }} />
                                     )}
                                 </div>
                             )}
@@ -656,11 +652,12 @@ const BookService = () => {
                             {designs.length > 0 ? (
                                 <div style={styles.selectWrap}>
                                     <select
+                                        aria-label="Saved 3D design"
                                         value={selectedDesignId}
                                         onChange={(e) => setSelectedDesignId(e.target.value)}
                                         style={{ ...styles.inputBase, appearance: 'none', cursor: 'pointer', paddingRight: '40px' }}
                                     >
-                                        <option value="">-- Select a saved design --</option>
+                                        <option value="">Choose a saved design</option>
                                         {designs.map((design) => (
                                             <option key={design.id} value={design.id}>
                                                 {design.name || `Design #${design.id}`}
@@ -672,8 +669,8 @@ const BookService = () => {
                                     </div>
                                 </div>
                             ) : (
-                                <p style={{ fontSize: '0.85rem', color: '#6b7280', margin: 0, padding: '12px 16px', background: '#f8fafc', borderRadius: '10px', border: '1px solid #e2e8f0', lineHeight: 1.5 }}>
-                                    No saved designs found. You can create one in the <a href="/studio" style={{ color: '#10b981', fontWeight: 600, textDecoration: 'none' }}>My 3D Studio</a> link above before booking.
+                                <p style={{ fontSize: '0.85rem', color: '#5E554A', margin: 0, padding: '12px 16px', background: '#F5EFE3', borderRadius: '10px', border: '1px solid #E3D9C6', lineHeight: 1.5 }}>
+                                    No saved designs found. You can create one in the <a href="/studio" style={{ color: '#2A4F3A', fontWeight: 600, textDecoration: 'none' }}>My 3D Studio</a> link above before booking.
                                 </p>
                             )}
                         </div>
@@ -686,24 +683,24 @@ const BookService = () => {
                                 ...styles.button,
                                 ...(loading ? styles.buttonDisabled : {}),
                             }}
-                            onMouseEnter={(e) => { if (!loading) e.currentTarget.style.background = '#059669'; }}
-                            onMouseLeave={(e) => { if (!loading) e.currentTarget.style.background = '#10b981'; }}
+                            onMouseEnter={(e) => { if (!loading) e.currentTarget.style.background = '#2A4F3A'; }}
+                            onMouseLeave={(e) => { if (!loading) e.currentTarget.style.background = '#1F3D2C'; }}
                         >
-                            {loading ? 'Submitting...' : 'Confirm Booking'}
+                            {loading ? 'Sending your request…' : 'Request this booking'}
                         </button>
                     </form>
                 </div>
 
                 {/* Right Column: What to Expect */}
                 <div style={styles.rightCol}>
-                    <h3 style={styles.rightHeading}>What Happens Next?</h3>
+                    <h3 style={styles.rightHeading}>What happens next</h3>
 
                     <div style={styles.stepRow}>
                         <div style={styles.stepIcon}>
                             <CheckCircle2 size={20} strokeWidth={2.5} />
                         </div>
                         <div>
-                            <div style={styles.stepTitle}>1. Request Submitted</div>
+                            <div style={styles.stepTitle}>1. Request sent</div>
                             <div style={styles.stepDesc}>
                                 Your booking details are securely sent to our management team for initial review.
                             </div>
@@ -715,7 +712,7 @@ const BookService = () => {
                             <Clock size={20} strokeWidth={2.5} />
                         </div>
                         <div>
-                            <div style={styles.stepTitle}>2. Expert Review</div>
+                            <div style={styles.stepTitle}>2. We review it</div>
                             <div style={styles.stepDesc}>
                                 Our gardening experts will review your timeline and assess resource availability.
                             </div>
@@ -727,7 +724,7 @@ const BookService = () => {
                             <CalendarCheck size={20} strokeWidth={2.5} />
                         </div>
                         <div>
-                            <div style={styles.stepTitle}>3. Booking Confirmed</div>
+                            <div style={styles.stepTitle}>3. Booking confirmed</div>
                             <div style={styles.stepDesc}>
                                 You'll receive an email confirmation with full details of your upcoming service.
                             </div>

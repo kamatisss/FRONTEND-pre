@@ -9,11 +9,11 @@ import {
 export const customerLinks = [
   { to: '/user-dashboard', label: 'Dashboard', icon: LayoutDashboard, primary: true },
   { to: '/ai-designer', label: 'Design with AI', icon: Sparkles, primary: true },
-  { to: '/studio', label: 'My 3D Studio', icon: Home },
+  { to: '/studio', label: 'My 3D studio', icon: Home },
   { to: '/shop', label: 'Shop', icon: ShoppingBag, primary: true },
-  { to: '/book-service', label: 'Book a Service', icon: CalendarPlus },
-  { to: '/my-bookings', label: 'My Bookings', icon: Calendar, primary: true },
-  { to: '/my-orders', label: 'Order History', icon: Archive, primary: true },
+  { to: '/book-service', label: 'Book a service', icon: CalendarPlus },
+  { to: '/my-bookings', label: 'My bookings', icon: Calendar, primary: true },
+  { to: '/my-orders', label: 'Order history', icon: Archive, primary: true },
   { to: '/account', label: 'My account', icon: UserRound },
 ];
 

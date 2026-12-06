@@ -1,18 +1,48 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Box, Camera, MapPin, Clock, BadgeCheck } from 'lucide-react';
-import SectionEyebrow from './SectionEyebrow';
 import { getProjectShowcase } from '../services/api';
+import { prefetchStudio } from '../services/prefetch';
 import { CompareSlider } from './ProjectHub';
 
 /* Landing page proof: real finished projects, Before ↔ After and 3D design ↔ Built.
    Only real, published, customer-approved photos (the API applies the same privacy rules
-   as the project page). Renders nothing until such a project exists. */
+   as the project page). Renders nothing until such a project exists.
+   A dark forest band, so the photographs carry the colour: the slider is wide on the right,
+   the project's story and the project switcher sit in a narrow column on the left. */
 
 const MODES = {
-  before: { label: 'Before → After', Icon: Camera, left: 'before_url', leftLabel: 'Before', note: 'The same yard, before our crew started and after they finished.' },
-  design: { label: '3D design → Built', Icon: Box, left: 'render_url', leftLabel: '3D design', note: 'The design the homeowner approved in our 3D Studio, and the garden we built from it.' },
+  design: { label: '3D design and built', left: 'render_url', leftLabel: '3D design', note: 'The design the homeowner approved in our 3D Studio, and the garden we built from it.' },
+  before: { label: 'Before and after', left: 'before_url', leftLabel: 'Before', note: 'The same yard, before our crew started and after they finished.' },
 };
+
+const CSS = `
+  .ps { background: var(--gs-forest-deep); color: var(--gs-sand); padding: clamp(80px, 11vw, 144px) 0; }
+  .ps-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(40px, 6vw, 96px); align-items: start; }
+  .ps h2 { margin: 0; font-family: var(--gs-font-display); font-weight: 380; font-size: var(--gs-text-h2); line-height: 1.08;
+    letter-spacing: -0.015em; font-variation-settings: 'opsz' 96, 'SOFT' 30; text-wrap: balance; max-width: 14ch; }
+  .ps-list { list-style: none; margin: clamp(28px, 4vw, 40px) 0 0; padding: 0; border-bottom: 1px solid rgba(245,239,227,0.16); }
+  .ps-list li { border-top: 1px solid rgba(245,239,227,0.16); }
+  .ps-list button { width: 100%; padding: 16px 0; background: none; border: none; color: var(--gs-sage); font: inherit; text-align: left; cursor: pointer;
+    transition: color var(--gs-dur-ui) ease; }
+  .ps-list button[aria-pressed="true"] { color: var(--gs-sand); }
+  .ps-list .t { display: block; font-family: var(--gs-font-display); font-size: 21px; font-weight: 400; line-height: 1.25; }
+  .ps-list .s { display: block; margin-top: 2px; font-size: var(--gs-text-xs); }
+  @media (hover: hover) and (pointer: fine) { .ps-list button:hover { color: var(--gs-sand); } }
+  .ps-facts { margin: 20px 0 0; font-size: var(--gs-text-sm); line-height: 1.6; color: var(--gs-sage); }
+  .ps-facts b { display: block; color: var(--gs-sand); font-weight: 500; }
+  .ps-links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 20px; font-size: var(--gs-text-sm); }
+  .ps-links a { color: var(--gs-sand); text-decoration-color: rgba(245,239,227,0.35); }
+  .ps-modes { display: inline-grid; grid-auto-flow: column; gap: 3px; padding: 3px; margin-bottom: 14px; border: 1px solid rgba(245,239,227,0.24); border-radius: var(--gs-radius); }
+  .ps-modes button { min-height: 36px; padding: 0 14px; border: none; border-radius: 4px; background: transparent; color: var(--gs-sage); font: inherit; font-size: 14px; cursor: pointer;
+    transition: background-color var(--gs-dur-ui) ease, color var(--gs-dur-ui) ease, transform var(--gs-dur-press) var(--gs-ease-out); }
+  .ps-modes button:active { transform: scale(0.97); }
+  .ps-modes button[aria-pressed="true"] { background: var(--gs-sand); color: var(--gs-forest-deep); }
+  .ps-note { margin: 12px 0 0; font-size: var(--gs-text-xs); color: var(--gs-sage); }
+  .ps-slider > div { border-radius: var(--gs-radius-lg) !important; }
+  @media (max-width: 900px) {
+    .ps-grid { grid-template-columns: 1fr; }
+  }
+`;
 
 export default function ProofShowcase() {
   const [projects, setProjects] = useState([]);
@@ -31,70 +61,45 @@ export default function ProofShowcase() {
   const m = MODES[current];
 
   return (
-    <section id="results" className="gs-proof" style={{ padding: 'clamp(56px, 8vw, 96px) 0', background: '#ffffff' }}>
-      <div className="gs-container">
-        <div className="gs-section-header">
-          <SectionEyebrow icon={BadgeCheck} label="Real results" center />
-          <h2 className="gs-section-title">Designed in 3D. Built by our crew.</h2>
-          <p style={{ fontSize: 17, color: '#64748b', maxWidth: 560, margin: '12px auto 0', lineHeight: 1.65 }}>
-            Real gardens from our Project Hub. Drag the slider to compare.
+    <section id="results" className="ps gs-on-dark" aria-labelledby="ps-title">
+      <style>{CSS}</style>
+      <div className="gs-wrap ps-grid">
+        <div className="ps-copy">
+          <h2 id="ps-title">Designed in 3D. Built by our crew.</h2>
+          {projects.length > 1 && (
+            <ul className="ps-list" aria-label="Finished projects">
+              {projects.map((proj, i) => (
+                <li key={proj.slug}>
+                  <button type="button" onClick={() => setIdx(i)} aria-pressed={i === idx}>
+                    <span className="t">{proj.title}</span>
+                    <span className="s">{proj.service_type}{proj.city ? `, ${proj.city}` : ''}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="ps-facts">
+            {projects.length === 1 && <b>{p.title}</b>}
+            {[p.service_type, p.city, p.duration_days ? `built in ${p.duration_days} day${p.duration_days > 1 ? 's' : ''}` : null].filter(Boolean).join(', ')}
           </p>
+          <div className="ps-links">
+            <Link to={`/projects/${p.slug}`} className="gs-textlink">See the full project</Link>
+            <Link to="/try-studio" className="gs-textlink" onPointerEnter={prefetchStudio} onFocus={prefetchStudio}>Design yours in 3D</Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] gap-6 lg:gap-10 items-start">
-          {/* Slider first on phones */}
-          <div className="lg:order-2">
-            {available.length > 1 && (
-              <div className="flex p-1 mb-3 bg-slate-100 rounded-xl" role="group" aria-label="What to compare">
-                {available.map(k => {
-                  const { label, Icon } = MODES[k];
-                  return (
-                    <button key={k} onClick={() => setMode(k)} aria-pressed={current === k}
-                      className={`flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-bold border-none cursor-pointer
-                        ${current === k ? 'bg-white text-emerald-800 shadow-sm' : 'bg-transparent text-slate-500 hover:text-slate-800'}`}>
-                      <Icon size={15} /> {label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <CompareSlider key={`${p.slug}-${current}`} leftUrl={p[m.left]} rightUrl={p.after_url} leftLabel={m.leftLabel} rightLabel="Built" />
-            <p className="text-sm text-slate-500 mt-3 mb-0">{m.note}</p>
-          </div>
-
-          <div className="lg:order-1">
-            {projects.length > 1 && (
-              <ul className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-1 -mx-1 px-1 m-0 list-none" aria-label="Projects">
-                {projects.map((proj, i) => (
-                  <li key={proj.slug} className="shrink-0 lg:shrink">
-                    <button onClick={() => setIdx(i)} aria-pressed={i === idx}
-                      className={`w-full text-left px-4 py-3 rounded-2xl border cursor-pointer transition-colors min-w-[220px] lg:min-w-0
-                        ${i === idx ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white hover:bg-slate-50'}`}>
-                      <p className="font-bold text-slate-900 m-0 text-sm">{proj.title}</p>
-                      <p className="text-xs text-slate-500 m-0 mt-0.5">{proj.service_type}</p>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            <div className="mt-4 bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <p className="text-xs font-extrabold tracking-widest uppercase text-emerald-600 m-0 mb-1">{p.service_type}</p>
-              <h3 className="text-lg font-black text-slate-900 m-0 mb-3">{p.title}</h3>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600 mb-4">
-                {p.city && <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-emerald-600" />{p.city}</span>}
-                {p.duration_days && <span className="inline-flex items-center gap-1.5"><Clock size={14} className="text-emerald-600" />Built in {p.duration_days} day{p.duration_days > 1 ? 's' : ''}</span>}
-              </div>
-              <Link to={`/projects/${p.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 no-underline hover:text-emerald-800">
-                See the full project <ArrowRight size={15} />
-              </Link>
+        <div>
+          {available.length > 1 && (
+            <div className="ps-modes" role="group" aria-label="What to compare">
+              {available.map(k => (
+                <button key={k} type="button" onClick={() => setMode(k)} aria-pressed={current === k}>{MODES[k].label}</button>
+              ))}
             </div>
-
-            <Link to="/try-studio" className="mt-4 hidden lg:flex items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-slate-900 hover:bg-slate-700 text-white no-underline">
-              <span><b>Want this for your yard?</b><br /><span className="text-sm text-slate-300">Design it in 3D first, free.</span></span>
-              <ArrowRight size={18} />
-            </Link>
+          )}
+          <div className="ps-slider">
+            <CompareSlider key={`${p.slug}-${current}`} leftUrl={p[m.left]} rightUrl={p.after_url} leftLabel={m.leftLabel} rightLabel="Built" />
           </div>
+          <p className="ps-note">{m.note} Drag the line to compare.</p>
         </div>
       </div>
     </section>

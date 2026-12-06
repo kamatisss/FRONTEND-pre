@@ -18,6 +18,7 @@ import { addressReady, toPayload, rememberAddress } from '../data/address';
 
 import { useMe, phoneDiffers, saveMyPhone } from '../services/me';
 import SavePhoneToggle from './ui/SavePhoneToggle';
+import { notify } from './ui/dialogs';
 /* ─────────────────────────────────────────────────────────────────────────
    GLOBAL STYLES
 ───────────────────────────────────────────────────────────────────────── */
@@ -53,8 +54,8 @@ if (typeof document !== 'undefined') {
       to   { opacity: 1; transform: translateX(0); }
     }
     @keyframes psp-pillFloat {
-      0%, 100% { transform: translateY(0px); box-shadow: 0 8px 32px rgba(15,23,42,0.08), 0 0 0 1px rgba(16,185,129,0.2); }
-      50%       { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(15,23,42,0.12), 0 0 0 1px rgba(16,185,129,0.35); }
+      0%, 100% { transform: translateY(0px); box-shadow: 0 8px 32px rgba(30,26,22,0.08), 0 0 0 1px rgba(31,61,44,0.2); }
+      50%       { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(30,26,22,0.12), 0 0 0 1px rgba(31,61,44,0.35); }
     }
     @keyframes psp-badgePop {
       0%   { transform: scale(0.6); opacity: 0; }
@@ -66,20 +67,20 @@ if (typeof document !== 'undefined') {
       to   { background-position: 200% center; }
     }
 
-    .psp-root * { box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+    .psp-root * { box-sizing: border-box; font-family: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif; }
 
     /* Scrollbar */
     .psp-scroll::-webkit-scrollbar { width: 3px; }
     .psp-scroll::-webkit-scrollbar-track { background: transparent; }
-    .psp-scroll::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.25); border-radius: 99px; }
-    .psp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(16,185,129,0.5); }
+    .psp-scroll::-webkit-scrollbar-thumb { background: rgba(31,61,44,0.25); border-radius: 99px; }
+    .psp-scroll::-webkit-scrollbar-thumb:hover { background: rgba(31,61,44,0.5); }
 
     /* Row */
     .psp-item-row {
       animation: psp-rowIn 0.24s cubic-bezier(.22,1,.36,1) both;
       transition: background 0.15s;
     }
-    .psp-item-row:hover { background: #f8fafc !important; }
+    .psp-item-row:hover { background: #F5EFE3 !important; }
 
     /* Icon buttons */
     .psp-icon-btn {
@@ -96,8 +97,8 @@ if (typeof document !== 'undefined') {
       position: absolute;
       bottom: calc(100% + 7px);
       left: 50%; transform: translateX(-50%);
-      background: rgba(15,23,42,0.95);
-      color: #fff; font-size: 10px; font-weight: 600;
+      background: rgba(30,26,22,0.95);
+      color: #FBF8F2; font-size: 10px; font-weight: 600;
       padding: 4px 9px; border-radius: 6px;
       white-space: nowrap; pointer-events: none;
       opacity: 0; transition: opacity 0.15s;
@@ -110,10 +111,10 @@ if (typeof document !== 'undefined') {
     .psp-pill {
       display: flex; align-items: center; gap: 12px;
       padding: 10px 10px 10px 16px;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(251,248,242,0.96);
       backdrop-filter: blur(20px) saturate(1.5);
       -webkit-backdrop-filter: blur(20px) saturate(1.5);
-      border: 1px solid rgba(16,185,129,0.3);
+      border: 1px solid rgba(31,61,44,0.3);
       border-radius: 99px;
       cursor: pointer;
       animation: psp-pillFloat 3s ease-in-out infinite;
@@ -122,29 +123,29 @@ if (typeof document !== 'undefined') {
     .psp-pill:hover {
       animation: none;
       transform: scale(1.02);
-      border-color: rgba(16,185,129,0.5);
-      box-shadow: 0 12px 40px rgba(15,23,42,0.12), 0 0 0 1px rgba(16,185,129,0.35);
+      border-color: rgba(31,61,44,0.5);
+      box-shadow: 0 12px 40px rgba(30,26,22,0.12), 0 0 0 1px rgba(31,61,44,0.35);
     }
     .psp-pill:active { transform: scale(0.98); }
 
     /* Checkout button */
     .psp-checkout-btn {
       width: 100%; padding: 13px 20px;
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #fff; border: none; border-radius: 12px;
-      font-weight: 800; font-size: 0.78rem; letter-spacing: 0.07em; text-transform: uppercase;
+      background: #1E1A16;
+      color: #FBF8F2; border: none; border-radius: 8px;
+      font-weight: 700; font-size: 0.85rem; letter-spacing: 0;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
-      box-shadow: 0 4px 20px rgba(16,185,129,0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+      box-shadow: 0 4px 20px rgba(31,61,44,0.25), inset 0 1px 0 rgba(251,248,242,0.2);
       transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
       position: relative; overflow: hidden;
     }
     .psp-checkout-btn::after {
       content: '';
       position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+      background: linear-gradient(135deg, rgba(251,248,242,0.12) 0%, transparent 60%);
       opacity: 0; transition: opacity 0.2s;
     }
-    .psp-checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(16,185,129,0.4), inset 0 1px 0 rgba(255,255,255,0.2); }
+    .psp-checkout-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(31,61,44,0.4), inset 0 1px 0 rgba(251,248,242,0.2); }
     .psp-checkout-btn:hover::after { opacity: 1; }
     .psp-checkout-btn:active { transform: translateY(0); }
     .psp-checkout-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
@@ -152,7 +153,7 @@ if (typeof document !== 'undefined') {
     /* Submit button */
     .psp-submit-btn {
       width: 100%; padding: 14px 20px; border: none; border-radius: 12px;
-      font-weight: 800; font-size: 0.78rem; letter-spacing: 0.07em; text-transform: uppercase;
+      font-weight: 700; font-size: 0.85rem; letter-spacing: 0;
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
       transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
       position: relative; overflow: hidden;
@@ -160,7 +161,7 @@ if (typeof document !== 'undefined') {
     .psp-submit-btn::after {
       content: '';
       position: absolute; inset: 0;
-      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 60%);
+      background: linear-gradient(135deg, rgba(251,248,242,0.1) 0%, transparent 60%);
       opacity: 0; transition: opacity 0.2s;
     }
     .psp-submit-btn:hover { transform: translateY(-2px); }
@@ -171,19 +172,19 @@ if (typeof document !== 'undefined') {
     /* Input fields */
     .psp-field {
       width: 100%; padding: 11px 14px;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px; color: #0f172a;
+      background: #FBF8F2;
+      border: 1px solid #D8CCB6;
+      border-radius: 10px; color: #1E1A16;
       font-size: 0.85rem; font-weight: 500; outline: none;
       box-sizing: border-box;
       transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Instrument Sans', 'Instrument Sans Fallback', system-ui, sans-serif;
     }
-    .psp-field::placeholder { color: #94a3b8; }
+    .psp-field::placeholder { color: #6B6155; }
     .psp-field:focus {
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
-      background: #ffffff;
+      border-color: #2A4F3A;
+      box-shadow: 0 0 0 3px rgba(31,61,44,0.15);
+      background: #FBF8F2;
     }
 
     /* Payment card */
@@ -201,30 +202,30 @@ if (typeof document !== 'undefined') {
 ───────────────────────────────────────────────────────────────────────── */
 const C = {
   // Surfaces
-  panel:       'rgba(255, 255, 255, 0.98)',
-  panelBorder: '#cbd5e1',
-  header:      '#f8fafc',
-  surface:     '#f1f5f9',
-  surfaceHov:  '#e2e8f0',
+  panel:       'rgba(251,248,242,0.98)',
+  panelBorder: '#D8CCB6',
+  header:      '#F5EFE3',
+  surface:     '#EFE8DA',
+  surfaceHov:  '#E3D9C6',
   // Brand green
-  green:       '#10b981',
-  greenDark:   '#059669',
-  greenDeep:   '#047857',
-  greenDim:    '#ecfdf5',
-  greenDimBdr: '#a7f3d0',
-  greenGlow:   'rgba(16, 185, 129, 0.15)',
+  green:       '#2A4F3A',
+  greenDark:   '#1F3D2C',
+  greenDeep:   '#1F3D2C',
+  greenDim:    '#ECEEE4',
+  greenDimBdr: '#A8B5A0',
+  greenGlow:   'rgba(31,61,44,0.15)',
   // Text
-  text:        '#0f172a',
-  textMid:     '#475569',
-  textDim:     '#64748b',
+  text:        '#1E1A16',
+  textMid:     '#5E554A',
+  textDim:     '#6B6155',
   // Danger
-  red:         '#ef4444',
-  redDim:      '#fef2f2',
+  red:         '#C0442E',
+  redDim:      '#F8E6DF',
   // Borders
-  border:      '#e2e8f0',
-  borderMid:   '#cbd5e1',
+  border:      '#E3D9C6',
+  borderMid:   '#D8CCB6',
   // Mono font
-  mono:        '"Courier New", ui-monospace, monospace',
+  mono:        "'Instrument Sans', system-ui, sans-serif",  // figures use tabular numerals, not a typewriter face
 };
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -232,8 +233,8 @@ const C = {
 ───────────────────────────────────────────────────────────────────────── */
 const Label = ({ children, style }) => (
   <span style={{
-    fontSize: 9.5, fontWeight: 700, color: C.textDim,
-    textTransform: 'uppercase', letterSpacing: '0.1em',
+    fontSize: 12, fontWeight: 700, color: C.textDim,
+ letterSpacing: 0,
     ...style,
   }}>{children}</span>
 );
@@ -373,9 +374,9 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
     e.preventDefault();
     if (!placedItems.length) return;
     const phone = normalizePhMobile(fields.phone);
-    if (!phone) { alert(PHONE_HINT); return; }
+    if (!phone) { notify(PHONE_HINT, 'warning'); return; }
     if (!addressReady(deliveryAddress)) {
-      alert('Choose your town and barangay, enter your street, and pin your house on the map.');
+      notify('Choose your town and barangay, enter your street, and pin your house on the map.', 'warning');
       return;
     }
     setLoading(true);
@@ -414,11 +415,11 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
         setMinimized(false);
         setFormData({ name: null, email: null, phone: null });
         setDeliveryAddress(null);
-        alert('🌿 Order confirmed! Your garden will be delivered. Pay on arrival.');
+        notify('Order confirmed. Your garden will be delivered; pay on arrival.', 'success');
         setLoading(false);
       }
     } catch (err) {
-      alert(`Checkout failed: ${err.message}`);
+      notify(`Checkout failed: ${err.message}`);
       setLoading(false);
     }
   };
@@ -444,30 +445,30 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
           {/* Brand icon */}
           <span style={{
             width: 34, height: 34, borderRadius: '50%', flexShrink: 0,
-            background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+            background: '#EFE8DA',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(16,185,129,0.25)',
+            border: '1px solid #E3D9C6',
           }}>
-            <Leaf size={15} color="#fff" />
+            <Leaf size={15} color="#1E1A16" />
           </span>
 
           {/* Cost + count */}
           <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-            <span style={{ fontSize: 13, fontWeight: 900, color: C.text, letterSpacing: '-0.02em' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: C.text, letterSpacing: '-0.02em' }}>
               ₱{totalCost.toLocaleString()}
             </span>
-            <span style={{ fontSize: 9.5, color: C.textDim, fontWeight: 600, letterSpacing: '0.07em', textTransform: 'uppercase', marginTop: 3 }}>
+            <span style={{ fontSize: 12, color: C.textDim, fontWeight: 600, letterSpacing: 0, marginTop: 3 }}>
               {placedItems.length} {placedItems.length === 1 ? 'item' : 'items'}
             </span>
           </div>
 
           {/* CTA chip */}
           <span style={{
-            background: 'linear-gradient(135deg, #059669, #10b981)',
-            color: '#fff', fontSize: 10, fontWeight: 800,
+            background: '#1E1A16',
+            color: '#FBF8F2', fontSize: 12, fontWeight: 700,
             borderRadius: 99, padding: '5px 12px',
-            letterSpacing: '0.06em', textTransform: 'uppercase',
-            boxShadow: '0 2px 8px rgba(16,185,129,0.25)',
+            letterSpacing: 0,
+            
             whiteSpace: 'nowrap',
           }}>
             View
@@ -496,7 +497,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
           WebkitBackdropFilter: 'blur(24px) saturate(1.7)',
           border: `1px solid ${C.panelBorder}`,
           borderRadius: 18,
-          boxShadow: `0 20px 60px rgba(15,23,42,0.08), 0 2px 8px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.6)`,
+          boxShadow: `0 20px 60px rgba(30,26,22,0.08), 0 2px 8px rgba(30,26,22,0.04), inset 0 1px 0 rgba(251,248,242,0.6)`,
           overflow: 'hidden',
           animation: 'psp-panelIn 0.3s cubic-bezier(.22,1,.36,1) both',
           userSelect: 'none',
@@ -521,19 +522,19 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
           {/* Icon */}
           <div style={{
             width: 32, height: 32, borderRadius: 10, flexShrink: 0,
-            background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+            background: '#EFE8DA',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(16,185,129,0.25)',
+            border: '1px solid #E3D9C6',
           }}>
-            <Package size={14} color="#fff" />
+            <Package size={14} color="#1E1A16" />
           </div>
 
           {/* Title */}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: '0.83rem', fontWeight: 800, color: C.text, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-              Project Summary
+            <p style={{ margin: 0, fontFamily: "'Fraunces', 'Fraunces Fallback', Georgia, serif", fontSize: 17, fontWeight: 450, color: '#1F3D2C', lineHeight: 1.15, fontVariationSettings: "'opsz' 36, 'SOFT' 30" }}>
+              Project summary
             </p>
-            <p style={{ margin: 0, marginTop: 2, fontSize: 9.5, color: C.textDim, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            <p style={{ margin: 0, marginTop: 2, fontSize: 12, color: C.textDim, fontWeight: 600, letterSpacing: 0 }}>
               {placedItems.length} {placedItems.length === 1 ? 'item' : 'items'} selected
             </p>
           </div>
@@ -592,7 +593,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                   gridTemplateColumns: '1fr 44px 76px',
                   padding: '7px 16px',
                   borderBottom: `1px solid ${C.border}`,
-                  background: 'rgba(255,255,255,0.02)',
+                  background: 'rgba(251,248,242,0.02)',
                 }}>
                   {[['Item', 'left'], ['Qty', 'center'], ['Total', 'right']].map(([h, align]) => (
                     <Label key={h} style={{ textAlign: align }}>{h}</Label>
@@ -601,12 +602,12 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
 
                 {tips.length > 0 && (
                   <div role="region" aria-label="Design tips" style={{ margin: '10px 12px 4px', padding: '10px 12px', borderRadius: 12,
-                    background: '#F0FDF4', border: '1px solid #BBF7D0' }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: '#166534', letterSpacing: '0.04em', textTransform: 'uppercase', marginBottom: 6 }}>
+                    background: '#F2F3EC', border: '1px solid #C9D0BE' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: '#1F3D2C', letterSpacing: 0, marginBottom: 6 }}>
                       Design tips
                     </div>
                     {tips.map(t => (
-                      <div key={t.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: '#14532D', lineHeight: 1.45, marginTop: 4 }}>
+                      <div key={t.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: '#16301F', lineHeight: 1.45, marginTop: 4 }}>
                         <span style={{ flex: 1 }}>{t.text}</span>
                         <button type="button" aria-label="Hide this tip" title="Hide this tip"
                           onClick={() => setDismissedTips(prev => new Set(prev).add(t.id))}
@@ -621,9 +622,9 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                 {/* An AI design's groundcover covers what its budget allowed: offer the rest */}
                 {ground?.partial && (
                   <div role="region" aria-label="Groundcover" style={{ margin: '10px 12px 4px', padding: '10px 12px', borderRadius: 12,
-                    background: '#F8FAFC', border: '1px solid #E2E8F0', fontSize: 12, color: '#334155', lineHeight: 1.45 }}>
+                    background: '#F5EFE3', border: '1px solid #E3D9C6', fontSize: 12, color: '#3A332C', lineHeight: 1.45 }}>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                      <Leaf size={14} style={{ color: '#059669', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+                      <Leaf size={14} style={{ color: '#1F3D2C', flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
                       <span>
                         Groundcover covers <b>{Math.round(ground.coverArea)} of {Math.round(ground.bedArea)} m²</b> of beds,
                         as your AI design&rsquo;s budget allowed. The rest is mulched.
@@ -631,8 +632,8 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                     </div>
                     <button type="button"
                       onClick={() => dispatch({ type: 'SET_DIMENSIONS', payload: { groundcoverArea: null } })}
-                      style={{ marginTop: 8, width: '100%', minHeight: 40, borderRadius: 10, border: '1px solid #059669',
-                        background: '#ECFDF5', color: '#047857', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>
+                      style={{ marginTop: 8, width: '100%', minHeight: 40, borderRadius: 10, border: '1px solid #1F3D2C',
+                        background: '#ECEEE4', color: '#1F3D2C', fontWeight: 700, fontSize: 12.5, cursor: 'pointer' }}>
                       Cover all beds (+₱{Math.round(ground.coverAllExtra).toLocaleString()})
                     </button>
                   </div>
@@ -707,7 +708,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         width: 26, height: 26, borderRadius: 8,
                         background: C.greenDim, border: `1px solid ${C.greenDimBdr}`,
-                        fontSize: '0.75rem', fontWeight: 800, color: C.green,
+                        fontSize: '0.75rem', fontWeight: 700, color: C.green,
                         ...(item.unit && { width: 'auto', padding: '0 5px', fontSize: '0.68rem' }),
                       }}>
                         {item.quantity}{item.unit ? ` ${item.unit}` : ''}
@@ -717,7 +718,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                     {/* Price */}
                     <div style={{ textAlign: 'right' }}>
                       <span style={{
-                        fontSize: '0.8rem', fontWeight: 800,
+                        fontSize: '0.8rem', fontWeight: 700,
                         color: C.green, fontFamily: C.mono,
                         letterSpacing: '-0.02em',
                       }}>
@@ -738,7 +739,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '11px 14px',
-                background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                background: 'linear-gradient(135deg, #ECEEE4 0%, #E4E8DA 100%)',
                 border: `1px solid ${C.greenDimBdr}`,
                 borderRadius: 12,
                 marginBottom: 11,
@@ -750,7 +751,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                   </p>
                 </div>
                 <span style={{
-                  fontSize: '1.5rem', fontWeight: 900,
+                  fontSize: '1.5rem', fontWeight: 700,
                   color: C.greenDark, fontFamily: C.mono,
                   letterSpacing: '-0.04em', lineHeight: 1,
                 }}>
@@ -793,7 +794,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
           className="psp-root"
           style={{
             position: 'fixed', inset: 0, zIndex: 1100,   // above the site header (200) and every Studio layer
-            background: 'rgba(15,23,42,0.4)',
+            background: 'rgba(30,26,22,0.4)',
             backdropFilter: 'blur(10px)',
             WebkitBackdropFilter: 'blur(10px)',
             display: 'flex', alignItems: compact ? 'flex-end' : 'center', justifyContent: 'center',
@@ -808,7 +809,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
             aria-labelledby="psp-checkout-title"
             tabIndex={-1}
             style={{
-            background: '#ffffff',
+            background: '#FBF8F2',
             border: `1px solid ${C.panelBorder}`,
             // Phones: a sheet from the bottom with room for the form and the address map
             borderRadius: compact ? '22px 22px 0 0' : 22,
@@ -816,7 +817,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
             maxHeight: compact ? '92dvh' : 'min(90dvh, 860px)',
             outline: 'none',
             display: 'flex', flexDirection: 'column',
-            boxShadow: '0 32px 80px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,0.8)',
+            boxShadow: '0 32px 80px rgba(30,26,22,0.12), inset 0 1px 0 rgba(251,248,242,0.8)',
             overflow: 'hidden',
             animation: 'psp-modalIn 0.28s cubic-bezier(.22,1,.36,1) both',
           }}>
@@ -827,22 +828,22 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
               borderBottom: `1px solid ${C.border}`,
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               flexShrink: 0,
-              background: 'rgba(255,255,255,0.02)',
+              background: 'rgba(251,248,242,0.02)',
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 13 }}>
                 <div style={{
                   width: 42, height: 42, borderRadius: 13, flexShrink: 0,
-                  background: 'linear-gradient(135deg, #059669 0%, #10b981 100%)',
+                  background: '#EFE8DA',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(16,185,129,0.25)',
+                  border: '1px solid #E3D9C6',
                 }}>
-                  <ShoppingCart size={18} color="#fff" />
+                  <ShoppingCart size={18} color="#1E1A16" />
                 </div>
                 <div>
-                  <h2 id="psp-checkout-title" style={{ margin: 0, fontSize: '1rem', fontWeight: 900, color: C.text, letterSpacing: '-0.025em' }}>
+                  <h2 id="psp-checkout-title" style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: C.text, letterSpacing: '-0.025em' }}>
                     Complete Order
                   </h2>
-                  <p style={{ margin: '2px 0 0', fontSize: 9.5, color: C.textDim, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  <p style={{ margin: '2px 0 0', fontSize: 12, color: C.textDim, fontWeight: 600, letterSpacing: 0 }}>
                     Garden Studio
                   </p>
                 </div>
@@ -878,7 +879,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                   <Label>Full Name</Label>
                 </label>
                 <input
-                  required type="text" className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#10b981] focus:border-transparent transition-all duration-200"
+                  required type="text" className="w-full px-4 py-2 bg-canvas border border-line-2 rounded-control text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-[#2A4F3A] focus:border-transparent transition-all duration-200"
                   value={fields.name} placeholder="Juan dela Cruz"
                   onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
                 />
@@ -889,7 +890,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                 <div>
                   <label style={{ display: 'block', marginBottom: 6 }}><Label>Email</Label></label>
                   <input
-                    required type="email" className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#10b981] focus:border-transparent transition-all duration-200"
+                    required type="email" className="w-full px-4 py-2 bg-canvas border border-line-2 rounded-control text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-[#2A4F3A] focus:border-transparent transition-all duration-200"
                     value={fields.email} placeholder="juan@email.com"
                     onChange={e => setFormData(f => ({ ...f, email: e.target.value }))}
                   />
@@ -897,13 +898,13 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                 <div>
                   <label style={{ display: 'block', marginBottom: 6 }}><Label>Phone</Label></label>
                   <input
-                    required type="tel" className="w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#10b981] focus:border-transparent transition-all duration-200"
+                    required type="tel" className="w-full px-4 py-2 bg-canvas border border-line-2 rounded-control text-ink placeholder-ink-subtle focus:outline-none focus:ring-2 focus:ring-[#2A4F3A] focus:border-transparent transition-all duration-200"
                     value={fields.phone} placeholder="09XX XXX XXXX" inputMode="tel"
                     onChange={e => setFormData(f => ({ ...f, phone: e.target.value }))}
-                    style={phoneInvalid ? { borderColor: '#f87171' } : undefined}
+                    style={phoneInvalid ? { borderColor: '#D9765F' } : undefined}
                   />
                   {phoneInvalid && (
-                    <p style={{ margin: '4px 0 0', fontSize: 10.5, color: '#dc2626', fontWeight: 500 }}>{PHONE_HINT}</p>
+                    <p style={{ margin: '4px 0 0', fontSize: 10.5, color: '#A8382A', fontWeight: 500 }}>{PHONE_HINT}</p>
                   )}
                   <SavePhoneToggle me={me} phone={fields.phone} checked={savePhoneOn} onChange={setSavePhone} id="studio-save-phone" />
                 </div>
@@ -949,10 +950,10 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                         opacity: disabled ? 0.55 : 1,
                         cursor: disabled ? 'not-allowed' : undefined,
                         background: active
-                          ? 'linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%)'
+                          ? 'linear-gradient(135deg, #ECEEE4 0%, #F2F3EC 100%)'
                           : C.surface,
                         border: `1.5px solid ${active ? C.greenDimBdr : C.border}`,
-                        boxShadow: active ? `0 0 0 1px ${C.green}18, 0 4px 16px rgba(16,185,129,0.08)` : 'none',
+                        boxShadow: active ? `0 0 0 1px ${C.green}18, 0 4px 16px rgba(31,61,44,0.08)` : 'none',
                       }}
                     >
                       {/* Radio dot */}
@@ -965,20 +966,20 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                       <div style={{
                         width: 38, height: 38, borderRadius: 11,
                         background: active
-                          ? 'linear-gradient(135deg, #059669, #10b981)'
+                          ? 'linear-gradient(135deg, #1F3D2C, #2A4F3A)'
                           : C.surface,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: active ? '#fff' : C.textDim,
+                        color: active ? '#FBF8F2' : C.textDim,
                         transition: 'all 0.2s',
-                        boxShadow: active ? '0 3px 10px rgba(16,185,129,0.25)' : 'none',
+                        boxShadow: active ? '0 3px 10px rgba(31,61,44,0.25)' : 'none',
                       }}>
                         {icon}
                       </div>
                       <div style={{ textAlign: 'center' }}>
-                        <p style={{ margin: 0, fontSize: '0.75rem', fontWeight: 800, color: active ? C.text : C.textMid, lineHeight: 1.2 }}>
+                        <p style={{ margin: 0, fontSize: '0.75rem', fontWeight: 700, color: active ? C.text : C.textMid, lineHeight: 1.2 }}>
                           {label}
                         </p>
-                        <p style={{ margin: '3px 0 0', fontSize: 9.5, color: disabled ? '#b45309' : C.textDim, fontWeight: 500 }}>
+                        <p style={{ margin: '3px 0 0', fontSize: 9.5, color: disabled ? '#7A4E00' : C.textDim, fontWeight: 500 }}>
                           {sub}
                         </p>
                       </div>
@@ -990,11 +991,11 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
               {/* Amount due box */}
               <div style={{
                 padding: '14px 18px',
-                background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                background: 'linear-gradient(135deg, #ECEEE4 0%, #E4E8DA 100%)',
                 border: `1px solid ${C.greenDimBdr}`,
                 borderRadius: 13,
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                boxShadow: '0 6px 24px rgba(16,185,129,0.06), inset 0 1px 0 rgba(255,255,255,0.8)',
+                boxShadow: '0 6px 24px rgba(31,61,44,0.06), inset 0 1px 0 rgba(251,248,242,0.8)',
               }}>
                 <div>
                   <Label style={{ color: C.greenDark }}>Amount Due</Label>
@@ -1003,7 +1004,7 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                   </p>
                 </div>
                 <span style={{
-                  fontSize: '1.45rem', fontWeight: 900,
+                  fontSize: '1.45rem', fontWeight: 700,
                   color: C.greenDark, fontFamily: C.mono,
                   letterSpacing: '-0.04em', lineHeight: 1,
                 }}>
@@ -1017,13 +1018,11 @@ export default function ProjectSummaryPanel({ onCheckout, compact = false, onOpe
                 disabled={loading}
                 className="psp-submit-btn"
                 style={{
-                  background: payMethod === 'cod'
-                    ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)'
-                    : 'linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)',
-                  color: '#fff',
-                  boxShadow: payMethod === 'cod'
-                    ? '0 6px 20px rgba(16,185,129,0.2), inset 0 1px 0 rgba(255,255,255,0.12)'
-                    : '0 6px 20px rgba(59,130,246,0.2), inset 0 1px 0 rgba(255,255,255,0.12)',
+                  background: '#1E1A16',
+                  color: '#FBF8F2',
+
+
+
                 }}
               >
                 {loading ? (

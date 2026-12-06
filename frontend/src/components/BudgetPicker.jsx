@@ -67,20 +67,20 @@ export default function BudgetPicker({ areaSqm, lotWidth, lotLength, install, on
 
   const chip = (selected) =>
     `px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
-      selected ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'}`;
-  const card = (on) => `flex items-start gap-3 text-left p-3 rounded-xl border cursor-pointer transition-colors ${
-    on ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-100' : 'border-slate-200 bg-white hover:border-emerald-300'}`;
+      selected ? 'bg-accent text-white border-accent' : 'bg-surface text-ink-muted border-line hover:border-sage'}`;
+  const card = (on) => `flex items-start gap-3 text-left p-3 rounded-card border cursor-pointer transition-colors ${
+    on ? 'border-accent bg-sage-wash ring-2 ring-sage-tint' : 'border-line bg-surface hover:border-sage'}`;
 
   return (
-    <div className="text-slate-800">
+    <div className="text-ink">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
         {[[true, Hammer, 'Installed by our crew', 'Plants, planting & delivery by our crew'],
           [false, ShoppingBag, "Plants only, I'll plant them", 'Plants delivered to your door']].map(([value, Icon, title, sub]) => (
           <button key={title} type="button" onClick={() => switchMode(value)} aria-pressed={install === value} className={card(install === value)}>
-            {createElement(Icon, { size: 18, className: install === value ? 'text-emerald-600 mt-0.5' : 'text-slate-400 mt-0.5' })}
+            {createElement(Icon, { size: 18, className: install === value ? 'text-accent mt-0.5' : 'text-ink-subtle mt-0.5' })}
             <span>
-              <span className="block text-sm font-bold text-slate-800">{title}</span>
-              <span className="block text-xs text-slate-500">{sub}</span>
+              <span className="block text-sm font-bold text-ink">{title}</span>
+              <span className="block text-xs text-ink-muted">{sub}</span>
             </span>
           </button>
         ))}
@@ -92,10 +92,10 @@ export default function BudgetPicker({ areaSqm, lotWidth, lotLength, install, on
           {[[MAKEOVER, Shovel, 'Full garden makeover', 'Clear & level, new soil, new lawn, then planting'],
             [EXISTING, Sprout, 'Plant into my existing garden', 'Planting with compost for each plant; no ground work']].map(([value, Icon, title, sub]) => (
             <button key={value} type="button" role="radio" aria-checked={scope === value} onClick={() => onScopeChange(value)} className={card(scope === value)}>
-              {createElement(Icon, { size: 17, className: scope === value ? 'text-emerald-600 mt-0.5' : 'text-slate-400 mt-0.5' })}
+              {createElement(Icon, { size: 17, className: scope === value ? 'text-accent mt-0.5' : 'text-ink-subtle mt-0.5' })}
               <span>
-                <span className="block text-sm font-bold text-slate-800">{title}</span>
-                <span className="block text-xs text-slate-500">{sub}</span>
+                <span className="block text-sm font-bold text-ink">{title}</span>
+                <span className="block text-xs text-ink-muted">{sub}</span>
               </span>
             </button>
           ))}
@@ -117,29 +117,29 @@ export default function BudgetPicker({ areaSqm, lotWidth, lotLength, install, on
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-xs font-semibold text-slate-500" htmlFor="budget-min">From</label>
+        <label className="text-xs font-semibold text-ink-muted" htmlFor="budget-min">From</label>
         <div className="relative">
-          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">₱</span>
+          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-ink-subtle">₱</span>
           <input id="budget-min" type="number" min="1000" step="1000" required value={range.min}
             onChange={e => onRangeChange({ ...range, min: e.target.value })}
-            className="w-32 pl-6 pr-2 py-2 text-sm text-slate-900 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-400" />
+            className="w-32 pl-6 pr-2 py-2 text-sm text-ink border border-line rounded-control focus:outline-none focus:border-sage" />
         </div>
-        <label className="text-xs font-semibold text-slate-500" htmlFor="budget-max">to</label>
+        <label className="text-xs font-semibold text-ink-muted" htmlFor="budget-max">to</label>
         <div className="relative">
-          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400">₱</span>
+          <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-ink-subtle">₱</span>
           <input id="budget-max" type="number" min="1000" step="1000" required value={range.max}
             onChange={e => onRangeChange({ ...range, max: e.target.value })}
-            className="w-32 pl-6 pr-2 py-2 text-sm text-slate-900 border border-slate-200 rounded-lg focus:outline-none focus:border-emerald-400" />
+            className="w-32 pl-6 pr-2 py-2 text-sm text-ink border border-line rounded-control focus:outline-none focus:border-sage" />
         </div>
       </div>
 
       {invalid ? (
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-red-600 mt-2 mb-0"><AlertTriangle size={13} /> The first amount must be lower than the second.</p>
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-danger mt-2 mb-0"><AlertTriangle size={13} /> The first amount must be lower than the second.</p>
       ) : explain && (
-        <p className={`text-xs font-medium mt-2 mb-0 leading-relaxed ${explain.ok ? 'text-slate-500' : 'text-red-600'}`}>{explain.text}</p>
+        <p className={`text-xs font-medium mt-2 mb-0 leading-relaxed ${explain.ok ? 'text-ink-muted' : 'text-danger'}`}>{explain.text}</p>
       )}
       {over && (
-        <div role="note" className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+        <div role="note" className="mt-2 p-2.5 rounded-control bg-warning-bg border border-warning-border/50 text-xs text-warning leading-relaxed">
           <p className="m-0 flex items-start gap-1.5">
             <AlertTriangle size={13} className="shrink-0 mt-0.5" />
             <span>
@@ -149,12 +149,12 @@ export default function BudgetPicker({ areaSqm, lotWidth, lotLength, install, on
             </span>
           </p>
           <button type="button" onClick={() => onRangeChange(fitRange)}
-            className="mt-2 min-h-[36px] px-3 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-bold cursor-pointer">
+            className="mt-2 min-h-[36px] px-3 rounded-control bg-surface border border-warning-border text-warning text-xs font-bold cursor-pointer">
             Use {peso(fitRange.min)} – {peso(fitRange.max)}
           </button>
         </div>
       )}
-      <p className="text-xs text-slate-400 mt-1 mb-0">
+      <p className="text-xs text-ink-subtle mt-1 mb-0">
         You'll get three styles for your budget (up to the top of your range). Each spends it its own way, and every
         plant and feature you pick is in all three.
       </p>

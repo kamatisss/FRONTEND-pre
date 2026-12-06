@@ -110,7 +110,7 @@ const GardenBackground = forwardRef(function GardenBackground(
       loadTex(colorUrl, [100, 130, 80]),         // color map
       loadTex(depthUrl,      [128, 128, 128]),         // MiDaS depth (displacement)
       loadTex(normalMapUrl,     [128, 128, 255]),         // MiDaS normal from backend
-      loadTex('/textures/grass_normal.jpg', [128, 128, 255], GRASS_NORMAL_REPEAT), // seamless grass detail
+      loadTex('/textures/grass_normal.webp', [128, 128, 255], GRASS_NORMAL_REPEAT), // seamless grass detail
       loadTex('/default_garden.jpg', [100, 130, 80]),   // plain lawn for the surround (and tiled lot)
     ]).then(([colorMap, depthMap, backendNormal, grassNormal, lawn]) => {
       // ── Color space corrections ──────────────────────────────────
@@ -314,7 +314,7 @@ const GardenBackground = forwardRef(function GardenBackground(
   const edgeY = EDGING.height / 2 - 0.04;
   const label = {
     padding: '3px 9px', borderRadius: 999, background: 'rgba(255,255,255,0.92)', color: '#065F46',
-    fontFamily: "'Inter', system-ui, sans-serif", fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap',
+    fontFamily: 'var(--font-ui)', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap',
     boxShadow: '0 1px 4px rgba(0,0,0,0.18)', pointerEvents: 'none', userSelect: 'none',
   };
 

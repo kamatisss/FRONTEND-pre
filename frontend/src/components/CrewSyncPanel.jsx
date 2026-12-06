@@ -18,9 +18,9 @@ const sinceText = (iso) => {
 };
 
 const LOOK = {
-  refused: { Icon: AlertTriangle, tone: 'border-red-200 bg-red-50 text-red-900' },
-  unsent: { Icon: CloudUpload, tone: 'border-amber-200 bg-amber-50 text-amber-900' },
-  quiet: { Icon: WifiOff, tone: 'border-slate-200 bg-slate-50 text-slate-800' },
+  refused: { Icon: AlertTriangle, tone: 'border-danger-border/50 bg-danger-bg text-danger' },
+  unsent: { Icon: CloudUpload, tone: 'border-warning-border/50 bg-warning-bg text-warning' },
+  quiet: { Icon: WifiOff, tone: 'border-line bg-canvas text-ink' },
 };
 
 function line(c) {
@@ -48,28 +48,28 @@ export default function CrewSyncPanel() {
   const never = crew.filter((c) => c.state === 'never').length;
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-labelledby="crew-sync-title">
-      <h2 id="crew-sync-title" className="m-0 text-base font-extrabold text-slate-900 flex items-center gap-2">
-        <Smartphone size={17} className="text-emerald-600" /> Crew phones
+    <section className="rounded-card border border-line bg-surface p-4" aria-labelledby="crew-sync-title">
+      <h2 id="crew-sync-title" className="m-0 text-base font-bold text-ink flex items-center gap-2">
+        <Smartphone size={17} className="text-accent" /> Crew phones
       </h2>
       {problems.length > 0 ? (
         <ul className="m-0 mt-3 p-0 list-none flex flex-col gap-2">
           {problems.map((c) => {
             const { Icon, tone } = LOOK[c.state];
             return (
-              <li key={c.user_id} className={`flex items-start gap-2 rounded-xl border p-3 text-sm leading-snug ${tone}`}>
+              <li key={c.user_id} className={`flex items-start gap-2 rounded-card border p-3 text-sm leading-snug ${tone}`}>
                 <Icon size={16} className="shrink-0 mt-0.5" /><span>{line(c)}</span>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="m-0 mt-2 text-sm text-emerald-800 flex items-center gap-1.5">
+        <p className="m-0 mt-2 text-sm text-accent flex items-center gap-1.5">
           <CheckCircle2 size={15} /> Every crew phone has sent its work.
         </p>
       )}
       {(problems.length > 0 && fine > 0) || never > 0 ? (
-        <p className="m-0 mt-2 text-xs text-slate-500">
+        <p className="m-0 mt-2 text-xs text-ink-muted">
           {problems.length > 0 && fine > 0 && `${fine} other${fine === 1 ? '' : 's'} up to date. `}
           {never > 0 && `${never} ${never === 1 ? 'has' : 'have'} not opened the crew app yet.`}
         </p>

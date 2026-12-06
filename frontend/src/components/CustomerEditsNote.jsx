@@ -9,7 +9,7 @@ export default function CustomerEditsNote({ dimensions, className = '' }) {
   const what = describeEdits(edits);
   const left = edits?.notesLeft || 0;
   return (
-    <p title={edits?.notes?.length ? edits.notes.join(' / ') : undefined} className={`inline-flex items-start gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 m-0 ${className}`}>
+    <p title={edits?.notes?.length ? edits.notes.join(' / ') : undefined} className={`inline-flex items-start gap-1.5 text-xs font-semibold text-warning bg-warning-bg border border-warning-border/50 rounded-control px-2.5 py-1.5 m-0 ${className}`}>
       <Pencil size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>
         Customer edited the AI design{what ? `: ${what}` : ''}.

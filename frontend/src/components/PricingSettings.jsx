@@ -51,8 +51,8 @@ const GROUPS = [
   ] },
 ];
 
-const LABEL = 'block text-xs font-semibold text-slate-600 mb-1';
-const INPUT = 'w-full px-3 py-2 text-sm text-slate-900 border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-emerald-400';
+const LABEL = 'block text-xs font-semibold text-ink-muted mb-1';
+const INPUT = 'w-full px-3 py-2 text-sm text-ink border border-line rounded-control bg-surface focus:outline-none focus:border-sage';
 
 export default function PricingSettings() {
   const { user } = useAuth();
@@ -78,9 +78,9 @@ export default function PricingSettings() {
   }, [form]);
 
   if (user?.staff_role === 'FIELD_CREW') {
-    return <div className="p-10 text-center text-slate-500">Pricing is managed by office admins.</div>;
+    return <div className="p-10 text-center text-ink-muted">Pricing is managed by office admins.</div>;
   }
-  if (!form) return <div className="p-10 text-slate-400">{notice?.msg || 'Loading rate card…'}</div>;
+  if (!form) return <div className="p-10 text-ink-subtle">{notice?.msg || 'Loading rate card…'}</div>;
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
@@ -106,30 +106,30 @@ export default function PricingSettings() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800">
+    <div className="min-h-screen bg-canvas text-ink">
       <form onSubmit={save} className="max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-600 shadow-sm"><Calculator size={20} className="text-white" /></div>
+            <div className="p-2.5 rounded-card bg-accent shadow-sm"><Calculator size={20} className="text-white" /></div>
             <div>
-              <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 tracking-tight leading-none mb-1">Pricing</h1>
-              <p className="text-slate-500 text-xs md:text-sm m-0">The rate card behind every estimate customers see.</p>
+              <h1 className="ui-page-title mb-1">Pricing</h1>
+              <p className="text-ink-muted text-xs md:text-sm m-0">The rate card behind every estimate customers see.</p>
             </div>
           </div>
           <button type="submit" disabled={busy || !dirty}
-                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl border-none cursor-pointer disabled:opacity-40">
+                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-white bg-accent hover:bg-accent-hover rounded-card border-none cursor-pointer disabled:opacity-40">
             <Save size={15} /> {busy ? 'Saving…' : 'Save rates'}
           </button>
         </div>
 
         {form.is_sample && (
-          <div className="flex items-start gap-2 text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5">
+          <div className="flex items-start gap-2 text-sm text-warning bg-warning-bg border border-warning-border/50 rounded-card px-4 py-3 mb-5">
             <AlertTriangle size={18} className="shrink-0 mt-0.5" />
             <span><b>These are sample rates, not your business's real prices.</b> Customers already see estimates built from them. Replace them with your actual rates and save.</span>
           </div>
         )}
         {notice && (
-          <div className={`flex items-start gap-2 text-sm rounded-xl px-4 py-3 mb-5 ${notice.type === 'ok' ? 'text-emerald-800 bg-emerald-50 border border-emerald-200' : 'text-red-800 bg-red-50 border border-red-200'}`}>
+          <div className={`flex items-start gap-2 text-sm rounded-card px-4 py-3 mb-5 ${notice.type === 'ok' ? 'text-accent bg-sage-wash border border-sage-soft' : 'text-danger bg-danger-bg border border-danger-border/50'}`}>
             {notice.type === 'ok' ? <CheckCircle2 size={18} className="shrink-0 mt-0.5" /> : <AlertTriangle size={18} className="shrink-0 mt-0.5" />}
             <span>{notice.msg}</span>
           </div>
@@ -137,20 +137,20 @@ export default function PricingSettings() {
 
         <div className="flex flex-col gap-4">
           {GROUPS.map(group => (
-            <section key={group.title} className="bg-white border border-slate-200 rounded-2xl p-5">
-              <h2 className="text-sm font-extrabold text-slate-800 m-0">{group.title}</h2>
-              {group.note && <p className="text-xs text-slate-400 mt-0.5 mb-0">{group.note}</p>}
+            <section key={group.title} className="bg-surface border border-line rounded-card p-5">
+              <h2 className="text-sm font-bold text-ink m-0">{group.title}</h2>
+              {group.note && <p className="text-xs text-ink-subtle mt-0.5 mb-0">{group.note}</p>}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                 {group.fields.map(([key, label, unit]) => (
                   <div key={key}>
-                    <label className={LABEL} htmlFor={key}>{label} <span className="text-slate-400 font-normal">({unit})</span></label>
-                    <input id={key} type="number" min="0" step="0.01" className={`${INPUT} ${errors[key] ? 'border-red-400' : ''}`}
+                    <label className={LABEL} htmlFor={key}>{label} <span className="text-ink-subtle font-normal">({unit})</span></label>
+                    <input id={key} type="number" min="0" step="0.01" className={`${INPUT} ${errors[key] ? 'border-danger-border' : ''}`}
                            value={form[key]} onChange={e => set(key, e.target.value)} />
-                    {errors[key] && <p className="text-xs text-red-600 mt-1 mb-0">{errors[key]}</p>}
+                    {errors[key] && <p className="text-xs text-danger mt-1 mb-0">{errors[key]}</p>}
                   </div>
                 ))}
                 {group.title === 'Tax & shop' && (
-                  <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer sm:col-span-2">
+                  <label className="flex items-center gap-2 text-sm text-ink-2 cursor-pointer sm:col-span-2">
                     <input type="checkbox" checked={!!form.vat_registered} onChange={e => set('vat_registered', e.target.checked)} />
                     The business is VAT-registered (adds VAT to project estimates)
                   </label>
@@ -167,7 +167,7 @@ export default function PricingSettings() {
         </div>
 
         {example !== null && (
-          <p className="text-sm text-slate-600 bg-white border border-slate-200 rounded-2xl px-5 py-4 mt-4 mb-0">
+          <p className="text-sm text-ink-muted bg-surface border border-line rounded-card px-5 py-4 mt-4 mb-0">
             <b>Example with these rates:</b> a 10 × 10 m garden with 3 palms, 10 shrubs and 20 flowers (sample plant prices) would be estimated at about <b>₱{example.toLocaleString()}</b>.
           </p>
         )}

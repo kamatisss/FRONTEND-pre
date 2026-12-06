@@ -19,8 +19,8 @@ const AREAS = [
 ];
 const AREA_ICON = Object.fromEntries(AREAS.map(([k, , Icon]) => [k, Icon]));
 const TONE = {
-  money: 'bg-amber-50 text-amber-800', stock: 'bg-blue-50 text-blue-700', work: 'bg-emerald-50 text-emerald-700',
-  people: 'bg-violet-50 text-violet-700', settings: 'bg-slate-100 text-slate-700',
+  money: 'bg-warning-bg text-warning', stock: 'bg-info-bg text-info', work: 'bg-sage-wash text-accent',
+  people: 'bg-info-bg text-info', settings: 'bg-sunken text-ink-2',
 };
 
 const dayLabel = (iso) => {
@@ -60,12 +60,12 @@ export default function ActivityLog() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="max-w-4xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: 'var(--font-ui)' }}>
       <div className="flex items-start gap-3 mb-5">
-        <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><ScrollText size={22} /></span>
+        <span className="w-11 h-11 rounded-card bg-sage-wash text-accent flex items-center justify-center shrink-0"><ScrollText size={22} /></span>
         <div>
-          <h1 className="m-0 text-2xl font-extrabold text-slate-900 tracking-tight">Activity log</h1>
-          <p className="m-0 mt-0.5 text-sm text-slate-500">Who changed prices, stock, money, roles and settings. Entries can't be edited or deleted.</p>
+          <h1 className="ui-page-title m-0">Activity log</h1>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">Who changed prices, stock, money, roles and settings. Entries can't be edited or deleted.</p>
         </div>
       </div>
 
@@ -73,41 +73,41 @@ export default function ActivityLog() {
         {AREAS.map(([key, label]) => (
           <button key={key || 'all'} type="button" aria-pressed={area === key} onClick={() => go({ area: key, page: 1 })}
             className={`h-10 px-4 rounded-full text-sm font-semibold border cursor-pointer whitespace-nowrap shrink-0
-              ${area === key ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+              ${area === key ? 'bg-accent border-accent text-white' : 'bg-surface border-line text-ink-muted hover:bg-canvas'}`}>
             {label}
           </button>
         ))}
       </div>
 
-      {error && <p role="alert" className="m-0 mb-4 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>}
+      {error && <p role="alert" className="m-0 mb-4 text-sm font-semibold text-danger bg-danger-bg border border-danger-border/50 rounded-card px-4 py-3">{error}</p>}
 
-      {loading && !error ? <div className="h-80 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+      {loading && !error ? <div className="h-80 bg-surface border border-line rounded-card animate-pulse" />
         : !groups.length ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-500">
+          <div className="bg-surface border border-line rounded-card p-8 text-center text-ink-muted">
             Nothing recorded {area ? 'here ' : ''}yet. Changes appear here as your team works.
           </div>
         ) : (
           <div className="flex flex-col gap-5">
             {groups.map(g => (
               <section key={g.label}>
-                <h2 className="m-0 mb-2 text-xs font-extrabold uppercase tracking-wider text-slate-500">{g.label}</h2>
-                <ul className="m-0 p-0 list-none bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100 overflow-hidden">
+                <h2 className="m-0 mb-2 text-xs font-bold text-ink-muted">{g.label}</h2>
+                <ul className="m-0 p-0 list-none bg-surface border border-line rounded-card divide-y divide-line overflow-hidden">
                   {g.rows.map(row => {
                     const Icon = AREA_ICON[row.area] || ScrollText;
                     const body = (
                       <>
-                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${TONE[row.area] || TONE.settings}`}><Icon size={16} /></span>
+                        <span className={`w-9 h-9 rounded-card flex items-center justify-center shrink-0 ${TONE[row.area] || TONE.settings}`}><Icon size={16} /></span>
                         <span className="flex-1 min-w-0">
-                          <span className="block text-[15px] text-slate-900 leading-snug">{row.summary}</span>
-                          <span className="block text-xs text-slate-500 mt-0.5">{row.actor} · {time(row.created_at)}</span>
+                          <span className="block text-[15px] text-ink leading-snug">{row.summary}</span>
+                          <span className="block text-xs text-ink-muted mt-0.5">{row.actor} · {time(row.created_at)}</span>
                         </span>
-                        {row.link && <ChevronRight size={18} className="text-slate-400 shrink-0 self-center" />}
+                        {row.link && <ChevronRight size={18} className="text-ink-subtle shrink-0 self-center" />}
                       </>
                     );
                     return (
                       <li key={row.id}>
                         {row.link
-                          ? <Link to={row.link} className="flex items-start gap-3 px-4 py-3 no-underline hover:bg-slate-50">{body}</Link>
+                          ? <Link to={row.link} className="flex items-start gap-3 px-4 py-3 no-underline hover:bg-canvas">{body}</Link>
                           : <div className="flex items-start gap-3 px-4 py-3">{body}</div>}
                       </li>
                     );

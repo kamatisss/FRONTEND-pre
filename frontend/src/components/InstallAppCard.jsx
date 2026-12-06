@@ -35,23 +35,23 @@ export default function InstallAppCard({ reason = 'Opens full-screen like an app
   };
 
   return (
-    <section aria-label="Install the app" className="relative bg-white border border-emerald-200 rounded-2xl p-4 md:p-5" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <section aria-label="Install the app" className="relative bg-surface border border-sage-soft rounded-card p-4 md:p-5" style={{ fontFamily: 'var(--font-ui)' }}>
       <button type="button" onClick={dismiss} aria-label="Not now"
-        className="absolute top-2 right-2 w-9 h-9 rounded-lg bg-transparent border-none text-slate-400 hover:text-slate-600 cursor-pointer flex items-center justify-center">
+        className="absolute top-2 right-2 w-9 h-9 rounded-control bg-transparent border-none text-ink-subtle hover:text-ink-muted cursor-pointer flex items-center justify-center">
         <X size={18} />
       </button>
       <div className="flex items-start gap-3 pr-8">
-        <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Smartphone size={20} /></span>
+        <span className="w-11 h-11 rounded-card bg-sage-wash text-accent flex items-center justify-center shrink-0"><Smartphone size={20} /></span>
         <div className="min-w-0">
-          <p className="m-0 font-bold text-slate-900 text-[15px]">Install Garden Studio</p>
-          <p className="m-0 mt-0.5 text-sm text-slate-600">{reason}</p>
+          <p className="m-0 font-bold text-ink text-[15px]">Install Garden Studio</p>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">{reason}</p>
         </div>
       </div>
       {iosSteps ? (
         <div className="mt-4"><IosInstallSteps /></div>
       ) : (
         <button type="button" onClick={onInstall}
-          className="mt-4 h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold border-none cursor-pointer inline-flex items-center gap-2">
+          className="mt-4 h-11 px-5 rounded-card bg-accent hover:bg-accent-hover text-white font-bold border-none cursor-pointer inline-flex items-center gap-2">
           <Download size={17} /> {ios ? 'Show me how' : 'Install app'}
         </button>
       )}

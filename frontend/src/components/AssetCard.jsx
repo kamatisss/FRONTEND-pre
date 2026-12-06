@@ -18,16 +18,16 @@ export default function AssetCard({ product, isSelected, onClick }) {
     <div
       onClick={() => onClick(product)}
       className={`
-        group relative flex flex-col rounded-2xl overflow-hidden cursor-pointer
-        transition-all duration-300 select-none bg-white
-        border border-gray-200
+        group relative flex flex-col rounded-card overflow-hidden cursor-pointer
+        transition-all duration-300 select-none bg-surface
+        border border-line
         ${isSelected
-          ? 'ring-2 ring-emerald-500 shadow-lg'
-          : 'hover:shadow-lg hover:border-emerald-200'}
+          ? 'ring-2 ring-accent shadow-lg'
+          : 'hover:shadow-lg hover:border-sage-soft'}
       `}
     >
       {/* ── Product Image ── */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-50 border-b border-gray-50">
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-canvas border-b border-line">
         {product.thumbnail ? (
           <img
             src={product.thumbnail}
@@ -35,15 +35,15 @@ export default function AssetCard({ product, isSelected, onClick }) {
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-gray-300">
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-line-2">
             <CatIcon size={32} strokeWidth={1.5} />
-            <span className="text-[10px] font-bold uppercase tracking-widest">Preview</span>
+            <span className="text-caption font-bold ">Preview</span>
           </div>
         )}
 
         {/* Selected checkmark */}
         {isSelected && (
-          <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center shadow-md">
+          <span className="absolute top-2 right-2 w-6 h-6 rounded-full bg-accent-hover flex items-center justify-center shadow-md">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
@@ -53,17 +53,17 @@ export default function AssetCard({ product, isSelected, onClick }) {
 
       {/* ── Product Info ── */}
       <div className="flex flex-col p-3 pb-4">
-        <p className="text-sm font-bold text-gray-800 truncate mb-1" title={product.name}>
+        <p className="text-sm font-bold text-ink truncate mb-1" title={product.name}>
           {product.name}
         </p>
         
         {product.stock_quantity !== undefined && (
-          <p className="text-[11px] font-bold text-gray-400 truncate mb-2 uppercase tracking-tight">
+          <p className="text-caption font-bold text-ink-subtle truncate mb-2 tracking-tight">
             {product.stock_quantity > 0 ? `${product.stock_quantity} available` : 'Restocking soon'}
           </p>
         )}
         
-        <p className="text-sm font-black text-emerald-600">
+        <p className="text-sm font-bold text-accent">
           ₱{price}
         </p>
       </div>

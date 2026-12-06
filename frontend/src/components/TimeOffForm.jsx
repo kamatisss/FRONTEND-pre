@@ -55,56 +55,56 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
     setBusy(false);
   };
 
-  const field = 'w-full h-11 rounded-lg border border-slate-300 px-3 text-base bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400/40';
+  const field = 'w-full h-11 rounded-control border border-line-2 px-3 text-base bg-surface focus:outline-none focus:ring-2 focus:ring-focus/40';
   return (
     <form onSubmit={(e) => { e.preventDefault(); if (!problem) save(); }} className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label htmlFor="to-start" className="block text-[13px] font-bold text-slate-600 mb-1">First day</label>
+          <label htmlFor="to-start" className="block text-[13px] font-bold text-ink-muted mb-1">First day</label>
           <input id="to-start" type="date" min={today} value={start} disabled={busy}
             onChange={(e) => { setStart(e.target.value); if (!end || end < e.target.value) setEnd(e.target.value); reset(); }} className={field} />
         </div>
         <div>
-          <label htmlFor="to-end" className="block text-[13px] font-bold text-slate-600 mb-1">Last day</label>
+          <label htmlFor="to-end" className="block text-[13px] font-bold text-ink-muted mb-1">Last day</label>
           <input id="to-end" type="date" min={start || today} max={office ? undefined : isoPlus(today, CREW_AHEAD_DAYS)} value={end} disabled={busy}
             onChange={(e) => { setEnd(e.target.value); reset(); }} className={field} />
         </div>
       </div>
       {span === 1 && (
         <fieldset className="mx-0 p-0 border-none">
-          <legend className="block text-[13px] font-bold text-slate-600 mb-1">How long</legend>
+          <legend className="block text-[13px] font-bold text-ink-muted mb-1">How long</legend>
           <div className="grid grid-cols-3 gap-1.5">
             {DAY_PARTS.map(([k, label, hours]) => (
               <button key={k || 'day'} type="button" aria-pressed={part === k} onClick={() => { setPart(k); reset(); }} disabled={busy}
-                className={`min-h-[44px] px-2 rounded-lg border text-sm font-bold cursor-pointer leading-tight ${part === k ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 text-slate-700'}`}>
+                className={`min-h-[44px] px-2 rounded-control border text-sm font-bold cursor-pointer leading-tight ${part === k ? 'bg-ink border-ink text-white' : 'bg-surface border-line-2 text-ink-2'}`}>
                 {label}
-                {hours && <span className={`block text-[11px] font-semibold ${part === k ? 'text-slate-300' : 'text-slate-500'}`}>{hours}</span>}
+                {hours && <span className={`block text-[11px] font-semibold ${part === k ? 'text-line-2' : 'text-ink-muted'}`}>{hours}</span>}
               </button>
             ))}
           </div>
         </fieldset>
       )}
       <fieldset className="mx-0 p-0 border-none">
-        <legend className="block text-[13px] font-bold text-slate-600 mb-1">Why</legend>
+        <legend className="block text-[13px] font-bold text-ink-muted mb-1">Why</legend>
         <div className="flex flex-wrap gap-1.5">
           {TIME_OFF_KINDS.map(([k, label]) => (
             <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); reset(); }} disabled={busy}
-              className={`min-h-[40px] px-3 rounded-full border text-sm font-bold cursor-pointer ${kind === k ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-300 text-slate-700'}`}>
+              className={`min-h-[40px] px-3 rounded-full border text-sm font-bold cursor-pointer ${kind === k ? 'bg-ink border-ink text-white' : 'bg-surface border-line-2 text-ink-2'}`}>
               {label}
             </button>
           ))}
         </div>
       </fieldset>
       <div>
-        <label htmlFor="to-note" className="block text-[13px] font-bold text-slate-600 mb-1">
-          Note{kind === 'other' ? <span className="text-red-600"> *</span> : <span className="font-normal text-slate-400"> (optional)</span>}
+        <label htmlFor="to-note" className="block text-[13px] font-bold text-ink-muted mb-1">
+          Note{kind === 'other' ? <span className="text-danger"> *</span> : <span className="font-normal text-ink-subtle"> (optional)</span>}
         </label>
         <input id="to-note" type="text" value={note} maxLength={200} disabled={busy} onChange={(e) => setNote(e.target.value)}
           placeholder={office ? 'e.g. Called in sick' : 'e.g. Family event'} className={field} />
       </div>
 
       {conflicts ? (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+        <div className="rounded-card border border-warning-border bg-warning-bg p-3 text-sm text-warning" role="alert">
           <p className="m-0 font-bold flex items-center gap-1.5"><AlertTriangle size={15} />
             {office ? `${crewName || 'They'} ${conflicts.length === 1 ? 'has a job' : `have ${conflicts.length} jobs`} ${when}`
               : `You have ${conflicts.length === 1 ? 'a job' : `${conflicts.length} jobs`} ${when}`}
@@ -115,15 +115,15 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
           {office ? (
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button type="button" disabled={busy} onClick={() => save({ remove_from_jobs: true })}
-                className="min-h-[44px] rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold border-none cursor-pointer disabled:opacity-50">Take them off these jobs</button>
+                className="min-h-[44px] rounded-control bg-warning hover:bg-warning text-white font-bold border-none cursor-pointer disabled:opacity-50">Take them off these jobs</button>
               <button type="button" disabled={busy} onClick={() => save({ remove_from_jobs: false })}
-                className="min-h-[44px] rounded-lg bg-white border border-amber-300 text-amber-900 font-bold cursor-pointer disabled:opacity-50">Keep them on</button>
+                className="min-h-[44px] rounded-control bg-surface border border-warning-border text-warning font-bold cursor-pointer disabled:opacity-50">Keep them on</button>
             </div>
           ) : (
             <>
               <p className="m-0 mt-2">Saving declines {conflicts.length === 1 ? 'it' : 'them'}, so the office can send someone else.</p>
               <button type="button" disabled={busy} onClick={() => save({ confirm_decline: true })}
-                className="mt-2 w-full min-h-[48px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold border-none cursor-pointer disabled:opacity-50">
+                className="mt-2 w-full min-h-[48px] rounded-card bg-warning hover:bg-warning text-white font-bold border-none cursor-pointer disabled:opacity-50">
                 {busy ? 'Saving…' : `Decline ${conflicts.length === 1 ? 'this job' : 'these jobs'} and save`}
               </button>
             </>
@@ -131,15 +131,15 @@ export default function TimeOffForm({ api, headers, crewId = null, crewName = ''
         </div>
       ) : (
         <>
-          {problem && start && <p className="m-0 text-[13px] text-slate-500">{problem}</p>}
+          {problem && start && <p className="m-0 text-[13px] text-ink-muted">{problem}</p>}
           <button type="submit" disabled={busy || !!problem}
-            className="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold border-none cursor-pointer disabled:opacity-40 inline-flex items-center justify-center gap-2">
+            className="w-full min-h-[48px] rounded-card bg-accent hover:bg-accent-hover text-white font-bold border-none cursor-pointer disabled:opacity-40 inline-flex items-center justify-center gap-2">
             {busy && <Loader2 size={16} className="animate-spin" />}
             {span > 1 ? `Mark ${span} days unavailable` : half ? `Mark the ${PART_WORD[half]} unavailable` : 'Mark this day unavailable'}
           </button>
         </>
       )}
-      {error && <p role="alert" className="m-0 text-[13px] font-semibold text-red-700">{error}</p>}
+      {error && <p role="alert" className="m-0 text-[13px] font-semibold text-danger">{error}</p>}
     </form>
   );
 }

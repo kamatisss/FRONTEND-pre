@@ -24,21 +24,21 @@ export default function CornerPins({ frameRef, corners, labels, onChange, outlin
   };
   const end = () => { drag.current = null; setActive(null); };
   const points = (typeof outline === 'number' ? corners.slice(0, outline) : corners).map(c => `${c.u * 100},${c.v * 100}`).join(' ');
-  const pinColor = good ? '#10b981' : '#fbbf24';
+  const pinColor = good ? '#2A4F3A' : '#B7791F';
   const held = active && corners[active.i];
   return (
     <div style={{ position: 'absolute', inset: -reach, zIndex: 5, touchAction: 'none' }}
       onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
       <div style={{ position: 'absolute', inset: reach }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', overflow: 'visible' }}>
-          {outline && <polygon points={points} fill={good ? 'rgba(16,185,129,0.10)' : 'rgba(251,191,36,0.10)'} stroke={pinColor} strokeWidth="0.5" vectorEffect="non-scaling-stroke"
+          {outline && <polygon points={points} fill={good ? 'rgba(31,61,44,0.10)' : 'rgba(251,191,36,0.10)'} stroke={pinColor} strokeWidth="0.5" vectorEffect="non-scaling-stroke"
             style={{ strokeWidth: 2 }} strokeDasharray="6 4" />}
         </svg>
         {corners.map((c, i) => {
           if (c.skip) return null;
           const outside = c.u < 0 || c.u > 1 || c.v < 0 || c.v > 1;
           const bad = warn.includes(i);
-          const fill = bad ? '#ef4444' : pinColor;
+          const fill = bad ? '#9C3424' : pinColor;
           return (
             <button key={`${i}-${labels[i]}`} type="button" aria-label={`Move the ${labels[i].toLowerCase()} pin`}
               onPointerDown={(e) => {
@@ -55,7 +55,7 @@ export default function CornerPins({ frameRef, corners, labels, onChange, outlin
               <span style={{ position: 'absolute', left: '50%', top: c.v > 0.5 ? -14 : 40, whiteSpace: 'nowrap',
                 // Near a side of the photo the label reaches inwards, so it isn't cut off
                 transform: `translateX(${c.u > 0.8 ? '-88%' : c.u < 0.2 ? '-12%' : '-50%'})`,
-                fontSize: 11, fontWeight: 800, color: bad ? '#fff' : '#0f172a', background: bad ? 'rgba(239,68,68,0.95)' : good ? 'rgba(167,243,208,0.97)' : 'rgba(251,191,36,0.95)', borderRadius: 4,
+                fontSize: 11, fontWeight: 700, color: bad ? '#fff' : '#1E1A16', background: bad ? 'rgba(239,68,68,0.95)' : good ? 'rgba(167,243,208,0.97)' : 'rgba(251,191,36,0.95)', borderRadius: 4,
                 padding: '1px 6px', pointerEvents: 'none' }}>
                 {labels[i]}{outside ? ' · off the photo' : ''}
               </span>
@@ -69,7 +69,7 @@ export default function CornerPins({ frameRef, corners, labels, onChange, outlin
           const left = Math.min(active.w + reach - LOUPE, Math.max(-reach, x - LOUPE / 2));
           return (
             <div aria-hidden="true" style={{ position: 'absolute', left, top, width: LOUPE, height: LOUPE, borderRadius: '50%', overflow: 'hidden',
-              border: `3px solid ${pinColor}`, boxShadow: '0 4px 14px rgba(0,0,0,0.45)', pointerEvents: 'none', background: '#0f172a' }}>
+              border: `3px solid ${pinColor}`, boxShadow: '0 4px 14px rgba(0,0,0,0.45)', pointerEvents: 'none', background: '#1E1A16' }}>
               <div style={{ position: 'absolute', left: LOUPE / 2 - x * ZOOM, top: LOUPE / 2 - y * ZOOM, width: active.w * ZOOM, height: active.h * ZOOM,
                 backgroundImage: `url("${loupeUrl}")`, backgroundSize: '100% 100%' }} />
               <div style={{ position: 'absolute', left: LOUPE / 2 - 0.75, top: 14, bottom: 14, width: 1.5, background: 'rgba(255,255,255,0.9)' }} />

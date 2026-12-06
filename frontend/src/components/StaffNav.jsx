@@ -22,12 +22,12 @@ function NavItem({ link, variant, onNavigate }) {
   const drawer = variant === 'drawer';
   return (
     <Link to={to} title={label} onClick={onNavigate} aria-current={active ? 'page' : undefined}
-      className={`group flex items-center gap-3 rounded-xl no-underline transition-colors duration-150 ${rail ? 'justify-center h-11 w-11 mx-auto' : drawer ? 'px-3.5 py-3' : 'px-3 py-2.5'} ${active
-        ? 'bg-emerald-50 text-emerald-800 font-semibold'
-        : 'text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900'}`}>
-      <Icon size={18} className={`shrink-0 ${active ? 'text-emerald-700' : 'text-slate-400 group-hover:text-slate-600'}`} />
-      {!rail && <span className={`${drawer ? 'text-[15px]' : 'text-sm'} truncate`}>{label}</span>}
-      {active && !rail && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />}
+      className={`group relative flex items-center gap-3 rounded-control no-underline transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 ${rail ? 'justify-center h-11 w-11 mx-auto' : drawer ? 'px-3.5 min-h-[48px]' : 'px-3 min-h-[40px]'} ${active
+        ? 'bg-accent-subtle text-accent font-semibold'
+        : 'text-ink-2 font-medium hover:bg-sunken hover:text-ink'}`}>
+      {active && !rail && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-accent" aria-hidden="true" />}
+      <Icon size={18} aria-hidden="true" className={`shrink-0 ${active ? 'text-accent' : 'text-ink-icon group-hover:text-ink-2'}`} />
+      {!rail && <span className={`${drawer ? 'text-body' : 'text-ui'} truncate`}>{label}</span>}
     </Link>
   );
 }
@@ -48,7 +48,7 @@ export default function StaffNav({ links, variant = 'sidebar', onNavigate }) {
     return (
       <nav aria-label="Main" className="flex flex-col gap-1">
         {groups.map((g, i) => (
-          <div key={g.key} className={`flex flex-col gap-1 ${i ? 'pt-2 mt-1 border-t border-slate-100' : ''}`}>
+          <div key={g.key} className={`flex flex-col gap-1 ${i ? 'pt-2 mt-1 border-t border-line' : ''}`}>
             {g.links.map(l => <NavItem key={l.label} link={l} variant="rail" onNavigate={onNavigate} />)}
           </div>
         ))}
@@ -69,14 +69,14 @@ export default function StaffNav({ links, variant = 'sidebar', onNavigate }) {
           <div key={g.key} className="flex flex-col">
             {hasActive ? (
               // The current page's group stays open: a plain heading, nothing to fold
-              <p className="m-0 px-3 pt-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">{g.label}</p>
+              <p className="m-0 px-3 pt-4 pb-1.5 text-caption font-semibold text-ink-muted">{g.label}</p>
             ) : (
               <button type="button" onClick={() => toggle(g.key, isOpen)} aria-expanded={isOpen} aria-controls={id}
-                className="w-full flex items-center justify-between gap-2 px-3 pt-3 pb-1.5 border-none bg-transparent cursor-pointer text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-600 rounded-lg">
+                className="w-full flex items-center justify-between gap-2 px-3 pt-4 pb-1.5 border-none bg-transparent cursor-pointer text-caption font-semibold text-ink-muted hover:text-ink rounded-control focus-visible:outline-2 focus-visible:outline-focus">
                 <span>{g.label}</span>
                 <span className="flex items-center gap-1.5">
-                  {!isOpen && <span className="normal-case tracking-normal font-semibold text-slate-400 tabular-nums">{g.links.length}</span>}
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
+                  {!isOpen && <span className="font-medium text-ink-muted tabular-nums">{g.links.length}</span>}
+                  <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-200 ${isOpen ? '' : '-rotate-90'}`} />
                 </span>
               </button>
             )}

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { X, Leaf, Sparkles } from 'lucide-react';
+import React, { useEffect, useId, useState } from 'react';
+import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { clearGuestDesign } from '../services/guestSession';
 import { API_BASE_URL as API_ROOT } from '../config';
+import { hasUnopenedBooking } from '../data/pendingBooking';
 
 const API_BASE = API_ROOT;
 
@@ -12,9 +13,9 @@ const API_BASE = API_ROOT;
 export default function GuestAuthModal({
   onClose,
   onAuthSuccess,
-  title = 'Save your design & book your pros',
-  subtitle = 'Create a free account to unlock booking, design history, and dedicated landscapers.',
-  cta = 'Continue Booking',
+  title = 'Save your design and book our crew',
+  subtitle = 'A free account keeps your designs and lets you book our crew to build them.',
+  cta = 'Continue booking',
 }) {
   const { loginUserSilent } = useAuth();
   const navigate = useNavigate();
@@ -24,6 +25,20 @@ export default function GuestAuthModal({
   const [reg, setReg] = useState({ username: '', first_name: '', last_name: '', email: '', password: '', confirm: '', accept: false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const uid = useId();
+  const f = (name) => `${uid}-${name}`;
+
+  // Escape closes, like any dialog; the page behind doesn't scroll while it's open
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  // "Open AI Designer" → "Sign in and open AI Designer"
+  const signInLabel = `Sign in and ${cta.charAt(0).toLowerCase()}${cta.slice(1)}`;
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -32,14 +47,17 @@ export default function GuestAuthModal({
     try {
       await loginUserSilent(signIn.username, signIn.password);
       clearGuestDesign();
-      if (localStorage.getItem('pending_booking_context')) {
+      if (hasUnopenedBooking()) {
         onClose();
         navigate('/book-service');
       } else {
         onAuthSuccess('signin');
       }
     } catch (err) {
-      setError(err.message || 'Invalid credentials. Please try again.');
+      const msg = err.message || '';
+      setError(!msg || /no active account|credentials/i.test(msg)
+        ? "That username and password don't match an account. Check them and try again."
+        : msg);
     } finally {
       setLoading(false);
     }
@@ -67,7 +85,7 @@ export default function GuestAuthModal({
       if (res.status === 201) {
         await loginUserSilent(reg.username, reg.password);
         clearGuestDesign();
-        if (localStorage.getItem('pending_booking_context')) {
+        if (hasUnopenedBooking()) {
           onClose();
           navigate('/book-service');
         } else {
@@ -87,136 +105,87 @@ export default function GuestAuthModal({
   return (
     <>
       <style>{`
-        .gam-overlay {
-          position: fixed; inset: 0; z-index: 1000;
-          background: rgba(15,23,42,0.55);
-          backdrop-filter: blur(4px);
-          display: flex; align-items: flex-start; justify-content: center;
-          padding: 16px;
+        /* Public-site look (sand, forest, Fraunces): this is the sign-in moment for guests */
+        .gam-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(22,48,31,0.55);
+          display: flex; align-items: flex-start; justify-content: center; padding: 16px;
           overflow-y: auto; overscroll-behavior: contain;   /* phone keyboard open: the form scrolls */
-        }
-        .gam-card {
-          background: #fff;
-          border-radius: 24px;
-          width: 100%; max-width: 440px; margin: auto 0;   /* centred when it fits, scrolls when it doesn't */
-          box-shadow: 0 24px 64px rgba(15,23,42,0.18), 0 4px 16px rgba(15,23,42,0.08);
-          overflow: hidden;
-          position: relative;
-        }
-        .gam-header {
-          background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 100%);
-          padding: 28px 28px 20px;
-          border-bottom: 1px solid #d1fae5;
-          text-align: center;
-        }
-        .gam-badge {
-          display: inline-flex; align-items: center; gap: 6px;
-          padding: 4px 12px;
-          background: #d1fae5; border: 1px solid #a7f3d0;
-          border-radius: 100px;
-          font-size: 11px; font-weight: 700; color: #059669;
-          letter-spacing: 0.5px; text-transform: uppercase;
-          margin-bottom: 12px;
-        }
-        .gam-headline {
-          font-size: 20px; font-weight: 900; color: #0f172a;
-          margin: 0 0 6px; letter-spacing: -0.5px; line-height: 1.25;
-        }
-        .gam-subline {
-          font-size: 13.5px; color: #64748b; margin: 0; line-height: 1.5;
-        }
-        .gam-tabs {
-          display: flex; border-bottom: 1px solid #e2e8f0;
-          background: #f8fafc;
-        }
-        .gam-tab {
-          flex: 1; padding: 12px; font-size: 13.5px; font-weight: 700;
-          border: none; background: none; cursor: pointer;
-          color: #94a3b8; transition: color 0.15s;
-          border-bottom: 2px solid transparent;
-        }
-        .gam-tab.active { color: #059669; border-bottom-color: #10b981; background: #fff; }
+          animation: gam-fade 200ms ease; }
+        .gam-card { position: relative; width: 100%; max-width: 440px; margin: auto 0;   /* centred when it fits, scrolls when it doesn't */
+          background: var(--gs-sand); color: var(--gs-ink); border-radius: var(--gs-radius-lg); overflow: hidden;
+          font-family: var(--gs-font-body); box-shadow: 0 24px 64px rgba(22,48,31,0.3);
+          animation: gam-in 240ms var(--gs-ease-out); }
+        @keyframes gam-fade { from { opacity: 0; } }
+        @keyframes gam-in { from { opacity: 0; transform: scale(0.97) translateY(6px); } }
+        @media (prefers-reduced-motion: reduce) { .gam-card { animation: gam-fade 200ms ease; } }
+        .gam-header { padding: 32px 28px 20px; }
+        .gam-headline { margin: 0 40px 8px 0; font-family: var(--gs-font-display); font-weight: 400; font-size: 26px; line-height: 1.15;
+          letter-spacing: -0.01em; color: var(--gs-forest); font-variation-settings: 'opsz' 72, 'SOFT' 30; text-wrap: balance; }
+        .gam-subline { margin: 0; font-size: var(--gs-text-sm); line-height: 1.55; color: var(--gs-ink-muted); }
+        .gam-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0 28px; padding: 3px;
+          border: 1px solid var(--gs-line); border-radius: var(--gs-radius); }
+        .gam-tab { min-height: 40px; border: none; border-radius: 4px; background: none; cursor: pointer; font: inherit;
+          font-size: 14px; font-weight: 500; color: var(--gs-ink-muted);
+          transition: background-color var(--gs-dur-ui) ease, color var(--gs-dur-ui) ease; }
+        .gam-tab.active { background: var(--gs-forest); color: var(--gs-sand); }
         .gam-body { padding: 24px 28px 28px; }
-        .gam-label {
-          display: block; font-size: 12px; font-weight: 700;
-          color: #475569; letter-spacing: 0.4px; margin-bottom: 6px;
-          text-transform: uppercase;
-        }
-        .gam-input {
-          width: 100%; box-sizing: border-box;
-          padding: 10px 14px; border-radius: 10px;
-          border: 1.5px solid #e2e8f0; background: #f8fafc;
-          font-size: 14px; color: #0f172a; font-family: inherit;
-          transition: border-color 0.15s, box-shadow 0.15s;
-          outline: none;
-        }
-        .gam-input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.12); background: #fff; }
-        .gam-field { margin-bottom: 14px; }
-        .gam-consent { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 14px; font-size: 13px; line-height: 1.5; color: #475569; cursor: pointer; }
-        .gam-consent input { width: 18px; height: 18px; margin-top: 1px; accent-color: #10b981; flex-shrink: 0; }
-        .gam-consent a { color: #059669; font-weight: 600; }
-        .gam-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-        .gam-submit {
-          width: 100%; padding: 13px;
-          background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-          color: white; border: none; border-radius: 12px;
-          font-size: 15px; font-weight: 800; cursor: pointer;
-          font-family: inherit; letter-spacing: -0.3px;
-          transition: opacity 0.15s, transform 0.15s;
-          box-shadow: 0 4px 12px rgba(16,185,129,0.35);
-          margin-top: 8px;
-        }
-        .gam-submit:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .gam-label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--gs-ink); }
+        .gam-input { width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px; border-radius: var(--gs-radius);
+          border: 1px solid var(--gs-line); background: #FBF8F2; font: inherit; font-size: 16px; color: var(--gs-ink);
+          transition: border-color var(--gs-dur-ui) ease; outline: none; }
+        .gam-input::placeholder { color: var(--gs-ink-faint); }
+        .gam-input:focus-visible, .gam-input:focus { border-color: var(--gs-forest); outline: 2px solid var(--gs-clay); outline-offset: 1px; }
+        .gam-field { margin-bottom: 16px; }
+        .gam-consent { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 16px; font-size: 14px; line-height: 1.5; color: var(--gs-ink-muted); cursor: pointer; }
+        .gam-consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gs-forest); flex-shrink: 0; }
+        .gam-consent a { color: var(--gs-clay-ink); font-weight: 500; }
+        .gam-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .gam-submit { width: 100%; margin-top: 8px; white-space: normal; text-align: center; line-height: 1.3; }
         .gam-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .gam-error {
-          background: #fef2f2; border: 1px solid #fecaca;
-          border-radius: 10px; padding: 10px 14px;
-          font-size: 13px; color: #dc2626; margin-bottom: 14px;
+        .gam-error { margin-bottom: 16px; padding: 10px 14px; border-left: 3px solid var(--gs-clay); background: #F6E3D8;
+          font-size: 14px; line-height: 1.5; color: var(--gs-clay-ink); }
+        .gam-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; display: grid; place-items: center;
+          border: none; border-radius: var(--gs-radius); background: none; color: var(--gs-ink-muted); cursor: pointer;
+          transition: background-color var(--gs-dur-ui) ease, color var(--gs-dur-ui) ease; }
+        @media (hover: hover) and (pointer: fine) {
+          .gam-close:hover { background: var(--gs-sand-deep); color: var(--gs-ink); }
+          .gam-tab:not(.active):hover { color: var(--gs-ink); }
         }
-        .gam-close {
-          position: absolute; top: 14px; right: 14px;
-          width: 32px; height: 32px; border-radius: 50%;
-          background: rgba(15,23,42,0.06); border: none; cursor: pointer;
-          display: flex; align-items: center; justify-content: center;
-          color: #64748b; transition: background 0.15s, color 0.15s;
-        }
-        .gam-close:hover { background: #fee2e2; color: #dc2626; }
+        @media (max-width: 420px) { .gam-header { padding: 28px 20px 18px; } .gam-tabs { margin: 0 20px; } .gam-body { padding: 20px 20px 24px; } }
       `}</style>
 
       <div className="gam-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-        <div className="gam-card">
-          <button className="gam-close" onClick={onClose} aria-label="Close">
-            <X size={16} />
+        <div className="gam-card gs-site" role="dialog" aria-modal="true" aria-labelledby={f('title')} aria-describedby={f('sub')}>
+          <button type="button" className="gam-close" onClick={onClose} aria-label="Close">
+            <X size={18} />
           </button>
 
           <div className="gam-header">
-            <div className="gam-badge"><Leaf size={11} /> Garden Studio</div>
-            <h2 className="gam-headline">{title}</h2>
-            <p className="gam-subline">{subtitle}</p>
+            <h2 className="gam-headline" id={f('title')}>{title}</h2>
+            <p className="gam-subline" id={f('sub')}>{subtitle}</p>
           </div>
 
-          <div className="gam-tabs">
-            <button className={`gam-tab ${tab === 'signin' ? 'active' : ''}`} onClick={() => { setTab('signin'); setError(''); }}>Sign In</button>
-            <button className={`gam-tab ${tab === 'register' ? 'active' : ''}`} onClick={() => { setTab('register'); setError(''); }}>Create Account</button>
+          <div className="gam-tabs" role="group" aria-label="Sign in or create an account">
+            <button type="button" className={`gam-tab ${tab === 'signin' ? 'active' : ''}`} aria-pressed={tab === 'signin'} onClick={() => { setTab('signin'); setError(''); }}>Sign in</button>
+            <button type="button" className={`gam-tab ${tab === 'register' ? 'active' : ''}`} aria-pressed={tab === 'register'} onClick={() => { setTab('register'); setError(''); }}>Create an account</button>
           </div>
 
           <div className="gam-body">
-            {error && <div className="gam-error">{error}</div>}
+            {error && <div className="gam-error" role="alert">{error}</div>}
 
             {tab === 'signin' && (
               <form onSubmit={handleSignIn}>
                 <div className="gam-field">
-                  <label className="gam-label">Username</label>
-                  <input className="gam-input" type="text" placeholder="your_username" required autoFocus
+                  <label className="gam-label" htmlFor={f('su')}>Username</label>
+                  <input id={f('su')} className="gam-input" type="text" autoComplete="username" autoCapitalize="none" required autoFocus
                     value={signIn.username} onChange={e => setSignIn(p => ({ ...p, username: e.target.value }))} />
                 </div>
                 <div className="gam-field">
-                  <label className="gam-label">Password</label>
-                  <input className="gam-input" type="password" placeholder="••••••••" required
+                  <label className="gam-label" htmlFor={f('sp')}>Password</label>
+                  <input id={f('sp')} className="gam-input" type="password" autoComplete="current-password" required
                     value={signIn.password} onChange={e => setSignIn(p => ({ ...p, password: e.target.value }))} />
                 </div>
-                <button className="gam-submit" type="submit" disabled={loading}>
-                  {loading ? 'Signing in…' : <><Sparkles size={15} style={{ marginRight: 6, verticalAlign: 'middle' }} />Sign In &amp; {cta}</>}
+                <button className="gam-submit gs-btn gs-btn-primary" type="submit" disabled={loading}>
+                  {loading ? 'Signing in…' : signInLabel}
                 </button>
               </form>
             )}
@@ -225,35 +194,35 @@ export default function GuestAuthModal({
               <form onSubmit={handleRegister}>
                 <div className="gam-row">
                   <div>
-                    <label className="gam-label">First Name</label>
-                    <input className="gam-input" type="text" placeholder="Jane" required autoFocus
+                    <label className="gam-label" htmlFor={f('fn')}>First name</label>
+                    <input id={f('fn')} className="gam-input" type="text" autoComplete="given-name" required autoFocus
                       value={reg.first_name} onChange={e => setReg(p => ({ ...p, first_name: e.target.value }))} />
                   </div>
                   <div>
-                    <label className="gam-label">Last Name</label>
-                    <input className="gam-input" type="text" placeholder="Smith"
+                    <label className="gam-label" htmlFor={f('ln')}>Last name</label>
+                    <input id={f('ln')} className="gam-input" type="text" autoComplete="family-name"
                       value={reg.last_name} onChange={e => setReg(p => ({ ...p, last_name: e.target.value }))} />
                   </div>
                 </div>
                 <div className="gam-field">
-                  <label className="gam-label">Username</label>
-                  <input className="gam-input" type="text" placeholder="janesmith" required
+                  <label className="gam-label" htmlFor={f('ru')}>Username</label>
+                  <input id={f('ru')} className="gam-input" type="text" autoComplete="username" autoCapitalize="none" required
                     value={reg.username} onChange={e => setReg(p => ({ ...p, username: e.target.value }))} />
                 </div>
                 <div className="gam-field">
-                  <label className="gam-label">Email</label>
-                  <input className="gam-input" type="email" placeholder="jane@example.com" required
+                  <label className="gam-label" htmlFor={f('em')}>Email</label>
+                  <input id={f('em')} className="gam-input" type="email" autoComplete="email" required
                     value={reg.email} onChange={e => setReg(p => ({ ...p, email: e.target.value }))} />
                 </div>
                 <div className="gam-row">
                   <div>
-                    <label className="gam-label">Password</label>
-                    <input className="gam-input" type="password" placeholder="••••••••" required
+                    <label className="gam-label" htmlFor={f('rp')}>Password</label>
+                    <input id={f('rp')} className="gam-input" type="password" autoComplete="new-password" required
                       value={reg.password} onChange={e => setReg(p => ({ ...p, password: e.target.value }))} />
                   </div>
                   <div>
-                    <label className="gam-label">Confirm</label>
-                    <input className="gam-input" type="password" placeholder="••••••••" required
+                    <label className="gam-label" htmlFor={f('cf')}>Confirm password</label>
+                    <input id={f('cf')} className="gam-input" type="password" autoComplete="new-password" required
                       value={reg.confirm} onChange={e => setReg(p => ({ ...p, confirm: e.target.value }))} />
                   </div>
                 </div>
@@ -261,10 +230,10 @@ export default function GuestAuthModal({
                     The notice opens in a new tab so the guest's design and this form stay as they are. */}
                 <label className="gam-consent">
                   <input type="checkbox" required checked={reg.accept} onChange={e => setReg(p => ({ ...p, accept: e.target.checked }))} />
-                  <span>I have read the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Notice</a> and agree to the collection and use of my information as described there.</span>
+                  <span>I have read the <a href="/privacy" target="_blank" rel="noopener noreferrer">privacy notice</a> and agree to the collection and use of my information as described there.</span>
                 </label>
-                <button className="gam-submit" type="submit" disabled={loading}>
-                  {loading ? 'Creating account…' : <><Sparkles size={15} style={{ marginRight: 6, verticalAlign: 'middle' }} />Create Account &amp; Continue</>}
+                <button className="gam-submit gs-btn gs-btn-primary" type="submit" disabled={loading}>
+                  {loading ? 'Creating your account…' : 'Create account and continue'}
                 </button>
               </form>
             )}

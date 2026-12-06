@@ -48,41 +48,41 @@ export default function AccountPanel({ user, isMe, isPhone, version, paused, onC
                 .acct-panel { animation: acct-in .18s ease-out; }
                 @media (prefers-reduced-motion: reduce) { .acct-panel { animation: none; } }
             `}</style>
-            <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
+            <div className="absolute inset-0 bg-ink/40" onClick={onClose} />
             <aside ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-                className={`acct-panel relative h-full bg-slate-50 shadow-2xl flex flex-col outline-none ${isPhone ? 'w-full' : 'w-[min(560px,100vw)] border-l border-slate-200'}`}>
+                className={`acct-panel relative h-full bg-canvas shadow-2xl flex flex-col outline-none ${isPhone ? 'w-full' : 'w-[min(560px,100vw)] border-l border-line'}`}>
 
                 {/* Header */}
-                <header className="bg-white border-b border-slate-200 px-5 pt-4 pb-4" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top))' }}>
+                <header className="bg-surface border-b border-line px-5 pt-4 pb-4" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top))' }}>
                     <div className="flex items-start gap-3">
-                        <span aria-hidden className="shrink-0 w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-lg flex items-center justify-center">
+                        <span aria-hidden className="shrink-0 w-12 h-12 rounded-full bg-sage-tint text-accent font-bold text-lg flex items-center justify-center">
                             {(nameOf(user)[0] || '?').toUpperCase()}
                         </span>
                         <div className="flex-1 min-w-0">
-                            <h2 id={titleId} className="m-0 text-xl font-extrabold text-slate-900 truncate">{nameOf(user)}</h2>
-                            <p className="m-0 text-sm text-slate-500 truncate">@{user.username}{isMe && ' · you'}</p>
+                            <h2 id={titleId} className="m-0 text-xl font-bold text-ink truncate">{nameOf(user)}</h2>
+                            <p className="m-0 text-sm text-ink-muted truncate">@{user.username}{isMe && ' · you'}</p>
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                                 <RoleBadge role={role} />
                                 {user.is_active
-                                    ? <span className="rounded-full bg-green-50 border border-green-200 px-2.5 py-0.5 text-xs font-bold text-green-700">Active</span>
-                                    : <span className="rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-bold text-red-700">Deactivated</span>}
-                                {s?.crew?.on_shift && <span className="rounded-full bg-sky-50 border border-sky-200 px-2.5 py-0.5 text-xs font-bold text-sky-700">On shift now</span>}
+                                    ? <span className="rounded-full bg-sage-wash border border-sage-soft px-2.5 py-0.5 text-xs font-bold text-accent">Active</span>
+                                    : <span className="rounded-full bg-danger-bg border border-danger-border/50 px-2.5 py-0.5 text-xs font-bold text-danger">Deactivated</span>}
+                                {s?.crew?.on_shift && <span className="rounded-full bg-info-bg border border-info-border/50 px-2.5 py-0.5 text-xs font-bold text-info">On shift now</span>}
                             </div>
                         </div>
                         <button type="button" onClick={onClose} aria-label="Close"
-                            className="shrink-0 w-10 h-10 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 bg-transparent border-none cursor-pointer flex items-center justify-center">
+                            className="shrink-0 w-10 h-10 rounded-control text-ink-muted hover:bg-sunken hover:text-ink bg-transparent border-none cursor-pointer flex items-center justify-center">
                             <X size={20} />
                         </button>
                     </div>
-                    <p className="mt-3 mb-0 text-[13px] text-slate-500">
-                        Last sign-in: <b className="text-slate-700 font-semibold">{s ? (s.last_login ? fmtWhen(s.last_login) : 'none recorded yet') : '…'}</b>
+                    <p className="mt-3 mb-0 text-[13px] text-ink-muted">
+                        Last sign-in: <b className="text-ink-2 font-semibold">{s ? (s.last_login ? fmtWhen(s.last_login) : 'none recorded yet') : '…'}</b>
                         <span className="mx-1.5">·</span>Joined {fmtDay(user.date_joined)}
                     </p>
                 </header>
 
                 <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4" style={{ paddingBottom: 'calc(24px + env(safe-area-inset-bottom))' }}>
                     {summary.error && !s && (
-                        <p className="m-0 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">Couldn’t load this account’s summary: {summary.error}</p>
+                        <p className="m-0 rounded-card border border-danger-border/50 bg-danger-bg px-4 py-3 text-sm text-danger">Couldn’t load this account’s summary: {summary.error}</p>
                     )}
                     <AtAGlance s={s} role={role} loading={loading && !s} />
                     {/* Keys (unique among these siblings) start a section afresh for another account; Access also
@@ -100,9 +100,9 @@ export default function AccountPanel({ user, isMe, isPhone, version, paused, onC
 
 function Section({ title, action, children }) {
     return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <section className="rounded-card border border-line bg-surface p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="m-0 text-[12px] uppercase tracking-wider font-bold text-slate-500">{title}</h3>
+                <h3 className="m-0 text-[12px] font-bold text-ink-muted">{title}</h3>
                 {action}
             </div>
             {children}
@@ -111,12 +111,12 @@ function Section({ title, action, children }) {
 }
 
 function Tile({ label, value, note, tone }) {
-    const color = tone === 'warn' ? 'text-amber-700' : tone === 'good' ? 'text-emerald-700' : 'text-slate-900';
+    const color = tone === 'warn' ? 'text-warning' : tone === 'good' ? 'text-accent' : 'text-ink';
     return (
-        <div className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2.5 min-w-0">
-            <div className="text-[12px] font-semibold text-slate-500">{label}</div>
-            <div className={`text-lg font-extrabold ${color}`}>{value}</div>
-            {note && <div className="text-[12px] text-slate-500 truncate">{note}</div>}
+        <div className="rounded-card bg-canvas border border-line px-3 py-2.5 min-w-0">
+            <div className="text-[12px] font-semibold text-ink-muted">{label}</div>
+            <div className={`text-lg font-bold ${color}`}>{value}</div>
+            {note && <div className="text-[12px] text-ink-muted truncate">{note}</div>}
         </div>
     );
 }
@@ -131,7 +131,7 @@ const SYNC_TEXT = {
 
 function AtAGlance({ s, role, loading }) {
     if (loading) {
-        return <Section title="At a glance"><p className="m-0 flex items-center gap-2 text-sm text-slate-500"><Loader2 size={15} className="animate-spin" /> Loading…</p></Section>;
+        return <Section title="At a glance"><p className="m-0 flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={15} className="animate-spin" /> Loading…</p></Section>;
     }
     if (!s) return null;
     if (s.crew) {
@@ -148,7 +148,7 @@ function AtAGlance({ s, role, loading }) {
                     <Tile label="Cash on hand" value={pesoAmount(c.cash_held.total)} tone={c.cash_held.orders ? 'warn' : null}
                         note={c.cash_held.orders ? `from ${plural(c.cash_held.orders, 'order')}` : 'All handed in'} />
                 </div>
-                <p className={`mt-3 mb-0 flex items-start gap-2 text-[13px] ${syncTone === 'warn' ? 'text-amber-800' : 'text-slate-600'}`}>
+                <p className={`mt-3 mb-0 flex items-start gap-2 text-[13px] ${syncTone === 'warn' ? 'text-warning' : 'text-ink-muted'}`}>
                     <Smartphone size={15} className="shrink-0 mt-0.5" />
                     <span><b className="font-semibold">Phone sync:</b> {syncText}{syncNote && ` (${syncNote})`}</span>
                 </p>
@@ -207,16 +207,16 @@ function Details({ user, phone, ready, onSaved, toast }) {
         return (
             <Section title="Details" action={
                 <button type="button" onClick={start} disabled={!ready}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold cursor-pointer hover:bg-slate-50 disabled:opacity-50">
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-control border border-line-2 bg-surface text-ink-2 text-sm font-semibold cursor-pointer hover:bg-canvas disabled:opacity-50">
                     <Pencil size={14} /> Edit
                 </button>
             }>
                 <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                    <dt className="text-slate-500">Name</dt><dd className="m-0 text-slate-900 font-semibold break-words">{nameOf(user)}</dd>
-                    <dt className="text-slate-500">Email</dt><dd className="m-0 text-slate-900 break-all">{user.email || <span className="text-slate-400">None</span>}</dd>
-                    <dt className="text-slate-500">Mobile</dt><dd className="m-0 text-slate-900">{phone || <span className="text-slate-400">{ready ? 'None' : '…'}</span>}</dd>
-                    <dt className="text-slate-500">Username</dt>
-                    <dd className="m-0 text-slate-900 flex items-center gap-1.5">{user.username} <Lock size={13} className="text-slate-400" aria-label="Can’t be changed" /></dd>
+                    <dt className="text-ink-muted">Name</dt><dd className="m-0 text-ink font-semibold break-words">{nameOf(user)}</dd>
+                    <dt className="text-ink-muted">Email</dt><dd className="m-0 text-ink break-all">{user.email || <span className="text-ink-subtle">None</span>}</dd>
+                    <dt className="text-ink-muted">Mobile</dt><dd className="m-0 text-ink">{phone || <span className="text-ink-subtle">{ready ? 'None' : '…'}</span>}</dd>
+                    <dt className="text-ink-muted">Username</dt>
+                    <dd className="m-0 text-ink flex items-center gap-1.5">{user.username} <Lock size={13} className="text-ink-subtle" aria-label="Can’t be changed" /></dd>
                 </dl>
             </Section>
         );
@@ -226,24 +226,24 @@ function Details({ user, phone, ready, onSaved, toast }) {
             <form onSubmit={save} className="space-y-3" noValidate>
                 {FIELDS.map(([k, label, type, auto]) => (
                     <div key={k}>
-                        <label htmlFor={`acct-${k}`} className="block text-[13px] font-bold text-slate-600 mb-1">{label}</label>
+                        <label htmlFor={`acct-${k}`} className="block text-[13px] font-bold text-ink-muted mb-1">{label}</label>
                         <input id={`acct-${k}`} type={type} autoComplete={auto} value={form[k]} disabled={saving}
                             placeholder={k === 'phone' ? '09XX XXX XXXX' : undefined}
                             aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `acct-${k}-err` : undefined}
                             onChange={(e) => setForm({ ...form, [k]: e.target.value })}
-                            className={`w-full rounded-lg border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40 ${errors[k] ? 'border-red-400' : 'border-slate-300'}`} />
-                        {errors[k] && <p id={`acct-${k}-err`} className="m-0 mt-1 text-[13px] text-red-700">{[].concat(errors[k])[0]}</p>}
+                            className={`w-full rounded-control border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-focus/40 ${errors[k] ? 'border-danger-border' : 'border-line-2'}`} />
+                        {errors[k] && <p id={`acct-${k}-err`} className="m-0 mt-1 text-[13px] text-danger">{[].concat(errors[k])[0]}</p>}
                         {k === 'email' && form.email.trim() !== current.email && !errors.email && (
-                            <p className="m-0 mt-1 text-[12.5px] text-slate-500">“Forgot password” and reset links will go to this address.</p>
+                            <p className="m-0 mt-1 text-[12.5px] text-ink-muted">“Forgot password” and reset links will go to this address.</p>
                         )}
                     </div>
                 ))}
-                <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-slate-500"><Lock size={13} /> The username <b>{user.username}</b> is their sign-in name and stays as it is.</p>
+                <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-ink-muted"><Lock size={13} /> The username <b>{user.username}</b> is their sign-in name and stays as it is.</p>
                 <div className="flex gap-2 justify-end pt-1">
                     <button type="button" onClick={() => setEditing(false)} disabled={saving}
-                        className="min-h-[44px] px-4 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold cursor-pointer hover:bg-slate-50">Cancel</button>
+                        className="min-h-[44px] px-4 rounded-control border border-line-2 bg-surface text-ink-2 text-sm font-semibold cursor-pointer hover:bg-canvas">Cancel</button>
                     <button type="submit" disabled={saving}
-                        className="min-h-[44px] px-5 rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-50">
+                        className="min-h-[44px] px-5 rounded-control border-none bg-accent hover:bg-accent-hover text-white text-sm font-bold cursor-pointer inline-flex items-center gap-2 disabled:opacity-50">
                         {saving && <Loader2 size={15} className="animate-spin" />} Save details
                     </button>
                 </div>
@@ -261,22 +261,22 @@ function Access({ role, isMe, onChange }) {
                     const on = pick === r;
                     return (
                         <button key={r} type="button" role="radio" aria-checked={on} disabled={isMe} onClick={() => setPick(r)}
-                            className={`w-full text-left rounded-xl border px-3 py-2.5 cursor-pointer bg-white disabled:cursor-not-allowed ${on ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-slate-200 hover:border-slate-300'}`}>
+                            className={`w-full text-left rounded-card border px-3 py-2.5 cursor-pointer bg-surface disabled:cursor-not-allowed ${on ? 'border-accent ring-2 ring-accent/20' : 'border-line hover:border-line-2'}`}>
                             <span className="flex items-center gap-2">
-                                <span aria-hidden className={`w-4 h-4 rounded-full border-2 shrink-0 ${on ? 'border-emerald-600 bg-emerald-600 shadow-[inset_0_0_0_3px_#fff]' : 'border-slate-300'}`} />
-                                <b className="text-sm text-slate-900">{ROLE_INFO[r].name}</b>
-                                {r === role && <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">current</span>}
+                                <span aria-hidden className={`w-4 h-4 rounded-full border-2 shrink-0 ${on ? 'border-accent bg-accent shadow-[inset_0_0_0_3px_#fff]' : 'border-line-2'}`} />
+                                <b className="text-sm text-ink">{ROLE_INFO[r].name}</b>
+                                {r === role && <span className="text-caption font-bold text-ink-subtle">current</span>}
                             </span>
-                            <span className="block mt-0.5 pl-6 text-[12.5px] text-slate-500 leading-snug">{ROLE_INFO[r].can}</span>
+                            <span className="block mt-0.5 pl-6 text-[12.5px] text-ink-muted leading-snug">{ROLE_INFO[r].can}</span>
                         </button>
                     );
                 })}
             </div>
             {isMe ? (
-                <p className="mt-3 mb-0 text-[13px] text-slate-500">This is your own account. Another administrator has to change your role.</p>
+                <p className="mt-3 mb-0 text-[13px] text-ink-muted">This is your own account. Another administrator has to change your role.</p>
             ) : (
                 <button type="button" disabled={pick === role} onClick={() => onChange(pick)}
-                    className="mt-3 w-full min-h-[44px] rounded-lg border-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 disabled:bg-slate-200 disabled:text-slate-500 disabled:cursor-not-allowed">
+                    className="mt-3 w-full min-h-[44px] rounded-control border-none bg-accent hover:bg-accent-hover text-white text-sm font-bold cursor-pointer inline-flex items-center justify-center gap-2 disabled:bg-sand-deep disabled:text-ink-muted disabled:cursor-not-allowed">
                     <Shield size={16} /> {pick === role ? 'Pick a role to change it' : `Change to ${ROLE_INFO[pick].name}…`}
                 </button>
             )}
@@ -285,16 +285,16 @@ function Access({ role, isMe, onChange }) {
 }
 
 function ActionRow({ icon, title, text, button, onClick, disabledWhy, tone = 'plain' }) {
-    const btn = tone === 'danger' ? 'border-red-300 text-red-700 hover:bg-red-50' : tone === 'good' ? 'border-emerald-300 text-emerald-700 hover:bg-emerald-50' : 'border-slate-300 text-slate-700 hover:bg-slate-50';
+    const btn = tone === 'danger' ? 'border-danger-border text-danger hover:bg-danger-bg' : tone === 'good' ? 'border-sage text-accent hover:bg-sage-wash' : 'border-line-2 text-ink-2 hover:bg-canvas';
     return (
-        <div className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0 border-t first:border-t-0 border-slate-100">
-            <span className="shrink-0 w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">{icon}</span>
+        <div className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0 border-t first:border-t-0 border-line">
+            <span className="shrink-0 w-9 h-9 rounded-control bg-sunken text-ink-muted flex items-center justify-center">{icon}</span>
             <div className="flex-1 min-w-[180px]">
-                <div className="text-sm font-bold text-slate-900">{title}</div>
-                <div className="text-[12.5px] text-slate-500 leading-snug">{disabledWhy || text}</div>
+                <div className="text-sm font-bold text-ink">{title}</div>
+                <div className="text-[12.5px] text-ink-muted leading-snug">{disabledWhy || text}</div>
             </div>
             <button type="button" onClick={onClick} disabled={!!disabledWhy}
-                className={`min-h-[40px] px-3.5 rounded-lg border bg-white text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${btn}`}>
+                className={`min-h-[40px] px-3.5 rounded-control border bg-surface text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${btn}`}>
                 {button}
             </button>
         </div>
@@ -327,9 +327,9 @@ const HISTORY_ICON = {
     order: ShoppingBag, booking: Calendar, clock_in: Clock, clock_out: CheckCircle, delivery: Truck, cash_handover: Banknote,
 };
 const GROUP_LOOK = {
-    account: { label: 'Account change', dot: 'bg-purple-100 text-purple-700' },
-    actions: { label: 'Their action', dot: 'bg-sky-100 text-sky-700' },
-    records: { label: null, dot: 'bg-slate-100 text-slate-600' },
+    account: { label: 'Account change', dot: 'bg-info-bg text-info' },
+    actions: { label: 'Their action', dot: 'bg-info-bg text-info' },
+    records: { label: null, dot: 'bg-sunken text-ink-muted' },
 };
 const SHOW = [['all', 'All'], ['account', 'Account changes'], ['actions', 'Their actions'], ['records', 'Orders & work']];
 const EMPTY = {
@@ -379,22 +379,22 @@ function History({ userId, version }) {
     let lastDay = null;
     return (
         <Section title="History" action={
-            <Link to="/admin-activity" className="text-[13px] font-semibold text-emerald-700 hover:underline">Full activity log →</Link>
+            <Link to="/admin-activity" className="text-[13px] font-semibold text-accent hover:underline">Full activity log</Link>
         }>
             <div role="group" aria-label="Show" className="flex gap-1.5 overflow-x-auto pb-1 mb-3 -mx-1 px-1">
                 {SHOW.map(([k, label]) => (
                     <button key={k} type="button" aria-pressed={show === k} onClick={() => setShow(k)}
-                        className={`shrink-0 min-h-[36px] px-3 rounded-full border text-[13px] font-semibold cursor-pointer ${show === k ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'}`}>
+                        className={`shrink-0 min-h-[36px] px-3 rounded-full border text-[13px] font-semibold cursor-pointer ${show === k ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-muted hover:border-line-2'}`}>
                         {label}
                     </button>
                 ))}
             </div>
             {loading ? (
-                <p className="m-0 flex items-center gap-2 text-sm text-slate-500"><Loader2 size={15} className="animate-spin" /> Loading…</p>
+                <p className="m-0 flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={15} className="animate-spin" /> Loading…</p>
             ) : state.error && !state.rows.length ? (
-                <p className="m-0 flex items-center gap-2 text-sm text-red-700"><XCircle size={15} /> {state.error}</p>
+                <p className="m-0 flex items-center gap-2 text-sm text-danger"><XCircle size={15} /> {state.error}</p>
             ) : !state.rows.length ? (
-                <p className="m-0 flex items-center gap-2 text-sm text-slate-500"><Info size={15} /> {EMPTY[show]}</p>
+                <p className="m-0 flex items-center gap-2 text-sm text-ink-muted"><Info size={15} /> {EMPTY[show]}</p>
             ) : (
                 <>
                     <ol className="m-0 p-0 list-none">
@@ -406,15 +406,15 @@ function History({ userId, version }) {
                             const Icon = HISTORY_ICON[r.type] || ScrollText;
                             return (
                                 <li key={r.key}>
-                                    {header && <h4 className={`m-0 ${i ? "mt-2" : ""} mb-2 text-[12px] font-bold text-slate-400 uppercase tracking-wide`}>{day}</h4>}
+                                    {header && <h4 className={`m-0 ${i ? "mt-2" : ""} mb-2 text-[12px] font-bold text-ink-subtle `}>{day}</h4>}
                                     <div className="flex gap-3 pb-3">
                                         <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${look.dot}`}><Icon size={15} /></span>
                                         <div className="min-w-0 flex-1">
-                                            <div className="text-[13.5px] text-slate-800 leading-snug break-words">{r.text}</div>
-                                            {r.reason && <div className="mt-0.5 text-[13px] text-slate-600 italic break-words">Reason: {r.reason}</div>}
-                                            <div className="mt-0.5 text-[12px] text-slate-400">
+                                            <div className="text-[13.5px] text-ink leading-snug break-words">{r.text}</div>
+                                            {r.reason && <div className="mt-0.5 text-[13px] text-ink-muted italic break-words">Reason: {r.reason}</div>}
+                                            <div className="mt-0.5 text-[12px] text-ink-subtle">
                                                 {new Date(r.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
-                                                {r.group === 'account' && r.by && <> · by <b className="font-semibold text-slate-500">{r.by}</b></>}
+                                                {r.group === 'account' && r.by && <> · by <b className="font-semibold text-ink-muted">{r.by}</b></>}
                                                 {look.label && show === 'all' && <> · {look.label}</>}
                                             </div>
                                         </div>
@@ -423,10 +423,10 @@ function History({ userId, version }) {
                             );
                         })}
                     </ol>
-                    {state.error && <p className="m-0 mb-2 text-[13px] text-red-700">{state.error}</p>}
+                    {state.error && <p className="m-0 mb-2 text-[13px] text-danger">{state.error}</p>}
                     {state.next && (
                         <button type="button" onClick={more} disabled={loadingMore}
-                            className="w-full min-h-[40px] rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-semibold cursor-pointer hover:bg-slate-50 inline-flex items-center justify-center gap-2 disabled:opacity-60">
+                            className="w-full min-h-[40px] rounded-control border border-line bg-surface text-ink-2 text-sm font-semibold cursor-pointer hover:bg-canvas inline-flex items-center justify-center gap-2 disabled:opacity-60">
                             {loadingMore && <Loader2 size={14} className="animate-spin" />} Show older
                         </button>
                     )}

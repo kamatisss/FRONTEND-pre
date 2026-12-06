@@ -22,7 +22,7 @@ export const PACK_CACHE = 'crew-pack';
 const META_KEY = 'gs.crew.pack';          // gs.crew.* is wiped on sign-out with the other saved copies
 const CATALOG_KEY = '/__crew-pack/inventory.json';
 const workOrderKey = (id) => `/__crew-pack/work-order-${id}.pdf`;
-const TEXTURES = ['/textures/grass_normal.jpg'];
+const TEXTURES = ['/textures/grass_normal.webp'];
 const FETCH_TIMEOUT_MS = 60000;
 
 const listeners = new Set();

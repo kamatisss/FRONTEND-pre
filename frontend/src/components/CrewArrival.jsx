@@ -61,7 +61,7 @@ export default function CrewArrival({ target, api, headers, toast, onClose, onAr
     const zoom = Math.max(12, Math.min(18, Math.floor(Math.log2((156543 * Math.cos((mid.lat * Math.PI) / 180) * 280) / Math.max(dist * 2.4, 80)))));
     return { ...mid, zoom };
   }, [hasPin, located, target.lat, target.lng]); // eslint-disable-line react-hooks/exhaustive-deps -- frame once per fix
-  const markers = useMemo(() => (hasPin ? [{ lat: target.lat, lng: target.lng, color: target.kind === 'job' ? '#059669' : '#2563eb', label: target.title }] : null),
+  const markers = useMemo(() => (hasPin ? [{ lat: target.lat, lng: target.lng, color: target.kind === 'job' ? '#1F3D2C' : '#2C5470', label: target.title }] : null),
     [hasPin, target.lat, target.lng, target.kind, target.title]);
   const path = useMemo(() => (hasPin && me ? [me, { lat: target.lat, lng: target.lng }] : null),
     [hasPin, me, target.lat, target.lng]);
@@ -88,59 +88,59 @@ export default function CrewArrival({ target, api, headers, toast, onClose, onAr
   const online = navigator.onLine !== false;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Find ${target.title}`} className="fixed inset-0 z-[1200] bg-white flex flex-col">
-      <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-200">
+    <div role="dialog" aria-modal="true" aria-label={`Find ${target.title}`} className="fixed inset-0 z-[1200] bg-surface flex flex-col">
+      <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
         <div className="flex-1 min-w-0">
-          <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-slate-500">{target.kind === 'job' ? 'Job site' : 'Delivery'}</p>
-          <p className="m-0 text-base font-extrabold text-slate-900 truncate">{target.title}</p>
+          <p className="m-0 text-xs font-bold text-ink-muted">{target.kind === 'job' ? 'Job site' : 'Delivery'}</p>
+          <p className="m-0 text-base font-bold text-ink truncate">{target.title}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-xl bg-slate-100 border-none flex items-center justify-center cursor-pointer text-slate-700"><X size={20} /></button>
+        <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-card bg-sunken border-none flex items-center justify-center cursor-pointer text-ink-2"><X size={20} /></button>
       </div>
 
       <div className="relative flex-1 min-h-0">
         {hasPin && online ? (
-          <Suspense fallback={<div className="h-full bg-slate-100 animate-pulse" />}>
+          <Suspense fallback={<div className="h-full bg-sunken animate-pulse" />}>
             <PinMap center={center} markers={markers} path={path} me={me} fit="once" readOnly height="100%" ariaLabel="Map: the customer's pin and your position" />
           </Suspense>
         ) : (
-          <div className="h-full flex flex-col items-center justify-center gap-2 text-slate-500 text-sm px-6 text-center bg-slate-50">
+          <div className="h-full flex flex-col items-center justify-center gap-2 text-ink-muted text-sm px-6 text-center bg-canvas">
             {hasPin ? <><WifiOff size={22} /> The map needs signal. Distance and direction below still work.</>
               : <><MapPin size={22} /> This older {target.kind === 'job' ? 'booking' : 'order'} has no map pin. Use the address and call the customer.</>}
           </div>
         )}
         {/* How far, which way: big enough to read at a glance on the motorcycle stand */}
         {hasPin && (
-          <div className={`absolute left-3 right-3 top-3 z-[500] rounded-2xl px-4 py-3 shadow-md ${isHere ? 'bg-emerald-600 text-white' : 'bg-white/95 text-slate-900'}`} role="status" aria-live="polite">
+          <div className={`absolute left-3 right-3 top-3 z-[500] rounded-card px-4 py-3 shadow-md ${isHere ? 'bg-accent text-white' : 'bg-surface/95 text-ink'}`} role="status" aria-live="polite">
             {dist == null ? (
               <p className="m-0 text-sm font-semibold flex items-center gap-2"><Loader2 size={16} className="animate-spin" /> {gpsProblem || 'Finding your position…'}</p>
             ) : isHere ? (
-              <p className="m-0 text-lg font-extrabold flex items-center gap-2"><CheckCircle2 size={20} /> You're here</p>
+              <p className="m-0 text-lg font-bold flex items-center gap-2"><CheckCircle2 size={20} /> You're here</p>
             ) : (
-              <p className="m-0 text-2xl font-extrabold flex items-center gap-2 tabular-nums"><Compass size={22} className="text-emerald-600" /> {showDistance(dist)} <span className="text-base font-bold text-slate-500">{bearing(me, target)}</span></p>
+              <p className="m-0 text-2xl font-bold flex items-center gap-2 tabular-nums"><Compass size={22} className="text-accent" /> {showDistance(dist)} <span className="text-base font-bold text-ink-muted">{bearing(me, target)}</span></p>
             )}
-            {me?.accuracy > 40 && !isHere && <p className="m-0 mt-0.5 text-xs text-slate-500">GPS is rough here (±{Math.round(me.accuracy)} m).</p>}
+            {me?.accuracy > 40 && !isHere && <p className="m-0 mt-0.5 text-xs text-ink-muted">GPS is rough here (±{Math.round(me.accuracy)} m).</p>}
           </div>
         )}
       </div>
 
-      <div className="border-t border-slate-200 p-4 flex flex-col gap-2.5" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
-        {target.address && <p className="m-0 text-sm text-slate-700 leading-snug">{target.address}</p>}
+      <div className="border-t border-line p-4 flex flex-col gap-2.5" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
+        {target.address && <p className="m-0 text-sm text-ink-2 leading-snug">{target.address}</p>}
         <div className="grid grid-cols-2 gap-2">
           {nav ? (
             <a href={nav} target="_blank" rel="noopener noreferrer"
-              className="min-h-[48px] rounded-xl bg-blue-600 text-white text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
+              className="min-h-[48px] rounded-card bg-ink text-white text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
               <Navigation size={16} /> {NAV_APPS[app]}
             </a>
           ) : <span />}
           {tel ? (
-            <a href={`tel:${tel}`} className="min-h-[48px] rounded-xl bg-white border border-slate-300 text-slate-900 text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
+            <a href={`tel:${tel}`} className="min-h-[48px] rounded-card bg-surface border border-line-2 text-ink text-sm font-bold no-underline inline-flex items-center justify-center gap-2">
               <Phone size={16} /> Call
             </a>
           ) : <span />}
         </div>
         <button type="button" onClick={arrive} disabled={busy || done || !canArrive}
-          className={`min-h-[52px] rounded-xl text-base font-extrabold border-none inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed
-            ${done ? 'bg-emerald-50 text-emerald-700' : canArrive ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-400'}`}>
+          className={`min-h-[52px] rounded-card text-base font-bold border-none inline-flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed
+            ${done ? 'bg-sage-wash text-accent' : canArrive ? 'bg-accent text-white' : 'bg-sunken text-ink-subtle'}`}>
           {busy ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
           {done ? 'Arrival saved' : canArrive ? "I've arrived" : `I've arrived (within ${ARRIVE_M} m)`}
         </button>

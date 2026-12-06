@@ -22,8 +22,8 @@ const REPORTS = [
   { key: 'crew', label: 'Crew', Icon: HardHat },
   { key: 'areas', label: 'Areas', Icon: MapPin },
 ];
-const BAR = '#059669';        // one series, one hue (emerald-600): magnitude only, the title names it
-const BAR_TRACK = '#d1fae5';
+const BAR = '#1F3D2C';        // one series, one hue (emerald-600): magnitude only, the title names it
+const BAR_TRACK = '#E4E8DA';
 const BAR_PARTIAL = '#82ccb4'; // the same hue lighter: a week the period only partly covers (fewer days)
 
 // Round axis steps (1, 2, 2.5, 5 × 10ⁿ) so gridlines land on numbers people read at a glance
@@ -53,10 +53,10 @@ function presets() {
 
 function Tile({ label, value, sub, tone }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
-      <p className="m-0 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className="m-0 mt-1.5 text-2xl md:text-[28px] font-extrabold text-slate-900 tabular-nums">{value}</p>
-      {sub && <p className={`m-0 mt-0.5 text-sm ${tone || 'text-slate-500'}`}>{sub}</p>}
+    <div className="bg-surface border border-line rounded-card p-4 md:p-5">
+      <p className="m-0 text-xs font-bold text-ink-muted">{label}</p>
+      <p className="m-0 mt-1.5 text-2xl md:text-[28px] font-bold text-ink tabular-nums">{value}</p>
+      {sub && <p className={`m-0 mt-0.5 text-sm ${tone || 'text-ink-muted'}`}>{sub}</p>}
     </div>
   );
 }
@@ -69,8 +69,8 @@ function BarList({ rows, amountOf = r => r.amount, render = r => peso(r.amount),
       {rows.map(r => (
         <li key={r.key || r.label}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-slate-700 font-medium">{r.label}</span>
-            <span className="text-slate-900 font-bold tabular-nums whitespace-nowrap">{render(r)}{note ? <span className="text-slate-500 font-medium"> · {note(r)}</span> : null}</span>
+            <span className="text-ink-2 font-medium">{r.label}</span>
+            <span className="text-ink font-bold tabular-nums whitespace-nowrap">{render(r)}{note ? <span className="text-ink-muted font-medium"> · {note(r)}</span> : null}</span>
           </div>
           <div className="mt-1.5 h-2 rounded-full" style={{ background: BAR_TRACK }}>
             <div className="h-2 rounded-full" style={{ width: `${(amountOf(r) / max) * 100}%`, background: BAR, minWidth: amountOf(r) > 0 ? 4 : 0 }} />
@@ -107,31 +107,31 @@ function DailyChart({ days, channels }) {
   const hasPartial = buckets.some(b => b.partial);
 
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
+    <section className="bg-surface border border-line rounded-card p-4 md:p-5">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h3 className="m-0 text-[15px] font-extrabold text-slate-900">Money received per {weekly ? 'week' : 'day'}</h3>
-          <p className="m-0 text-sm text-slate-500">All channels, before refunds. Highest: {peso(highest)}</p>
+          <h3 className="m-0 text-[15px] font-bold text-ink">Money received per {weekly ? 'week' : 'day'}</h3>
+          <p className="m-0 text-sm text-ink-muted">All channels, before refunds. Highest: {peso(highest)}</p>
         </div>
         <button type="button" onClick={() => setAsTable(v => !v)} aria-pressed={asTable}
-          className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-slate-600 text-sm font-semibold cursor-pointer flex items-center gap-1.5 shrink-0">
+          className="h-9 px-3 rounded-control border border-line bg-surface text-ink-muted text-sm font-semibold cursor-pointer flex items-center gap-1.5 shrink-0">
           <Table2 size={15} /> {asTable ? 'Chart' : 'Table'}
         </button>
       </div>
       {asTable ? (
         <div className="overflow-x-auto max-h-80 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-slate-500">
+            <thead><tr className="text-left text-xs text-ink-muted">
               <th className="py-2 pr-3 font-bold">{weekly ? 'Week' : 'Day'}</th>
               {channels.map(c => <th key={c.key} className="py-2 px-3 font-bold text-right whitespace-nowrap">{c.label}</th>)}
               <th className="py-2 pl-3 font-bold text-right">Total</th>
             </tr></thead>
             <tbody>
               {buckets.map(b => (
-                <tr key={b.date} className="border-t border-slate-100">
-                  <td className="py-2 pr-3 whitespace-nowrap text-slate-700">{b.label}</td>
-                  {channels.map(c => <td key={c.key} className="py-2 px-3 text-right tabular-nums text-slate-700">{b[c.key] ? peso(b[c.key]) : '–'}</td>)}
-                  <td className="py-2 pl-3 text-right tabular-nums font-bold text-slate-900">{peso(b.total)}</td>
+                <tr key={b.date} className="border-t border-line">
+                  <td className="py-2 pr-3 whitespace-nowrap text-ink-2">{b.label}</td>
+                  {channels.map(c => <td key={c.key} className="py-2 px-3 text-right tabular-nums text-ink-2">{b[c.key] ? peso(b[c.key]) : '–'}</td>)}
+                  <td className="py-2 pl-3 text-right tabular-nums font-bold text-ink">{peso(b.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -143,12 +143,12 @@ function DailyChart({ days, channels }) {
           <div className="absolute left-0 right-0 top-0 h-48 pointer-events-none" aria-hidden="true">
             {ticks.map(t => (
               <div key={t} className="absolute left-0 right-0 flex items-center" style={{ bottom: `${(t / max) * 100}%`, transform: 'translateY(50%)' }}>
-                <span className="w-11 pr-2 text-right text-[11px] text-slate-500 tabular-nums">{pesoShort(t)}</span>
-                <span className={`flex-1 h-px ${t === 0 ? 'bg-slate-300' : 'bg-slate-100'}`} />
+                <span className="w-11 pr-2 text-right text-[11px] text-ink-muted tabular-nums">{pesoShort(t)}</span>
+                <span className={`flex-1 h-px ${t === 0 ? 'bg-line-2' : 'bg-sunken'}`} />
               </div>
             ))}
           </div>
-          <div className="relative flex items-end gap-[2px] h-48" role="img"
+          <div className="relative flex items-end gap-[2px] h-48" role="group"
             aria-label={`Money received per ${weekly ? 'week' : 'day'}; use Table for exact figures`}>
             {buckets.map((b, i) => (
               <button key={b.date} type="button" aria-label={`${b.label}: ${peso(b.total)}`}
@@ -161,19 +161,19 @@ function DailyChart({ days, channels }) {
           </div>
           <div className="flex gap-[2px] mt-1.5" aria-hidden="true">
             {buckets.map((b, i) => (
-              <span key={b.date} className="flex-1 min-w-0 text-[11px] text-slate-500 text-center overflow-visible whitespace-nowrap">
+              <span key={b.date} className="flex-1 min-w-0 text-[11px] text-ink-muted text-center overflow-visible whitespace-nowrap">
                 {i % labelEvery === 0 ? b.short : ''}
               </span>
             ))}
           </div>
-          {hasPartial && <p className="m-0 mt-2 text-xs text-slate-500">Lighter bar: a week with fewer than 7 days in this period (fewer days, not a drop).</p>}
+          {hasPartial && <p className="m-0 mt-2 text-xs text-ink-muted">Lighter bar: a week with fewer than 7 days in this period (fewer days, not a drop).</p>}
           {hover !== null && (
             // Over the hovered bar: the plot starts after the 3rem axis gutter
-            <div className="absolute top-0 z-10 bg-white border border-slate-200 rounded-xl shadow-lg px-3 py-2 text-sm pointer-events-none"
+            <div className="absolute top-0 z-10 bg-surface border border-line rounded-card shadow-lg px-3 py-2 text-sm pointer-events-none"
               style={{ left: `calc(3rem + (100% - 3rem) * ${Math.min(Math.max((hover + 0.5) / buckets.length, 0.15), 0.85)})`, transform: 'translateX(-50%)' }}>
-              <p className="m-0 font-bold text-slate-900 whitespace-nowrap">{buckets[hover].label} · {peso(buckets[hover].total)}</p>
+              <p className="m-0 font-bold text-ink whitespace-nowrap">{buckets[hover].label} · {peso(buckets[hover].total)}</p>
               {channels.filter(c => buckets[hover][c.key]).map(c => (
-                <p key={c.key} className="m-0 text-slate-600 whitespace-nowrap">{c.label}: <b className="text-slate-900">{peso(buckets[hover][c.key])}</b></p>
+                <p key={c.key} className="m-0 text-ink-muted whitespace-nowrap">{c.label}: <b className="text-ink">{peso(buckets[hover][c.key])}</b></p>
               ))}
             </div>
           )}
@@ -191,27 +191,27 @@ function MoneyReport({ data }) {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
         <Tile label="Net money in" value={peso(data.net)}
           sub={change === null ? `Previous period: ${peso(data.previous_net)}` : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change)}% vs the period before (${peso(data.previous_net)})`}
-          tone={change === null ? undefined : change >= 0 ? 'text-emerald-700 font-semibold' : 'text-red-700 font-semibold'} />
+          tone={change === null ? undefined : change >= 0 ? 'text-accent font-semibold' : 'text-danger font-semibold'} />
         <Tile label="Received" value={peso(data.received)} sub={`${ch.reduce((n, c) => n + c.count, 0)} payments`} />
         <Tile label="Refunded" value={peso(data.refunds.amount)} sub={data.refunds.count ? `${data.refunds.count} online order${data.refunds.count > 1 ? 's' : ''}` : 'No refunds'} />
       </div>
       <DailyChart days={data.days} channels={ch} />
       <div className="grid lg:grid-cols-2 gap-5">
-        <section className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
-          <h3 className="m-0 mb-4 text-[15px] font-extrabold text-slate-900">Where the money came from</h3>
+        <section className="bg-surface border border-line rounded-card p-4 md:p-5">
+          <h3 className="m-0 mb-4 text-[15px] font-bold text-ink">Where the money came from</h3>
           <BarList rows={ch} note={r => `${r.count} payment${r.count === 1 ? '' : 's'}`} />
         </section>
-        <section className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 flex flex-col gap-4">
+        <section className="bg-surface border border-line rounded-card p-4 md:p-5 flex flex-col gap-4">
           <div>
-            <h3 className="m-0 mb-1 text-[15px] font-extrabold text-slate-900">Project payments recorded by the office</h3>
+            <h3 className="m-0 mb-1 text-[15px] font-bold text-ink">Project payments recorded by the office</h3>
             {data.office_methods.length ? <BarList rows={data.office_methods} note={r => `${r.count} payment${r.count === 1 ? '' : 's'}`} />
-              : <p className="m-0 text-sm text-slate-500">None in this period.</p>}
+              : <p className="m-0 text-sm text-ink-muted">None in this period.</p>}
           </div>
-          <div className="border-t border-slate-100 pt-4">
-            <h3 className="m-0 mb-1 text-[15px] font-extrabold text-slate-900">Cash handed in by crew</h3>
-            <p className="m-0 text-sm text-slate-600">
+          <div className="border-t border-line pt-4">
+            <h3 className="m-0 mb-1 text-[15px] font-bold text-ink">Cash handed in by crew</h3>
+            <p className="m-0 text-sm text-ink-muted">
               {data.cash_handovers.count} handover{data.cash_handovers.count === 1 ? '' : 's'}
-              {data.cash_handovers.short ? <> · <b className="text-red-700">short {peso(data.cash_handovers.short)}</b></> : ' · nothing short'}
+              {data.cash_handovers.short ? <> · <b className="text-danger">short {peso(data.cash_handovers.short)}</b></> : ' · nothing short'}
               {data.cash_handovers.over ? <> · over {peso(data.cash_handovers.over)}</> : ''}
             </p>
           </div>
@@ -222,27 +222,27 @@ function MoneyReport({ data }) {
 }
 
 function BalanceTable({ rows, finished }) {
-  if (!rows.length) return <p className="m-0 text-sm text-slate-500 p-4">Nothing owed here.</p>;
+  if (!rows.length) return <p className="m-0 text-sm text-ink-muted p-4">Nothing owed here.</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm min-w-[620px]">
-        <thead><tr className="text-left text-xs text-slate-500">
+        <thead><tr className="text-left text-xs text-ink-muted">
           <th className="py-2 px-4 font-bold">Booking</th><th className="py-2 px-3 font-bold">Customer</th>
           <th className="py-2 px-3 font-bold">{finished ? 'Job done' : 'Job date'}</th>
           <th className="py-2 px-3 font-bold text-right">Paid</th><th className="py-2 px-3 font-bold text-right">Balance</th><th className="py-2 px-3" />
         </tr></thead>
         <tbody>
           {rows.map(r => (
-            <tr key={r.booking_id} className="border-t border-slate-100">
-              <td className="py-2.5 px-4 whitespace-nowrap"><b className="text-slate-900">#{r.booking_id}</b> <span className="text-slate-500">{r.service}</span></td>
-              <td className="py-2.5 px-3 text-slate-700">{r.customer}</td>
-              <td className={`py-2.5 px-3 whitespace-nowrap ${finished && r.days_since_job > 60 ? 'text-red-700 font-semibold' : 'text-slate-600'}`}>
+            <tr key={r.booking_id} className="border-t border-line">
+              <td className="py-2.5 px-4 whitespace-nowrap"><b className="text-ink">#{r.booking_id}</b> <span className="text-ink-muted">{r.service}</span></td>
+              <td className="py-2.5 px-3 text-ink-2">{r.customer}</td>
+              <td className={`py-2.5 px-3 whitespace-nowrap ${finished && r.days_since_job > 60 ? 'text-danger font-semibold' : 'text-ink-muted'}`}>
                 {fmtDate(r.job_date, { month: 'short', day: 'numeric', year: 'numeric' })}{finished ? ` · ${r.days_since_job}d ago` : ` · ${r.status}`}
-                {r.job_date_estimated && <span className="block text-xs font-medium text-slate-500" title="Finished before sign-off dates were recorded: this is the scheduled start">scheduled date</span>}
+                {r.job_date_estimated && <span className="block text-xs font-medium text-ink-muted" title="Finished before sign-off dates were recorded: this is the scheduled start">scheduled date</span>}
               </td>
-              <td className="py-2.5 px-3 text-right tabular-nums text-slate-600">{peso(r.paid)} <span className="text-slate-400">/ {peso(r.total)}</span></td>
-              <td className="py-2.5 px-3 text-right tabular-nums font-bold text-slate-900">{peso(r.balance)}{r.requested ? <span className="block text-xs font-medium text-slate-500">{peso(r.requested)} requested</span> : null}</td>
-              <td className="py-2.5 pr-4 text-right"><Link to={`/staff-dashboard?tab=bookings&queue=all&open=${r.booking_id}`} aria-label={`Open booking ${r.booking_id}`} className="text-slate-400 hover:text-emerald-700"><ChevronRight size={18} /></Link></td>
+              <td className="py-2.5 px-3 text-right tabular-nums text-ink-muted">{peso(r.paid)} <span className="text-ink-subtle">/ {peso(r.total)}</span></td>
+              <td className="py-2.5 px-3 text-right tabular-nums font-bold text-ink">{peso(r.balance)}{r.requested ? <span className="block text-xs font-medium text-ink-muted">{peso(r.requested)} requested</span> : null}</td>
+              <td className="py-2.5 pr-4 text-right"><Link to={`/staff-dashboard?tab=bookings&queue=all&open=${r.booking_id}`} aria-label={`Open booking ${r.booking_id}`} className="text-ink-subtle hover:text-accent"><ChevronRight size={18} /></Link></td>
             </tr>
           ))}
         </tbody>
@@ -259,18 +259,18 @@ function BalancesReport({ data }) {
         <Tile label="Still to bill on open jobs" value={peso(data.open_total)} sub={`${data.open_count} job${data.open_count === 1 ? '' : 's'} in progress`} />
         <Tile label="Cash with crew" value={peso(data.cash_with_crew.amount)} sub={data.cash_with_crew.count ? `${data.cash_with_crew.count} deliveries not handed in` : 'All handed in'} />
       </div>
-      <section className="bg-white border border-slate-200 rounded-2xl p-4 md:p-5">
-        <h3 className="m-0 text-[15px] font-extrabold text-slate-900">How long finished jobs have been unpaid</h3>
-        <p className="m-0 mb-4 text-sm text-slate-500">Counted from the day the job was signed off (older jobs: their scheduled date). The older a balance, the harder it is to collect.</p>
+      <section className="bg-surface border border-line rounded-card p-4 md:p-5">
+        <h3 className="m-0 text-[15px] font-bold text-ink">How long finished jobs have been unpaid</h3>
+        <p className="m-0 mb-4 text-sm text-ink-muted">Counted from the day the job was signed off (older jobs: their scheduled date). The older a balance, the harder it is to collect.</p>
         <BarList rows={data.aging} note={r => `${r.count} job${r.count === 1 ? '' : 's'}`} />
       </section>
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <h3 className="m-0 px-4 md:px-5 pt-4 text-[15px] font-extrabold text-slate-900">Finished jobs with a balance</h3>
-        <p className="m-0 px-4 md:px-5 pb-2 text-sm text-slate-500">Largest first{data.owed_count > data.owed.length ? `; showing ${data.owed.length} of ${data.owed_count} (download the CSV for all)` : ''}.</p>
+      <section className="bg-surface border border-line rounded-card overflow-hidden">
+        <h3 className="m-0 px-4 md:px-5 pt-4 text-[15px] font-bold text-ink">Finished jobs with a balance</h3>
+        <p className="m-0 px-4 md:px-5 pb-2 text-sm text-ink-muted">Largest first{data.owed_count > data.owed.length ? `; showing ${data.owed.length} of ${data.owed_count} (download the CSV for all)` : ''}.</p>
         <BalanceTable rows={data.owed} finished />
       </section>
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-        <h3 className="m-0 px-4 md:px-5 pt-4 pb-2 text-[15px] font-extrabold text-slate-900">Jobs in progress</h3>
+      <section className="bg-surface border border-line rounded-card overflow-hidden">
+        <h3 className="m-0 px-4 md:px-5 pt-4 pb-2 text-[15px] font-bold text-ink">Jobs in progress</h3>
         <BalanceTable rows={data.open} finished={false} />
       </section>
     </div>
@@ -278,12 +278,12 @@ function BalancesReport({ data }) {
 }
 
 function CrewReport({ data }) {
-  if (!data.crew.length) return <p className="bg-white border border-slate-200 rounded-2xl p-6 text-slate-500 m-0">No field crew yet.</p>;
+  if (!data.crew.length) return <p className="bg-surface border border-line rounded-card p-6 text-ink-muted m-0">No field crew yet.</p>;
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+    <section className="bg-surface border border-line rounded-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm min-w-[760px]">
-          <thead><tr className="text-left text-xs text-slate-500">
+          <thead><tr className="text-left text-xs text-ink-muted">
             <th className="py-3 px-4 font-bold">Crew member</th>
             <th className="py-3 px-3 font-bold text-right">Jobs finished</th><th className="py-3 px-3 font-bold text-right">Value</th>
             <th className="py-3 px-3 font-bold text-right">Open jobs</th><th className="py-3 px-3 font-bold text-right">Deliveries</th>
@@ -292,21 +292,21 @@ function CrewReport({ data }) {
           </tr></thead>
           <tbody>
             {data.crew.map(r => (
-              <tr key={r.crew_id} className="border-t border-slate-100">
-                <td className="py-3 px-4 font-bold text-slate-900">{r.name}{!r.active && <span className="ml-1.5 text-xs font-semibold text-slate-400">(left)</span>}</td>
-                <td className="py-3 px-3 text-right tabular-nums text-slate-900 font-bold">{r.jobs_finished}</td>
-                <td className="py-3 px-3 text-right tabular-nums text-slate-600">{peso(r.jobs_value)}</td>
-                <td className="py-3 px-3 text-right tabular-nums text-slate-600">{r.jobs_open}</td>
-                <td className="py-3 px-3 text-right tabular-nums text-slate-900">{r.deliveries}</td>
-                <td className="py-3 px-3 text-right tabular-nums text-slate-600">{peso(r.cash_collected)}</td>
-                <td className={`py-3 px-3 text-right tabular-nums ${r.cash_short ? 'text-red-700 font-bold' : 'text-slate-400'}`}>{r.cash_short ? peso(r.cash_short) : '–'}</td>
-                <td className="py-3 px-4 text-right tabular-nums text-slate-600 whitespace-nowrap">{r.hours} h · {r.days_worked} d</td>
+              <tr key={r.crew_id} className="border-t border-line">
+                <td className="py-3 px-4 font-bold text-ink">{r.name}{!r.active && <span className="ml-1.5 text-xs font-semibold text-ink-subtle">(left)</span>}</td>
+                <td className="py-3 px-3 text-right tabular-nums text-ink font-bold">{r.jobs_finished}</td>
+                <td className="py-3 px-3 text-right tabular-nums text-ink-muted">{peso(r.jobs_value)}</td>
+                <td className="py-3 px-3 text-right tabular-nums text-ink-muted">{r.jobs_open}</td>
+                <td className="py-3 px-3 text-right tabular-nums text-ink">{r.deliveries}</td>
+                <td className="py-3 px-3 text-right tabular-nums text-ink-muted">{peso(r.cash_collected)}</td>
+                <td className={`py-3 px-3 text-right tabular-nums ${r.cash_short ? 'text-danger font-bold' : 'text-ink-subtle'}`}>{r.cash_short ? peso(r.cash_short) : '–'}</td>
+                <td className="py-3 px-4 text-right tabular-nums text-ink-muted whitespace-nowrap">{r.hours} h · {r.days_worked} d</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="m-0 px-4 py-3 text-xs text-slate-500 border-t border-slate-100">
+      <p className="m-0 px-4 py-3 text-xs text-ink-muted border-t border-line">
         Finished jobs count in the period they were signed off (older ones: their scheduled date); open jobs by their scheduled date. A job worked by two crew members counts for both, with its full value.
         Hours come from clock-in and clock-out on the Attendance page.
       </p>
@@ -330,7 +330,7 @@ function AreasReport({ data }) {
   }, [rows]);
   const lost = data.not_mapped.orders + data.not_mapped.bookings;
   if (!rows.length && !lost) {
-    return <p className="bg-white border border-slate-200 rounded-2xl p-6 text-slate-500 m-0">No orders or bookings in this period.</p>;
+    return <p className="bg-surface border border-line rounded-card p-6 text-ink-muted m-0">No orders or bookings in this period.</p>;
   }
   return (
     <div className="flex flex-col gap-5">
@@ -340,18 +340,18 @@ function AreasReport({ data }) {
         <Tile label="Bookings" value={data.totals.bookings} sub="Scheduled in the period (not cancelled)" />
       </div>
       {rows.length > 0 && (
-        <section className="bg-white border border-slate-200 rounded-2xl p-4">
-          <h2 className="m-0 mb-3 text-[15px] font-extrabold text-slate-900">Orders and bookings by town</h2>
-          <Suspense fallback={<div className="h-[380px] rounded-xl bg-slate-100 animate-pulse" />}>
+        <section className="bg-surface border border-line rounded-card p-4">
+          <h2 className="m-0 mb-3 text-[15px] font-bold text-ink">Orders and bookings by town</h2>
+          <Suspense fallback={<div className="h-[380px] rounded-card bg-sunken animate-pulse" />}>
             <PinMap circles={circles} readOnly height={380} ariaLabel="Map: circles sized by orders and bookings per town; the table below has the numbers" />
           </Suspense>
-          <p className="m-0 mt-2 text-xs text-slate-500">Bigger circle, more orders and bookings. Hover or tap a circle for the numbers.</p>
+          <p className="m-0 mt-2 text-xs text-ink-muted">Bigger circle, more orders and bookings. Hover or tap a circle for the numbers.</p>
         </section>
       )}
-      <section className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+      <section className="bg-surface border border-line rounded-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[640px]">
-            <thead><tr className="text-left text-xs text-slate-500">
+            <thead><tr className="text-left text-xs text-ink-muted">
               <th className="py-3 px-4 font-bold">Town / city</th>
               <th className="py-3 px-3 font-bold text-right">Shop orders</th><th className="py-3 px-3 font-bold text-right">Order value</th>
               <th className="py-3 px-3 font-bold text-right">Bookings</th><th className="py-3 px-3 font-bold text-right">Finished job value</th>
@@ -359,19 +359,19 @@ function AreasReport({ data }) {
             </tr></thead>
             <tbody>
               {rows.map(r => (
-                <tr key={r.code} className="border-t border-slate-100">
-                  <td className="py-3 px-4 font-bold text-slate-900">{r.name}</td>
-                  <td className="py-3 px-3 text-right tabular-nums text-slate-900">{r.orders}</td>
-                  <td className="py-3 px-3 text-right tabular-nums text-slate-600">{peso(r.order_value)}</td>
-                  <td className="py-3 px-3 text-right tabular-nums text-slate-900">{r.bookings}</td>
-                  <td className="py-3 px-3 text-right tabular-nums text-slate-600">{peso(r.booking_value)}</td>
-                  <td className="py-3 px-4 text-right tabular-nums text-slate-600">{r.customers}</td>
+                <tr key={r.code} className="border-t border-line">
+                  <td className="py-3 px-4 font-bold text-ink">{r.name}</td>
+                  <td className="py-3 px-3 text-right tabular-nums text-ink">{r.orders}</td>
+                  <td className="py-3 px-3 text-right tabular-nums text-ink-muted">{peso(r.order_value)}</td>
+                  <td className="py-3 px-3 text-right tabular-nums text-ink">{r.bookings}</td>
+                  <td className="py-3 px-3 text-right tabular-nums text-ink-muted">{peso(r.booking_value)}</td>
+                  <td className="py-3 px-4 text-right tabular-nums text-ink-muted">{r.customers}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="m-0 px-4 py-3 text-xs text-slate-500 border-t border-slate-100">
+        <p className="m-0 px-4 py-3 text-xs text-ink-muted border-t border-line">
           Towns come from each address's map pin; older addresses are matched by the town written in them.
           {lost > 0 && <> {data.not_mapped.orders} order{data.not_mapped.orders === 1 ? '' : 's'} and {data.not_mapped.bookings} booking{data.not_mapped.bookings === 1 ? '' : 's'} have no recognisable Quezon town and are not shown.</>}
         </p>
@@ -414,28 +414,28 @@ export default function Reports() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8" style={{ fontFamily: 'var(--font-ui)' }}>
       <div className="flex items-start justify-between gap-3 mb-5">
         <div className="flex items-start gap-3">
-          <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><BarChart3 size={22} /></span>
+          <span className="w-11 h-11 rounded-card bg-sage-wash text-accent flex items-center justify-center shrink-0"><BarChart3 size={22} /></span>
           <div>
-            <h1 className="m-0 text-2xl font-extrabold text-slate-900 tracking-tight">Reports</h1>
-            <p className="m-0 mt-0.5 text-sm text-slate-500">Money actually received, who still owes you, what each crew member did, and where your customers are.</p>
+            <h1 className="ui-page-title m-0">Reports</h1>
+            <p className="m-0 mt-0.5 text-sm text-ink-muted">Money actually received, who still owes you, what each crew member did, and where your customers are.</p>
           </div>
         </div>
-        <button type="button" onClick={download}
-          className="h-11 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold cursor-pointer flex items-center gap-2 shrink-0">
+        <button type="button" onClick={download} aria-label="Download CSV"
+          className="h-11 px-4 rounded-card bg-surface border border-line text-ink-2 text-sm font-bold cursor-pointer flex items-center gap-2 shrink-0">
           <Download size={16} /> <span className="hidden sm:inline">Download CSV</span>
         </button>
       </div>
-      {downloadError && <p role="alert" className="m-0 mb-4 text-sm font-semibold text-red-700">{downloadError}</p>}
+      {downloadError && <p role="alert" className="m-0 mb-4 text-sm font-semibold text-danger">{downloadError}</p>}
 
       <div className="flex flex-col lg:flex-row lg:items-center gap-3 mb-5">
-        <div role="tablist" aria-label="Report" className="flex bg-white border border-slate-200 rounded-2xl p-1 w-fit">
+        <div role="tablist" aria-label="Report" className="flex bg-surface border border-line rounded-card p-1 w-fit">
           {REPORTS.map(({ key, label, Icon }) => (
             <button key={key} role="tab" type="button" aria-selected={report === key} onClick={() => set({ report: key })}
-              className={`h-10 px-4 rounded-xl text-sm font-semibold border-none cursor-pointer flex items-center gap-2 whitespace-nowrap
-                ${report === key ? 'bg-emerald-600 text-white' : 'bg-transparent text-slate-600 hover:bg-slate-50'}`}>
+              className={`h-10 px-4 rounded-card text-sm font-semibold border-none cursor-pointer flex items-center gap-2 whitespace-nowrap
+                ${report === key ? 'bg-accent text-white' : 'bg-transparent text-ink-muted hover:bg-canvas'}`}>
               <Icon size={15} /> {label}
             </button>
           ))}
@@ -445,23 +445,23 @@ export default function Reports() {
             {PRESETS.map(p => (
               <button key={p.key} type="button" aria-pressed={activePreset === p.key} onClick={() => set({ from: p.from, to: p.to })}
                 className={`h-9 px-3 rounded-full text-sm font-semibold border cursor-pointer
-                  ${activePreset === p.key ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                  ${activePreset === p.key ? 'bg-ink border-ink text-white' : 'bg-surface border-line text-ink-muted hover:bg-canvas'}`}>
                 {p.label}
               </button>
             ))}
-            <span className="flex items-center gap-1.5 text-sm text-slate-500">
+            <span className="flex items-center gap-1.5 text-sm text-ink-muted">
               <input type="date" aria-label="From" value={from} max={to} onChange={e => e.target.value && set({ from: e.target.value })}
-                className="h-9 px-2 rounded-lg border border-slate-200 bg-white text-slate-700" />
+                className="h-9 px-2 rounded-control border border-line bg-surface text-ink-2" />
               –
               <input type="date" aria-label="To" value={to} min={from} onChange={e => e.target.value && set({ to: e.target.value })}
-                className="h-9 px-2 rounded-lg border border-slate-200 bg-white text-slate-700" />
+                className="h-9 px-2 rounded-control border border-line bg-surface text-ink-2" />
             </span>
           </div>
-        ) : <p className="m-0 text-sm text-slate-500 lg:ml-auto">As of today</p>}
+        ) : <p className="m-0 text-sm text-ink-muted lg:ml-auto">As of today</p>}
       </div>
 
-      {error ? <p role="alert" className="m-0 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>
-        : !ready ? <div className="h-96 bg-white border border-slate-200 rounded-2xl animate-pulse" />
+      {error ? <p role="alert" className="m-0 text-sm font-semibold text-danger bg-danger-bg border border-danger-border/50 rounded-card px-4 py-3">{error}</p>
+        : !ready ? <div className="h-96 bg-surface border border-line rounded-card animate-pulse" />
           : report === 'money' ? <MoneyReport data={ready} />
             : report === 'balances' ? <BalancesReport data={ready} />
               : report === 'areas' ? <AreasReport data={ready} />

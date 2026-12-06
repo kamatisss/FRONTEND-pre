@@ -57,9 +57,9 @@ export default function AssetLibrary() {
   };
 
   return (
-    <div className="bg-white/85 dark:bg-slate-900/85 backdrop-blur-lg rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 flex flex-col font-sans h-full overflow-hidden">
-      <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center mb-4">
-        <Leaf size={18} className="mr-2 text-emerald-500" />
+    <div className="bg-surface/85 dark:bg-ink/85 backdrop-blur-lg rounded-panel shadow-2xl border border-line dark:border-ink p-6 flex flex-col font-sans h-full overflow-hidden">
+      <h3 className="text-lg font-bold text-ink dark:text-white flex items-center mb-4">
+        <Leaf size={18} className="mr-2 text-accent" />
         Asset Library
       </h3>
 
@@ -71,10 +71,10 @@ export default function AssetLibrary() {
           return (
             <button
               key={t.key}
-              className={`flex items-center px-4 py-2 rounded-xl text-sm font-bold transition-all duration-300 shadow-sm ${
+              className={`flex items-center px-4 py-2 rounded-card text-sm font-bold transition-all duration-300 shadow-sm ${
                 active
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'bg-accent text-white'
+                  : 'bg-sunken text-ink-muted hover:bg-sand-deep dark:bg-ink dark:text-line-2'
               }`}
               onClick={() => setActiveTab(t.key)}
             >
@@ -87,10 +87,10 @@ export default function AssetLibrary() {
 
       {/* Search */}
       <div className="relative mb-4">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
         <input
           type="text"
-          className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-sm rounded-lg pl-9 pr-4 py-2 focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
+          className="w-full bg-canvas dark:bg-ink border border-line dark:border-ink-2 text-ink dark:text-line text-sm rounded-control pl-9 pr-4 py-2 focus:ring-2 focus:ring-focus outline-none transition-all"
           placeholder="Search assets..."
           value={search}
           onChange={e => setSearch(e.target.value)}
@@ -100,7 +100,7 @@ export default function AssetLibrary() {
       {/* Product grid */}
       <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
         <div className="grid grid-cols-2 gap-3 pb-2">
-          {loadingProducts && <p className="text-slate-500 text-sm italic col-span-2 text-center py-4">Loading catalog...</p>}
+          {loadingProducts && <p className="text-ink-muted text-sm italic col-span-2 text-center py-4">Loading catalog...</p>}
         {filtered.map(product => (
           <AssetCard
             key={product.id}
@@ -110,24 +110,24 @@ export default function AssetLibrary() {
           />
         ))}
           {!loadingProducts && filtered.length === 0 && (
-            <p className="col-span-2 text-center text-sm text-slate-500 py-4">No matching assets found.</p>
+            <p className="col-span-2 text-center text-sm text-ink-muted py-4">No matching assets found.</p>
           )}
         </div>
       </div>
 
       {/* Selection hint */}
       {isPlacing && state.previewObject && (
-        <div className="mt-4 p-3 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 rounded-xl animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <p className="text-sm text-indigo-900 dark:text-indigo-200 flex items-center mb-1">
-            <MapPin size={16} className="mr-2 text-indigo-500" />
+        <div className="mt-4 p-3 bg-info-bg dark:bg-info/30 border border-info-border/40 dark:border-info rounded-card animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <p className="text-sm text-info dark:text-info-bg flex items-center mb-1">
+            <MapPin size={16} className="mr-2 text-info" />
             Placing: <strong className="ml-1">{state.previewObject.name}</strong>
           </p>
           <div className="flex justify-between items-center mt-2">
-            <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">
+            <p className="text-sm font-bold text-info dark:text-info-border">
               ₱{Number(state.previewObject.unit_price || state.previewObject.price).toLocaleString()}
             </p>
             <button
-              className="flex items-center text-xs font-semibold px-2 py-1 bg-white/50 dark:bg-black/20 text-indigo-600 dark:text-indigo-300 rounded hover:bg-white dark:hover:bg-black/40 transition-colors"
+              className="flex items-center text-xs font-semibold px-2 py-1 bg-surface/50 dark:bg-black/20 text-info dark:text-info-border rounded hover:bg-surface dark:hover:bg-black/40 transition-colors"
               onClick={() => dispatch({ type: 'CANCEL_PLACEMENT' })}
             >
               <X size={12} className="mr-1" />

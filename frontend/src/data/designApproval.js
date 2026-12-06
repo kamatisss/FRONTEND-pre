@@ -62,7 +62,7 @@ export function crewReviewText(review) {
 }
 
 export const TONE_CLASSES = {
-  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200',
-  slate: 'bg-slate-50 text-slate-700 border-slate-200',
+  emerald: 'bg-sage-wash text-accent border-sage-soft',
+  amber: 'bg-warning-bg text-warning border-warning-border/50',
+  slate: 'bg-canvas text-ink-2 border-line',
 };

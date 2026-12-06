@@ -10,114 +10,115 @@ import { useToast } from './ui/Toast';
 
 import { loadDesignForStudio } from '../data/studioDesign';
 import { previewScene, queuePreview } from '../data/designPreview';
+import { ask } from './ui/dialogs';
 /* ═══════════════════════════════════════════════════════════════
    INLINE STYLES
    ═══════════════════════════════════════════════════════════════ */
 const T = {
   row: { display: 'flex', alignItems: 'center', gap: 8 },
   iconBtn: {
-    width: 40, height: 40, borderRadius: 8, border: '1px solid #E5E7EB',
-    background: '#fff', cursor: 'pointer', display: 'flex',
+    width: 40, height: 40, borderRadius: 8, border: '1px solid #E3D9C6',
+    background: '#FBF8F2', cursor: 'pointer', display: 'flex',
     alignItems: 'center', justifyContent: 'center',
-    color: '#6B7280', transition: 'all 0.15s',
+    color: '#6B6155', transition: 'all 0.15s',
   },
   submitBtn: {
-    marginLeft: 8, padding: '8px 14px', background: '#111827', color: '#fff',
+    marginLeft: 8, padding: '8px 14px', background: '#1E1A16', color: '#FBF8F2',
     borderRadius: 8, fontSize: '0.75rem', fontWeight: 700, border: 'none',
     cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8,
     transition: 'background 0.15s',
   },
   dirtyDot: {
-    width: 8, height: 8, borderRadius: '50%', background: '#F59E0B',
+    width: 8, height: 8, borderRadius: '50%', background: '#B7791F',
     marginLeft: 4, flexShrink: 0,
   },
   /* Modal */
   overlay: {
     position: 'fixed', inset: 0, zIndex: 40,
-    background: 'rgba(17,24,39,0.4)', backdropFilter: 'blur(4px)',
+    background: 'rgba(30,26,22,0.4)', backdropFilter: 'blur(4px)',
     display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '80px 16px 16px 16px',
   },
   modal: {
-    background: '#fff', borderRadius: 20, width: '100%', maxWidth: 440,
-    boxShadow: '0 20px 60px rgba(0,0,0,0.15)', border: '1px solid #E5E7EB', overflow: 'hidden',
+    background: '#FBF8F2', borderRadius: 20, width: '100%', maxWidth: 440,
+    boxShadow: '0 20px 60px rgba(0,0,0,0.15)', border: '1px solid #E3D9C6', overflow: 'hidden',
     marginTop: '8px',
   },
   modalHeader: {
-    padding: '20px 32px', borderBottom: '1px solid #E5E7EB',
+    padding: '20px 32px', borderBottom: '1px solid #E3D9C6',
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
   },
   modalTitle: {
-    fontSize: '1.15rem', fontWeight: 900, color: '#1f2937',
+    fontSize: '1.15rem', fontWeight: 700, color: '#1E1A16',
     display: 'flex', alignItems: 'center', gap: 12, margin: 0,
   },
   modalTitleIcon: {
-    width: 40, height: 40, background: '#FFF7ED', borderRadius: 12,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#EA580C',
+    width: 40, height: 40, background: '#F7ECD2', borderRadius: 12,
+    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#7A4E00',
   },
   modalCloseBtn: {
-    width: 36, height: 36, background: '#F3F4F6', border: 'none', borderRadius: '50%',
-    cursor: 'pointer', color: '#6B7280', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: 36, height: 36, background: '#EFE8DA', border: 'none', borderRadius: '50%',
+    cursor: 'pointer', color: '#6B6155', display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   modalBody: { padding: 24, maxHeight: 400, overflowY: 'auto' },
-  loadingText: { textAlign: 'center', padding: '32px 0', color: '#9CA3AF', fontWeight: 500 },
-  emptyText: { textAlign: 'center', padding: '64px 24px', color: '#9CA3AF', fontStyle: 'italic', lineHeight: 1.5 },
+  loadingText: { textAlign: 'center', padding: '32px 0', color: '#6B6155', fontWeight: 500 },
+  emptyText: { textAlign: 'center', padding: '64px 24px', color: '#6B6155', fontStyle: 'italic', lineHeight: 1.5 },
   designRow: {
-    padding: 16, borderRadius: 12, background: '#F9FAFB', marginBottom: 12,
+    padding: 16, borderRadius: 12, background: '#F5EFE3', marginBottom: 12,
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     transition: 'background 0.15s',
   },
-  designName: { fontWeight: 700, color: '#1f2937', fontSize: '0.9rem', marginBottom: 4 },
-  designMeta: { fontSize: 10, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em' },
+  designName: { fontWeight: 700, color: '#1E1A16', fontSize: '0.9rem', marginBottom: 4 },
+  designMeta: { fontSize: 12, fontWeight: 700, color: '#6B6155', letterSpacing: 0 },
   openBtn: {
-    padding: '8px 16px', background: '#fff', color: '#059669', fontSize: 12, fontWeight: 700,
-    borderRadius: 10, border: '1px solid #E5E7EB', cursor: 'pointer', transition: 'all 0.15s',
+    padding: '8px 16px', background: '#FBF8F2', color: '#1F3D2C', fontSize: 12, fontWeight: 700,
+    borderRadius: 10, border: '1px solid #E3D9C6', cursor: 'pointer', transition: 'all 0.15s',
   },
   deleteBtn: {
     padding: 8, background: 'none', border: 'none', cursor: 'pointer',
-    color: '#D1D5DB', transition: 'color 0.15s',
+    color: '#D8CCB6', transition: 'color 0.15s',
   },
   /* Card variant */
   card: {
-    background: '#fff', borderRadius: 16, border: '1px solid #E5E7EB',
+    background: '#FBF8F2', borderRadius: 16, border: '1px solid #E3D9C6',
     boxShadow: '0 1px 3px rgba(0,0,0,0.04)', overflow: 'hidden',
   },
   cardHeader: {
-    padding: '14px 20px', borderBottom: '1px solid #F3F4F6',
+    padding: '14px 20px', borderBottom: '1px solid #EFE8DA',
     display: 'flex', alignItems: 'center', gap: 12,
   },
-  cardTitle: { color: '#1f2937', fontWeight: 700, fontSize: '0.85rem', margin: 0 },
+  cardTitle: { color: '#1E1A16', fontWeight: 700, fontSize: '0.85rem', margin: 0 },
   cardBody: { padding: 20 },
   nameInput: {
-    width: '100%', padding: '10px 14px', background: '#F9FAFB',
-    border: '1px solid #E5E7EB', borderRadius: 10, fontSize: '0.85rem',
-    fontWeight: 500, outline: 'none', color: '#1f2937', boxSizing: 'border-box',
+    width: '100%', padding: '10px 14px', background: '#F5EFE3',
+    border: '1px solid #E3D9C6', borderRadius: 10, fontSize: '0.85rem',
+    fontWeight: 500, outline: 'none', color: '#1E1A16', boxSizing: 'border-box',
     marginBottom: 16, transition: 'border-color 0.2s',
   },
   cardBtnRow: { display: 'flex', gap: 8, marginBottom: 12 },
   saveBtn: {
-    flex: 1, padding: '10px 0', background: '#059669', color: '#fff',
+    flex: 1, padding: '10px 0', background: '#1F3D2C', color: '#FBF8F2',
     border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 700,
     cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     transition: 'background 0.15s',
   },
   loadBtn: {
-    flex: 1, padding: '10px 0', background: '#fff', color: '#374151',
-    border: '1px solid #E5E7EB', borderRadius: 10, fontSize: 12, fontWeight: 700,
+    flex: 1, padding: '10px 0', background: '#FBF8F2', color: '#3A332C',
+    border: '1px solid #E3D9C6', borderRadius: 10, fontSize: 12, fontWeight: 700,
     cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     transition: 'background 0.15s',
   },
   cardSubmitBtn: {
-    width: '100%', padding: '10px 0', background: '#111827', color: '#fff',
+    width: '100%', padding: '10px 0', background: '#1E1A16', color: '#FBF8F2',
     border: 'none', borderRadius: 10, fontSize: 12, fontWeight: 700,
     cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     transition: 'background 0.15s', marginBottom: 8,
   },
-  msgSuccess: { fontSize: 11, fontWeight: 700, textAlign: 'center', color: '#059669', marginTop: 8 },
-  msgError: { fontSize: 11, fontWeight: 700, textAlign: 'center', color: '#EF4444', marginTop: 8 },
-  dirtyLabel: { fontSize: 10, fontWeight: 700, textAlign: 'center', color: '#F59E0B', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 8 },
+  msgSuccess: { fontSize: 11, fontWeight: 700, textAlign: 'center', color: '#1F3D2C', marginTop: 8 },
+  msgError: { fontSize: 11, fontWeight: 700, textAlign: 'center', color: '#C0442E', marginTop: 8 },
+  dirtyLabel: { fontSize: 12, fontWeight: 700, textAlign: 'center', color: '#B7791F', letterSpacing: 0, marginTop: 8 },
   bookedChip: {
     display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 8px', borderRadius: 999,
-    background: '#ECFDF5', color: '#047857', fontSize: 10, fontWeight: 800, marginLeft: 8, verticalAlign: 'middle',
+    background: '#ECEEE4', color: '#1F3D2C', fontSize: 10, fontWeight: 700, marginLeft: 8, verticalAlign: 'middle',
   },
 };
 
@@ -273,7 +274,7 @@ export default function SaveLoadPanel({ toolbarVariant }) {
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this design?')) return;
+    if (!(await ask({ title: 'Delete this design?', text: 'It is removed from your saved designs.', confirmLabel: 'Delete design' }))) return;
     try {
       await deleteDesign(id);
       fetchDesigns();
@@ -283,8 +284,8 @@ export default function SaveLoadPanel({ toolbarVariant }) {
     }
   };
 
-  const handleNew = () => {
-    if (state.isDirty && !confirm('Unsaved changes will be lost. Continue?')) return;
+  const handleNew = async () => {
+    if (state.isDirty && !(await ask({ title: 'Start a new design?', text: 'Your unsaved changes will be lost.', confirmLabel: 'Discard changes', cancelLabel: 'Keep editing' }))) return;
     dispatch({ type: 'RESET' });
     setMessage('');
   };
@@ -295,10 +296,10 @@ export default function SaveLoadPanel({ toolbarVariant }) {
       <div id="saved-designs-modal" style={T.modal} onClick={e => e.stopPropagation()}>
         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
           <div className="flex justify-between items-center border-b pb-2 mb-2">
-            <span className="text-sm font-semibold text-gray-700">Saved Designs</span>
+            <span className="text-sm font-semibold text-ink-2">Saved Designs</span>
             <button 
               onClick={() => setShowModal(false)} 
-              className="p-1 rounded hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+              className="p-1 rounded hover:bg-sunken text-ink-muted hover:text-ink-2 transition-colors"
               style={{
                 border: 'none',
                 background: 'none',
@@ -318,8 +319,8 @@ export default function SaveLoadPanel({ toolbarVariant }) {
             )}
             {state.savedDesigns.map(d => (
               <div key={d.id} style={T.designRow}
-                onMouseEnter={e => e.currentTarget.style.background = '#F0FDF4'}
-                onMouseLeave={e => e.currentTarget.style.background = '#F9FAFB'}>
+                onMouseEnter={e => e.currentTarget.style.background = '#F2F3EC'}
+                onMouseLeave={e => e.currentTarget.style.background = '#F5EFE3'}>
                 <div>
                   <p style={T.designName}>
                     {d.name || 'Untitled'}
@@ -329,8 +330,8 @@ export default function SaveLoadPanel({ toolbarVariant }) {
                 </div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button onClick={() => handleLoad(d.id)} style={T.openBtn}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.background = '#F0FDF4'; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#E5E7EB'; e.currentTarget.style.background = '#fff'; }}>
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#2A4F3A'; e.currentTarget.style.background = '#F2F3EC'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#E3D9C6'; e.currentTarget.style.background = '#FBF8F2'; }}>
                     Open
                   </button>
                   {!d.locked && (
@@ -339,8 +340,8 @@ export default function SaveLoadPanel({ toolbarVariant }) {
                       style={T.deleteBtn}
                       title="Delete Design"
                       aria-label={`Delete ${d.name || 'design'}`}
-                      onMouseEnter={e => e.currentTarget.style.color = '#EF4444'}
-                      onMouseLeave={e => e.currentTarget.style.color = '#D1D5DB'}
+                      onMouseEnter={e => e.currentTarget.style.color = '#C0442E'}
+                      onMouseLeave={e => e.currentTarget.style.color = '#D8CCB6'}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -363,22 +364,22 @@ export default function SaveLoadPanel({ toolbarVariant }) {
       <div style={T.row}>
         {/* New */}
         <button onClick={handleNew} style={T.iconBtn} title="New Design"
-          onMouseEnter={e => { e.currentTarget.style.background = '#F0FDF4'; e.currentTarget.style.color = '#059669'; e.currentTarget.style.borderColor = '#BBF7D0'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#6B7280'; e.currentTarget.style.borderColor = '#E5E7EB'; }}>
+          onMouseEnter={e => { e.currentTarget.style.background = '#F2F3EC'; e.currentTarget.style.color = '#1F3D2C'; e.currentTarget.style.borderColor = '#C9D0BE'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = '#FBF8F2'; e.currentTarget.style.color = '#6B6155'; e.currentTarget.style.borderColor = '#E3D9C6'; }}>
           <Sparkles size={22} />
         </button>
 
         {/* Save */}
         <button onClick={handleSave} disabled={saving} style={T.iconBtn} title="Save Design"
-          onMouseEnter={e => { e.currentTarget.style.background = '#F0FDF4'; e.currentTarget.style.color = '#059669'; e.currentTarget.style.borderColor = '#BBF7D0'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#6B7280'; e.currentTarget.style.borderColor = '#E5E7EB'; }}>
+          onMouseEnter={e => { e.currentTarget.style.background = '#F2F3EC'; e.currentTarget.style.color = '#1F3D2C'; e.currentTarget.style.borderColor = '#C9D0BE'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = '#FBF8F2'; e.currentTarget.style.color = '#6B6155'; e.currentTarget.style.borderColor = '#E3D9C6'; }}>
           {saving ? <Loader size={22} style={{ animation: 'spin 1s linear infinite' }} /> : <Save size={22} />}
         </button>
 
         {/* Load */}
         <button onClick={() => setShowModal(true)} style={T.iconBtn} title="Open Design"
-          onMouseEnter={e => { e.currentTarget.style.background = '#F0FDF4'; e.currentTarget.style.color = '#059669'; e.currentTarget.style.borderColor = '#BBF7D0'; }}
-          onMouseLeave={e => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = '#6B7280'; e.currentTarget.style.borderColor = '#E5E7EB'; }}>
+          onMouseEnter={e => { e.currentTarget.style.background = '#F2F3EC'; e.currentTarget.style.color = '#1F3D2C'; e.currentTarget.style.borderColor = '#C9D0BE'; }}
+          onMouseLeave={e => { e.currentTarget.style.background = '#FBF8F2'; e.currentTarget.style.color = '#6B6155'; e.currentTarget.style.borderColor = '#E3D9C6'; }}>
           <FolderOpen size={22} />
         </button>
 
@@ -398,7 +399,7 @@ export default function SaveLoadPanel({ toolbarVariant }) {
           <button onClick={handleSubmitForReview} disabled={submitting || state.isDirty}
             style={{ ...T.submitBtn, opacity: (submitting || state.isDirty) ? 0.5 : 1 }}
             onMouseEnter={e => { if (!submitting) e.currentTarget.style.background = '#000'; }}
-            onMouseLeave={e => { if (!submitting) e.currentTarget.style.background = '#111827'; }}>
+            onMouseLeave={e => { if (!submitting) e.currentTarget.style.background = '#1E1A16'; }}>
             <Send size={14} />
             {submitting ? 'Submitting...' : 'Submit Review'}
           </button>
@@ -415,15 +416,15 @@ export default function SaveLoadPanel({ toolbarVariant }) {
   return (
     <div style={T.card}>
       <div style={T.cardHeader}>
-        <HardDrive size={18} style={{ color: '#10b981' }} />
+        <HardDrive size={18} style={{ color: '#2A4F3A' }} />
         <h3 style={T.cardTitle}>Design Settings</h3>
       </div>
       <div style={T.cardBody}>
         <input type="text" value={state.designName}
           onChange={e => dispatch({ type: 'SET_DESIGN_META', payload: { designName: e.target.value } })}
           placeholder="Untitled Design" style={T.nameInput}
-          onFocus={e => { e.target.style.borderColor = '#10b981'; e.target.style.boxShadow = '0 0 0 3px rgba(16,185,129,0.15)'; }}
-          onBlur={e => { e.target.style.borderColor = '#E5E7EB'; e.target.style.boxShadow = 'none'; }}
+          onFocus={e => { e.target.style.borderColor = '#2A4F3A'; e.target.style.boxShadow = '0 0 0 3px rgba(31,61,44,0.15)'; }}
+          onBlur={e => { e.target.style.borderColor = '#E3D9C6'; e.target.style.boxShadow = 'none'; }}
         />
         <div style={T.cardBtnRow}>
           <button onClick={handleSave} disabled={saving} style={T.saveBtn}>

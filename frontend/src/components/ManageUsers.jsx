@@ -25,52 +25,52 @@ const keptText = (r) => [[r.orders, 'order'], [r.bookings, 'booking'], [r.review
    remain, so the owner can still answer "what happened to order #…" and the totals stay right. Read-only. */
 function ClosedAccounts({ rows, isPhone }) {
     const note = (
-        <p style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0',
-            color: '#475569', fontSize: 13.5, lineHeight: 1.5 }}>
+        <p style={{ margin: '0 0 12px', padding: '10px 14px', borderRadius: 12, background: '#F5EFE3', border: '1px solid #E3D9C6',
+            color: '#5E554A', fontSize: 13.5, lineHeight: 1.5 }}>
             These customers closed their account. Their name, email, mobile number and addresses were erased; their orders,
             bookings, payments and reviews stay as business records. A closed account can't be re-activated, edited or deleted.
         </p>
     );
     if (!rows.length) {
-        return <>{note}<p style={{ padding: 24, color: '#64748b', textAlign: 'center', margin: 0, border: '1px solid #e2e8f0', borderRadius: 12 }}>No closed accounts.</p></>;
+        return <>{note}<p style={{ padding: 24, color: '#5E554A', textAlign: 'center', margin: 0, border: '1px solid #E3D9C6', borderRadius: 12 }}>No closed accounts.</p></>;
     }
     if (isPhone) {
         return (
             <>
                 {note}
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden', background: '#ffffff' }}>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: '1px solid #E3D9C6', borderRadius: 12, overflow: 'hidden', background: '#ffffff' }}>
                     {rows.map((r, i) => (
-                        <li key={r.id} style={{ borderTop: i ? '1px solid #f1f5f9' : 'none', padding: '12px 14px' }}>
+                        <li key={r.id} style={{ borderTop: i ? '1px solid #EFE8DA' : 'none', padding: '12px 14px' }}>
                             <span style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                                <b style={{ color: '#1e293b', fontSize: 15 }}>Closed account #{r.id}</b>
-                                <span style={{ color: '#0f766e', fontWeight: 700, fontSize: 14 }}>{pesoAmount(r.paid_total)}</span>
+                                <b style={{ color: '#1E1A16', fontSize: 15 }}>Closed account #{r.id}</b>
+                                <span style={{ color: '#1F3D2C', fontWeight: 700, fontSize: 14 }}>{pesoAmount(r.paid_total)}</span>
                             </span>
-                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#64748b' }}>Closed {fmtDay(r.closed_at)} · joined {fmtDay(r.date_joined)}</span>
-                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#475569' }}>{keptText(r)}</span>
+                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#5E554A' }}>Closed {fmtDay(r.closed_at)} · joined {fmtDay(r.date_joined)}</span>
+                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#5E554A' }}>{keptText(r)}</span>
                         </li>
                     ))}
                 </ul>
             </>
         );
     }
-    const th = { padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: 700 };
-    const td = { padding: '14px 16px', borderBottom: '1px solid #f1f5f9', color: '#334155', fontSize: 14 };
+    const th = { padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: 700 };
+    const td = { padding: '14px 16px', borderBottom: '1px solid #EFE8DA', color: '#3A332C', fontSize: 14 };
     return (
         <>
             {note}
-            <div className="rs-scroll-x" style={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <div className="rs-scroll-x" style={{ borderRadius: '12px', border: '1px solid #E3D9C6' }}>
                 <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead style={{ background: '#f8fafc' }}>
+                    <thead style={{ background: '#F5EFE3' }}>
                         <tr><th style={th}>Account</th><th style={th}>Closed</th><th style={th}>Joined</th><th style={th}>Records kept</th><th style={{ ...th, textAlign: 'right' }}>Paid in total</th></tr>
                     </thead>
                     <tbody>
                         {rows.map(r => (
                             <tr key={r.id}>
-                                <td style={{ ...td, fontWeight: 700, color: '#1e293b' }}>Closed account #{r.id}</td>
+                                <td style={{ ...td, fontWeight: 700, color: '#1E1A16' }}>Closed account #{r.id}</td>
                                 <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDay(r.closed_at)}</td>
-                                <td style={{ ...td, whiteSpace: 'nowrap', color: '#64748b' }}>{fmtDay(r.date_joined)}</td>
+                                <td style={{ ...td, whiteSpace: 'nowrap', color: '#5E554A' }}>{fmtDay(r.date_joined)}</td>
                                 <td style={td}>{keptText(r)}</td>
-                                <td style={{ ...td, textAlign: 'right', fontWeight: 700, color: '#0f766e' }}>{pesoAmount(r.paid_total)}</td>
+                                <td style={{ ...td, textAlign: 'right', fontWeight: 700, color: '#1F3D2C' }}>{pesoAmount(r.paid_total)}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -86,10 +86,10 @@ function ClosedAccounts({ rows, isPhone }) {
    offline data (AuthContext clearSession → clearCrewOffline), so actions the phone hasn't sent yet are lost. */
 function ImpactNotes({ impact, losesCrew = false, deactivating = false, signsOut = deactivating }) {
     if (impact.loading) {
-        return <p className="mt-3 flex items-center gap-2 text-slate-500 text-[13.5px]"><Loader2 size={15} className="animate-spin" /> Checking open work for this account…</p>;
+        return <p className="mt-3 flex items-center gap-2 text-ink-muted text-[13.5px]"><Loader2 size={15} className="animate-spin" /> Checking open work for this account…</p>;
     }
     if (impact.error) {
-        return <p className="mt-3 text-[13.5px] text-amber-800">Couldn’t check open work for this account ({impact.error}). You can still continue.</p>;
+        return <p className="mt-3 text-[13.5px] text-warning">Couldn’t check open work for this account ({impact.error}). You can still continue.</p>;
     }
     const d = impact.data;
     if (!d) return null;
@@ -111,9 +111,9 @@ function ImpactNotes({ impact, losesCrew = false, deactivating = false, signsOut
     return (
         <ul className="mt-3 list-none p-0 m-0 space-y-2">
             {notes.map(([text, to, label]) => (
-                <li key={text} className="flex gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13.5px] text-amber-900">
-                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600" />
-                    <span>{text}{to && <> <Link to={to} className="font-bold text-amber-900 underline whitespace-nowrap">{label} →</Link></>}</span>
+                <li key={text} className="flex gap-2.5 rounded-control border border-warning-border/50 bg-warning-bg px-3 py-2.5 text-[13.5px] text-warning">
+                    <AlertTriangle size={16} className="shrink-0 mt-0.5 text-warning" />
+                    <span>{text}{to && <> <Link to={to} className="font-bold text-warning underline whitespace-nowrap">{label}</Link></>}</span>
                 </li>
             ))}
         </ul>
@@ -183,16 +183,16 @@ function AccountConfirm({ confirm, impact, busy, onConfirm, onCancel }) {
             confirmLabel={`Make ${first} ${ROLE_INFO[toRole].name}`} busy={busy}
             requireText={owner ? user.username : ''} onConfirm={onConfirm} onCancel={onCancel}>
             <p className="m-0 flex items-center gap-2 flex-wrap">
-                <RoleBadge role={from} /> <ArrowRight size={16} className="text-slate-400" /> <RoleBadge role={toRole} />
+                <RoleBadge role={from} /> <ArrowRight size={16} className="text-ink-subtle" /> <RoleBadge role={toRole} />
             </p>
             <p className="mt-3 mb-0"><b>{ROLE_INFO[toRole].name}:</b> {ROLE_INFO[toRole].can}</p>
             {toRole === 'SUPER_ADMIN' && (
-                <p className="mt-2 mb-0 font-semibold text-red-700">This gives full control of the business, including adding, removing and deactivating other administrators.</p>
+                <p className="mt-2 mb-0 font-semibold text-danger">This gives full control of the business, including adding, removing and deactivating other administrators.</p>
             )}
             {from === 'SUPER_ADMIN' && (
-                <p className="mt-2 mb-0 font-semibold text-red-700">They lose access to user accounts, roles and the Activity Log.</p>
+                <p className="mt-2 mb-0 font-semibold text-danger">They lose access to user accounts, roles and the Activity Log.</p>
             )}
-            <p className="mt-2 mb-0 text-slate-500 text-[13.5px]">The server applies it right away. Their app shows the new menus after a refresh or their next sign-in.</p>
+            <p className="mt-2 mb-0 text-ink-muted text-[13.5px]">The server applies it right away. Their app shows the new menus after a refresh or their next sign-in.</p>
             <ImpactNotes impact={impact} losesCrew={from === 'FIELD_CREW'} />
         </ConfirmDialog>
     );
@@ -415,7 +415,7 @@ const ManageUsers = () => {
     };
 
     return (
-        <div style={{ backgroundColor: '#f1f5f9', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: "'Inter', sans-serif" }}>
+        <div style={{ backgroundColor: '#EFE8DA', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: 'var(--font-ui)' }}>
             {/* Modal */}
             {modalOpen && (
                 <div style={{
@@ -424,7 +424,7 @@ const ManageUsers = () => {
                     left: 0,
                     width: '100vw',
                     height: '100vh',
-                    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                    backgroundColor: 'rgba(30,26,22, 0.4)',
                     backdropFilter: 'blur(4px)',
                     display: 'flex',
                     alignItems: 'center',
@@ -438,7 +438,7 @@ const ManageUsers = () => {
                         maxWidth: '450px',
                         padding: 'clamp(16px, 4vw, 32px)',
                         boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                        border: '1px solid #e2e8f0',
+                        border: '1px solid #E3D9C6',
                         animation: 'modal-in 0.2s ease-out'
                     }}>
                         <style>{`
@@ -447,71 +447,71 @@ const ManageUsers = () => {
                                 to { opacity: 1; transform: scale(1) translateY(0); }
                             }
                         `}</style>
-                        <h3 style={{ color: '#1e293b', fontSize: '20px', fontWeight: '800', margin: '0 0 8px 0' }}>Add New Account</h3>
-                        <p style={{ color: '#64748b', fontSize: '14px', margin: '0 0 24px 0' }}>Create a new staff or customer account.</p>
+                        <h3 style={{ color: '#1E1A16', fontSize: '20px', fontWeight: 700, margin: '0 0 8px 0' }}>Add an account</h3>
+                        <p style={{ color: '#5E554A', fontSize: '14px', margin: '0 0 24px 0' }}>Create a new staff or customer account.</p>
 
                         {formError && (
-                            <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '12px', borderRadius: '8px', fontSize: '13px', fontWeight: '500', marginBottom: '20px' }}>
+                            <div style={{ backgroundColor: '#F8E6DF', border: '1px solid #C0442E', color: '#9C3424', padding: '12px', borderRadius: '8px', fontSize: '13px', fontWeight: '500', marginBottom: '20px' }}>
                                 {formError}
                             </div>
                         )}
 
                         <form onSubmit={handleCreateAccount} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#475569', marginBottom: '6px' }}>Full Name</label>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#5E554A', marginBottom: '6px' }}>Full Name</label>
                                 <input
                                     type="text"
                                     name="fullName"
                                     required
                                     value={formData.fullName}
                                     onChange={handleInputChange}
-                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b' }}
+                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #D8CCB6', fontSize: '14px', outline: 'none', color: '#1E1A16' }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#475569', marginBottom: '6px' }}>Username</label>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#5E554A', marginBottom: '6px' }}>Username</label>
                                 <input
                                     type="text"
                                     name="username"
                                     required
                                     value={formData.username}
                                     onChange={handleInputChange}
-                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b' }}
+                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #D8CCB6', fontSize: '14px', outline: 'none', color: '#1E1A16' }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#475569', marginBottom: '6px' }}>Email Address</label>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#5E554A', marginBottom: '6px' }}>Email Address</label>
                                 <input
                                     type="email"
                                     name="email"
                                     required
                                     value={formData.email}
                                     onChange={handleInputChange}
-                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b' }}
+                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #D8CCB6', fontSize: '14px', outline: 'none', color: '#1E1A16' }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#475569', marginBottom: '6px' }}>Password</label>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#5E554A', marginBottom: '6px' }}>Password</label>
                                 <input
                                     type="password"
                                     name="password"
                                     required
                                     value={formData.password}
                                     onChange={handleInputChange}
-                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b' }}
+                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #D8CCB6', fontSize: '14px', outline: 'none', color: '#1E1A16' }}
                                 />
                             </div>
 
                             <div>
-                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#475569', marginBottom: '6px' }}>Account Role</label>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', color: '#5E554A', marginBottom: '6px' }}>Account Role</label>
                                 <select
                                     name="role"
                                     value={formData.role}
                                     onChange={handleInputChange}
-                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', outline: 'none', color: '#1e293b', backgroundColor: '#ffffff', cursor: 'pointer' }}
+                                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #D8CCB6', fontSize: '14px', outline: 'none', color: '#1E1A16', backgroundColor: '#ffffff', cursor: 'pointer' }}
                                 >
                                     <option value="CUSTOMER">Customer (Read-Only Portal)</option>
                                     <option value="FIELD_CREW">Field Crew (Mobile Execution)</option>
@@ -525,8 +525,8 @@ const ManageUsers = () => {
                                     type="button"
                                     onClick={handleCloseModal}
                                     disabled={submitting}
-                                    style={{ padding: '10px 20px', border: '1px solid #cbd5e1', borderRadius: '8px', background: '#ffffff', color: '#475569', fontWeight: '600', fontSize: '14px', cursor: 'pointer', transition: 'background 0.2s' }}
-                                    onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'}
+                                    style={{ padding: '10px 20px', border: '1px solid #D8CCB6', borderRadius: '8px', background: '#ffffff', color: '#5E554A', fontWeight: '600', fontSize: '14px', cursor: 'pointer', transition: 'background 0.2s' }}
+                                    onMouseEnter={e => e.currentTarget.style.background = '#F5EFE3'}
                                     onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}
                                 >
                                     Cancel
@@ -534,9 +534,9 @@ const ManageUsers = () => {
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    style={{ padding: '10px 20px', border: 'none', borderRadius: '8px', background: '#10b981', color: '#ffffff', fontWeight: '700', fontSize: '14px', cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 4px 14px rgba(16,185,129,0.25)', display: 'flex', alignItems: 'center', gap: '6px' }}
-                                    onMouseEnter={e => e.currentTarget.style.background = '#059669'}
-                                    onMouseLeave={e => e.currentTarget.style.background = '#10b981'}
+                                    style={{ padding: '10px 20px', border: 'none', borderRadius: '8px', background: '#2A4F3A', color: '#ffffff', fontWeight: '700', fontSize: '14px', cursor: 'pointer', transition: 'background 0.2s', boxShadow: '0 4px 14px rgba(31,61,44,0.25)', display: 'flex', alignItems: 'center', gap: '6px' }}
+                                    onMouseEnter={e => e.currentTarget.style.background = '#1F3D2C'}
+                                    onMouseLeave={e => e.currentTarget.style.background = '#2A4F3A'}
                                 >
                                     {submitting ? 'Creating...' : 'Create Account'}
                                 </button>
@@ -562,10 +562,10 @@ const ManageUsers = () => {
                     marginBottom: '32px'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center' }}>
-                        <Users size={36} color="#10b981" style={{ marginRight: '16px', flexShrink: 0 }} />
+                        <Users size={36} color="#2A4F3A" style={{ marginRight: '16px', flexShrink: 0 }} />
                         <div>
-                            <h1 style={{ color: '#1e293b', fontSize: 'clamp(22px, 5vw, 28px)', margin: '0 0 4px 0', fontWeight: '800' }}>User Management</h1>
-                            <p style={{ color: '#64748b', margin: 0, fontSize: '15px' }}>Manage administrative, staff, and customer accounts</p>
+                            <h1 className="ui-page-title">User management</h1>
+                            <p style={{ color: '#5E554A', margin: 0, fontSize: '15px' }}>Manage administrative, staff, and customer accounts</p>
                         </div>
                     </div>
                     <button
@@ -574,28 +574,28 @@ const ManageUsers = () => {
                         style={{
                             padding: '12px 24px',
                             cursor: 'pointer',
-                            background: '#10b981',
+                            background: '#2A4F3A',
                             color: '#ffffff',
                             border: 'none',
                             borderRadius: '8px',
                             fontWeight: '700',
                             fontSize: '15px',
                             transition: 'all 0.2s',
-                            boxShadow: '0 4px 14px rgba(16,185,129,0.3)',
+                            boxShadow: '0 4px 14px rgba(31,61,44,0.3)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px'
                         }}
-                        onMouseEnter={e => { e.currentTarget.style.background = '#059669'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(16,185,129,0.45)'; }}
-                        onMouseLeave={e => { e.currentTarget.style.background = '#10b981'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(16,185,129,0.3)'; }}
+                        onMouseEnter={e => { e.currentTarget.style.background = '#1F3D2C'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(31,61,44,0.45)'; }}
+                        onMouseLeave={e => { e.currentTarget.style.background = '#2A4F3A'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(31,61,44,0.3)'; }}
                     >
-                        <Plus size={18} /> Add New Account
+                        <Plus size={18} /> Add an account
                     </button>
                 </div>
 
                 {/* Search Bar / Filter Panel */}
                 <div style={{ position: 'relative', marginBottom: '24px', maxWidth: '400px' }}>
-                    <Search size={18} color="#94a3b8" style={{ position: 'absolute', top: '50%', left: '14px', transform: 'translateY(-50%)' }} />
+                    <Search size={18} color="#6B6155" style={{ position: 'absolute', top: '50%', left: '14px', transform: 'translateY(-50%)' }} />
                     <input
                         type="text"
                         placeholder="Search users by name, email, or username..."
@@ -605,15 +605,15 @@ const ManageUsers = () => {
                             width: '100%',
                             padding: '12px 16px 12px 42px',
                             borderRadius: '8px',
-                            border: '1px solid #cbd5e1',
+                            border: '1px solid #D8CCB6',
                             fontSize: '14px',
                             outline: 'none',
-                            color: '#334155',
+                            color: '#3A332C',
                             transition: 'all 0.2s',
                             fontFamily: 'inherit'
                         }}
-                        onFocus={e => e.currentTarget.style.borderColor = '#10b981'}
-                        onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'}
+                        onFocus={e => e.currentTarget.style.borderColor = '#2A4F3A'}
+                        onBlur={e => e.currentTarget.style.borderColor = '#D8CCB6'}
                     />
                 </div>
 
@@ -626,10 +626,10 @@ const ManageUsers = () => {
                                 ref={on ? (el) => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) : undefined}
                                 style={{ flexShrink: 0, minHeight: 44, padding: '0 16px', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
                                     fontSize: 14, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 8,
-                                    border: `1px solid ${on ? '#0f172a' : '#e2e8f0'}`, background: on ? '#0f172a' : '#ffffff', color: on ? '#ffffff' : '#475569' }}>
+                                    border: `1px solid ${on ? '#1E1A16' : '#E3D9C6'}`, background: on ? '#1E1A16' : '#ffffff', color: on ? '#ffffff' : '#5E554A' }}>
                                 {label}
                                 <span style={{ fontSize: 12, fontWeight: 700, padding: '1px 8px', borderRadius: 999,
-                                    background: on ? 'rgba(255,255,255,0.2)' : '#f1f5f9', color: on ? '#ffffff' : '#475569' }}>{counts[k]}</span>
+                                    background: on ? 'rgba(255,255,255,0.2)' : '#EFE8DA', color: on ? '#ffffff' : '#5E554A' }}>{counts[k]}</span>
                             </button>
                         );
                     })}
@@ -637,8 +637,8 @@ const ManageUsers = () => {
 
                 {loading ? (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '60px 0', gap: '12px' }}>
-                        <Loader2 size={36} color="#10b981" style={{ animation: 'spin 1s linear infinite' }} />
-                        <span style={{ color: '#64748b', fontSize: '15px', fontWeight: '500' }}>Loading accounts...</span>
+                        <Loader2 size={36} color="#2A4F3A" style={{ animation: 'spin 1s linear infinite' }} />
+                        <span style={{ color: '#5E554A', fontSize: '15px', fontWeight: '500' }}>Loading accounts...</span>
                         <style>{`
                             @keyframes spin {
                                 from { transform: rotate(0deg); }
@@ -647,7 +647,7 @@ const ManageUsers = () => {
                         `}</style>
                     </div>
                 ) : error ? (
-                    <div style={{ backgroundColor: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c', padding: '16px', borderRadius: '12px', textAlign: 'center' }}>
+                    <div style={{ backgroundColor: '#F8E6DF', border: '1px solid #C0442E', color: '#9C3424', padding: '16px', borderRadius: '12px', textAlign: 'center' }}>
                         <p style={{ margin: '0 0 12px 0', fontWeight: '700' }}>Failed to load users</p>
                         <p style={{ margin: 0, fontSize: '14px' }}>{error}</p>
                     </div>
@@ -655,25 +655,25 @@ const ManageUsers = () => {
                     <ClosedAccounts rows={shownUsers} isPhone={isPhone} />
                 ) : isPhone ? (
                     filteredUsers.length === 0 ? (
-                        <p style={{ padding: 24, color: '#64748b', textAlign: 'center', margin: 0, border: '1px solid #e2e8f0', borderRadius: 12 }}>No matching accounts found.</p>
+                        <p style={{ padding: 24, color: '#5E554A', textAlign: 'center', margin: 0, border: '1px solid #E3D9C6', borderRadius: 12 }}>No matching accounts found.</p>
                     ) : (
-                        <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden', background: '#ffffff' }}>
+                        <ul style={{ listStyle: 'none', margin: 0, padding: 0, border: '1px solid #E3D9C6', borderRadius: 12, overflow: 'hidden', background: '#ffffff' }}>
                             {shownUsers.map((item, i) => (
-                                <li key={item.id} style={{ borderTop: i ? '1px solid #f1f5f9' : 'none' }}>
+                                <li key={item.id} style={{ borderTop: i ? '1px solid #EFE8DA' : 'none' }}>
                                     <button onClick={() => handleOpenEditModal(item)}
                                         style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'transparent',
                                             border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', minHeight: 64 }}>
                                         <span style={{ flex: 1, minWidth: 0 }}>
                                             <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                                <b style={{ color: '#1e293b', fontSize: 15 }}>{nameOf(item)}</b>
+                                                <b style={{ color: '#1E1A16', fontSize: 15 }}>{nameOf(item)}</b>
                                                 <RoleBadge role={roleOf(item)} />
-                                                {!item.is_active && <span style={{ fontSize: 12, fontWeight: 700, color: '#b91c1c' }}>Deactivated</span>}
+                                                {!item.is_active && <span style={{ fontSize: 12, fontWeight: 700, color: '#9C3424' }}>Deactivated</span>}
                                             </span>
-                                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            <span style={{ display: 'block', marginTop: 2, fontSize: 13, color: '#5E554A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {item.email || `@${item.username}`}
                                             </span>
                                         </span>
-                                        <ChevronRight size={18} color="#94a3b8" style={{ flexShrink: 0 }} />
+                                        <ChevronRight size={18} color="#6B6155" style={{ flexShrink: 0 }} />
                                     </button>
                                 </li>
                             ))}
@@ -683,20 +683,20 @@ const ManageUsers = () => {
                     // Columns by the card's own width (container queries), not the window's: beside the sidebar a
                     // 1366 px laptop left too little room and "Deactivate" was pushed out of sight. User ID shows
                     // from 1000 px of card, Date Created from 900 px; Action is pinned to the right edge.
-                    <div className="rs-scroll-x @container" style={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                    <div className="rs-scroll-x @container" style={{ borderRadius: '12px', border: '1px solid #E3D9C6' }}>
                         {filteredUsers.length === 0 ? (
-                            <p style={{ padding: 'clamp(16px, 4vw, 32px)', color: '#64748b', textAlign: 'center', margin: 0 }}>No matching accounts found.</p>
+                            <p style={{ padding: 'clamp(16px, 4vw, 32px)', color: '#5E554A', textAlign: 'center', margin: 0 }}>No matching accounts found.</p>
                         ) : (
                             <table style={{ width: '100%', minWidth: '760px', borderCollapse: 'collapse', textAlign: 'left' }}>
                                 <thead>
-                                    <tr style={{ background: '#f8fafc' }}>
-                                        <th className="hidden @min-[1000px]:table-cell" style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>User ID</th>
-                                        <th style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>Name</th>
-                                        <th style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>Email</th>
-                                        <th style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>Role</th>
-                                        <th style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>Status</th>
-                                        <th className="hidden @min-[900px]:table-cell" style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700' }}>Date Created</th>
-                                        <th style={{ padding: '14px 16px', color: '#475569', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #e2e8f0', fontWeight: '700', position: 'sticky', right: 0, background: 'inherit' }}>Action</th>
+                                    <tr style={{ background: '#F5EFE3' }}>
+                                        <th className="hidden @min-[1000px]:table-cell" style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>User ID</th>
+                                        <th style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>Name</th>
+                                        <th style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>Email</th>
+                                        <th style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>Role</th>
+                                        <th style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>Status</th>
+                                        <th className="hidden @min-[900px]:table-cell" style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700' }}>Date Created</th>
+                                        <th style={{ padding: '14px 16px', color: '#5E554A', fontSize: '12px', borderBottom: '1px solid #E3D9C6', fontWeight: '700', position: 'sticky', right: 0, background: 'inherit' }}>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -706,33 +706,33 @@ const ManageUsers = () => {
                                                 key={item.id} 
                                                 onClick={() => handleOpenEditModal(item)}
                                                 style={{ background: '#ffffff', transition: 'background 0.2s', cursor: 'pointer' }} 
-                                                onMouseEnter={e => e.currentTarget.style.background = '#f8fafc'} 
+                                                onMouseEnter={e => e.currentTarget.style.background = '#F5EFE3'} 
                                                 onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}
                                             >
-                                                <td className="hidden @min-[1000px]:table-cell" style={{ padding: '14px 16px', color: '#475569', borderBottom: '1px solid #f1f5f9', fontWeight: '600' }}>{item.id}</td>
-                                                <td style={{ padding: '14px 16px', color: '#1e293b', borderBottom: '1px solid #f1f5f9', fontWeight: '700' }}>
+                                                <td className="hidden @min-[1000px]:table-cell" style={{ padding: '14px 16px', color: '#5E554A', borderBottom: '1px solid #EFE8DA', fontWeight: '600' }}>{item.id}</td>
+                                                <td style={{ padding: '14px 16px', color: '#1E1A16', borderBottom: '1px solid #EFE8DA', fontWeight: '700' }}>
                                                     {nameOf(item)}
                                                 </td>
-                                                <td style={{ padding: '14px 16px', color: '#334155', borderBottom: '1px solid #f1f5f9', fontWeight: '500', overflowWrap: 'anywhere' }}>{item.email || '-'}</td>
-                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #f1f5f9' }}>
+                                                <td style={{ padding: '14px 16px', color: '#3A332C', borderBottom: '1px solid #EFE8DA', fontWeight: '500', overflowWrap: 'anywhere' }}>{item.email || '-'}</td>
+                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #EFE8DA' }}>
                                                     <RoleBadge role={roleOf(item)} />
                                                 </td>
-                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #f1f5f9' }}>
+                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #EFE8DA' }}>
                                                     {item.is_active ? (
-                                                        <span className="inline-flex items-center gap-x-1.5 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700 border border-green-200/50">
+                                                        <span className="inline-flex items-center gap-x-1.5 rounded-full bg-sage-wash px-2.5 py-0.5 text-xs font-semibold text-accent border border-sage-soft/50">
                                                             Active
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-x-1.5 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 border border-red-200/50">
+                                                        <span className="inline-flex items-center gap-x-1.5 rounded-full bg-danger-bg px-2.5 py-0.5 text-xs font-semibold text-danger border border-danger-border/50">
                                                             Deactivated
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="hidden @min-[900px]:table-cell" style={{ padding: '14px 16px', color: '#64748b', borderBottom: '1px solid #f1f5f9', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
+                                                <td className="hidden @min-[900px]:table-cell" style={{ padding: '14px 16px', color: '#5E554A', borderBottom: '1px solid #EFE8DA', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
                                                     {new Date(item.date_joined).toLocaleDateString()}
                                                 </td>
                                                 {/* Pinned right; takes the row's hover colour so it never looks detached */}
-                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #f1f5f9', position: 'sticky', right: 0, background: 'inherit' }}>
+                                                <td style={{ padding: '14px 16px', borderBottom: '1px solid #EFE8DA', position: 'sticky', right: 0, background: 'inherit' }}>
                                                     <button 
                                                         onClick={(e) => { e.stopPropagation(); handleToggleStatus(item); }}
                                                         disabled={isMe(item)}
@@ -742,25 +742,25 @@ const ManageUsers = () => {
                                                             alignItems: 'center', 
                                                             gap: '8px', 
                                                             cursor: isMe(item) ? 'not-allowed' : 'pointer', 
-                                                            background: '#ffffff', 
-                                                            color: isMe(item) ? '#94a3b8' : (item.is_active ? '#ef4444' : '#10b981'), 
-                                                            border: `1px solid ${isMe(item) ? '#e2e8f0' : (item.is_active ? '#fca5a5' : '#86efac')}`, 
-                                                            borderRadius: '8px', 
-                                                            fontWeight: '700', 
+                                                            background: '#FBF8F2', 
+                                                            color: isMe(item) ? '#6B6155' : '#3A332C', 
+                                                            border: `1px solid ${isMe(item) ? '#E3D9C6' : '#D8CCB6'}`, 
+                                                            borderRadius: '6px', 
+                                                            fontWeight: '600', 
                                                             fontSize: '13px',
                                                             transition: 'all 0.2s',
                                                             opacity: isMe(item) ? 0.6 : 1
                                                         }}
                                                         onMouseEnter={(e) => { 
                                                             if (!isMe(item)) {
-                                                                e.currentTarget.style.background = item.is_active ? '#fef2f2' : '#f0fdf4'; 
-                                                                e.currentTarget.style.borderColor = item.is_active ? '#ef4444' : '#10b981';
+                                                                e.currentTarget.style.background = item.is_active ? '#F8E6DF' : '#ECEEE4'; 
+                                                                e.currentTarget.style.borderColor = item.is_active ? '#9C3424' : '#2A4F3A';
                                                             }
                                                         }}
                                                         onMouseLeave={(e) => { 
                                                             if (!isMe(item)) {
-                                                                e.currentTarget.style.background = '#ffffff'; 
-                                                                e.currentTarget.style.borderColor = item.is_active ? '#fca5a5' : '#86efac';
+                                                                e.currentTarget.style.background = '#FBF8F2'; 
+                                                                e.currentTarget.style.borderColor = '#D8CCB6';
                                                             }
                                                         }}
                                                     >
@@ -777,8 +777,8 @@ const ManageUsers = () => {
                 )}
                 {!loading && !error && hasMore && (
                     <button onClick={loadMore} disabled={loadingMore}
-                        style={{ display: 'block', width: '100%', minHeight: 48, marginTop: 12, borderRadius: 12, border: '1px solid #e2e8f0',
-                            background: '#ffffff', color: '#334155', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        style={{ display: 'block', width: '100%', minHeight: 48, marginTop: 12, borderRadius: 12, border: '1px solid #E3D9C6',
+                            background: '#ffffff', color: '#3A332C', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                         {loadingMore ? 'Loading…' : `Show more (${Math.max(0, (counts[group] || 0) - users.length)} left)`}
                     </button>
                 )}
@@ -797,9 +797,9 @@ const ManageUsers = () => {
                     <div key={t.id} style={{
                         display: 'flex', alignItems: 'center', gap: '12px',
                         padding: '12px 16px', borderRadius: '8px',
-                        background: t.type === 'success' ? '#ECFDF5' : '#FEF2F2',
-                        color: t.type === 'success' ? '#065F46' : '#991B1B',
-                        border: `1px solid ${t.type === 'success' ? '#A7F3D0' : '#FCA5A5'}`,
+                        background: t.type === 'success' ? '#ECEEE4' : '#F8E6DF',
+                        color: t.type === 'success' ? '#16301F' : '#7E2A1D',
+                        border: `1px solid ${t.type === 'success' ? '#C9D0BE' : '#C0442E'}`,
                         boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
                         fontSize: '14px', fontWeight: '600', minWidth: 'min(250px, 100%)',
                         transition: 'all 0.2s ease-in-out'

@@ -11,14 +11,14 @@ export const TIME_SHORT = { anytime: 'Any time', morning: 'Morning', afternoon: 
 // Status colours match the office booking queue (BookingQueue STATUS_STYLES): the brand stays emerald,
 // these only say where a job is.
 export const STATUS = {
-  Installing:   { label: 'In progress',       bar: 'bg-orange-500',  chip: 'bg-orange-50 text-orange-700 border-orange-200' },
-  Preparing:    { label: 'Confirmed',         bar: 'bg-blue-600',    chip: 'bg-blue-50 text-blue-700 border-blue-200' },
-  Pending:      { label: 'Awaiting office',   bar: 'bg-amber-500',   chip: 'bg-amber-50 text-amber-700 border-amber-200' },
-  'For Review': { label: 'Awaiting sign-off', bar: 'bg-violet-600',  chip: 'bg-violet-50 text-violet-700 border-violet-200' },
-  Finished:     { label: 'Finished',          bar: 'bg-emerald-600', chip: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  Cancelled:    { label: 'Cancelled',         bar: 'bg-slate-500',   chip: 'bg-slate-100 text-slate-600 border-slate-200' },
+  Installing:   { label: 'In progress',       bar: 'bg-warning-border',  chip: 'bg-warning-bg text-warning border-warning-border/50' },
+  Preparing:    { label: 'Confirmed',         bar: 'bg-info',    chip: 'bg-info-bg text-info border-info-border/50' },
+  Pending:      { label: 'Awaiting office',   bar: 'bg-warning-border',   chip: 'bg-warning-bg text-warning border-warning-border/50' },
+  'For Review': { label: 'Awaiting sign-off', bar: 'bg-info',  chip: 'bg-info-bg text-info border-info-border/50' },
+  Finished:     { label: 'Finished',          bar: 'bg-accent', chip: 'bg-sage-wash text-accent border-sage-soft' },
+  Cancelled:    { label: 'Cancelled',         bar: 'bg-ink-muted',   chip: 'bg-sunken text-ink-muted border-line' },
 };
-export const statusOf = (s) => STATUS[s] || { label: s, bar: 'bg-slate-500', chip: 'bg-slate-100 text-slate-600 border-slate-200' };
+export const statusOf = (s) => STATUS[s] || { label: s, bar: 'bg-ink-muted', chip: 'bg-sunken text-ink-muted border-line' };
 
 export const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const todayIso = () => isoDay(new Date());

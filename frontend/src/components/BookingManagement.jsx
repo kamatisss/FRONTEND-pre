@@ -116,35 +116,35 @@ const BookingManagement = () => {
         switch (statusLower) {
             case 'pending':
                 return (
-                    <span style={{ ...base, background: '#FEF3C7', color: '#92400E' }}>
-                        <span className="animate-pulse" style={{ width: '6px', height: '6px', backgroundColor: '#d97706', borderRadius: '50%', display: 'inline-block' }}></span>
+                    <span style={{ ...base, background: '#F7ECD2', color: '#5E3C00' }}>
+                        <span className="animate-pulse" style={{ width: '6px', height: '6px', backgroundColor: '#7A4E00', borderRadius: '50%', display: 'inline-block' }}></span>
                         {status}
                     </span>
                 );
             case 'confirmed':
                 return (
-                    <span style={{ ...base, background: '#D1FAE5', color: '#065F46' }}>
-                        <span style={{ width: '6px', height: '6px', backgroundColor: '#10b981', borderRadius: '50%', display: 'inline-block' }}></span>
+                    <span style={{ ...base, background: '#E4E8DA', color: '#16301F' }}>
+                        <span style={{ width: '6px', height: '6px', backgroundColor: '#2A4F3A', borderRadius: '50%', display: 'inline-block' }}></span>
                         {status}
                     </span>
                 );
             case 'completed':
                 return (
-                    <span style={{ ...base, background: '#D1FAE5', color: '#065F46' }}>
-                        <span style={{ width: '6px', height: '6px', backgroundColor: '#10b981', borderRadius: '50%', display: 'inline-block' }}></span>
+                    <span style={{ ...base, background: '#E4E8DA', color: '#16301F' }}>
+                        <span style={{ width: '6px', height: '6px', backgroundColor: '#2A4F3A', borderRadius: '50%', display: 'inline-block' }}></span>
                         {status}
                     </span>
                 );
             case 'cancelled':
                 return (
-                    <span style={{ ...base, background: '#FEE2E2', color: '#B91C1C' }}>
-                        <span style={{ width: '6px', height: '6px', backgroundColor: '#ef4444', borderRadius: '50%', display: 'inline-block' }}></span>
+                    <span style={{ ...base, background: '#F8E6DF', color: '#9C3424' }}>
+                        <span style={{ width: '6px', height: '6px', backgroundColor: '#9C3424', borderRadius: '50%', display: 'inline-block' }}></span>
                         {status}
                     </span>
                 );
             default:
                 return (
-                    <span style={{ ...base, background: '#F3F4F6', color: '#374151' }}>
+                    <span style={{ ...base, background: '#EFE8DA', color: '#3A332C' }}>
                         {status}
                     </span>
                 );
@@ -153,17 +153,16 @@ const BookingManagement = () => {
 
     const thStyle = {
         padding: '16px 20px',
-        color: '#475569',
+        color: '#5E554A',
         fontSize: '12px',
-        textTransform: 'uppercase',
         letterSpacing: '0.05em',
-        borderBottom: '1px solid #e2e8f0',
+        borderBottom: '1px solid #E3D9C6',
         fontWeight: '700',
     };
 
     const tdStyle = {
         padding: '16px 20px',
-        borderBottom: '1px solid #f1f5f9',
+        borderBottom: '1px solid #EFE8DA',
         verticalAlign: 'top',
     };
 
@@ -196,7 +195,7 @@ const BookingManagement = () => {
     });
 
     return (
-        <div style={{ backgroundColor: '#f1f5f9', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: "'Inter', sans-serif" }}>
+        <div style={{ backgroundColor: '#EFE8DA', minHeight: '100%', padding: 'clamp(0px, 3vw - 8px, 40px)', fontFamily: 'var(--font-ui)' }}>
             <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
                 
                 {/* Hero Section */}
@@ -205,10 +204,10 @@ const BookingManagement = () => {
                     alignItems: 'center',
                     marginBottom: '32px'
                 }}>
-                    <Calendar size={36} color="#10b981" style={{ marginRight: '16px', flexShrink: 0 }} />
+                    <Calendar size={36} color="#2A4F3A" style={{ marginRight: '16px', flexShrink: 0 }} />
                     <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                        <h1 style={{ color: '#1e293b', fontSize: 'clamp(22px, 5vw, 28px)', margin: '0 0 4px 0', fontWeight: '800' }}>Booking Management</h1>
-                        <p style={{ color: '#64748b', margin: 0, fontSize: '15px' }}>View and manage all customer appointment schedules</p>
+                        <h1 className="ui-page-title">Booking management</h1>
+                        <p style={{ color: '#5E554A', margin: 0, fontSize: '15px' }}>View and manage all customer appointment schedules</p>
                     </div>
 
                     {/* Live Sync Badge */}
@@ -216,17 +215,17 @@ const BookingManagement = () => {
                         display: 'flex', 
                         alignItems: 'center', 
                         gap: '6px', 
-                        backgroundColor: '#ecfdf5', 
-                        color: '#047857', 
+                        backgroundColor: '#ECEEE4', 
+                        color: '#1F3D2C', 
                         padding: '6px 14px', 
                         borderRadius: '999px', 
                         fontSize: '12px', 
                         fontWeight: '700', 
                         marginLeft: 'auto',
-                        border: '1px solid #a7f3d0',
+                        border: '1px solid #C9D0BE',
                         boxShadow: '0 1px 2px rgba(0,0,0,0.02)'
                     }}>
-                        <span className="animate-pulse" style={{ width: '8px', height: '8px', backgroundColor: '#10b981', borderRadius: '50%', display: 'inline-block' }}></span>
+                        <span className="animate-pulse" style={{ width: '8px', height: '8px', backgroundColor: '#2A4F3A', borderRadius: '50%', display: 'inline-block' }}></span>
                         Live Connection Active
                     </div>
                 </div>
@@ -237,7 +236,7 @@ const BookingManagement = () => {
                     borderRadius: '16px', 
                     padding: 'clamp(16px, 4vw, 32px)',
                     boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01)',
-                    border: '1px solid #e2e8f0'
+                    border: '1px solid #E3D9C6'
                 }}>
                     
                     {/* Controls Row (Search, Filters, Sync Button) */}
@@ -251,7 +250,7 @@ const BookingManagement = () => {
                     }}>
                         {/* Search Input */}
                         <div style={{ position: 'relative', flex: 1, minWidth: 'min(250px, 100%)' }}>
-                            <Search size={18} color="#94a3b8" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                            <Search size={18} color="#6B6155" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
                             <input 
                                 type="text" 
                                 placeholder="Search by customer, service, email, address..." 
@@ -261,14 +260,14 @@ const BookingManagement = () => {
                                     width: '100%',
                                     padding: '10px 12px 10px 40px',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1',
+                                    border: '1px solid #D8CCB6',
                                     fontSize: '14px',
                                     outline: 'none',
                                     transition: 'all 0.2s',
-                                    fontFamily: "'Inter', sans-serif"
+                                    fontFamily: 'var(--font-ui)'
                                 }}
-                                onFocus={e => e.currentTarget.style.borderColor = '#10b981'}
-                                onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'}
+                                onFocus={e => e.currentTarget.style.borderColor = '#2A4F3A'}
+                                onBlur={e => e.currentTarget.style.borderColor = '#D8CCB6'}
                             />
                         </div>
 
@@ -282,9 +281,9 @@ const BookingManagement = () => {
                                         padding: '8px 16px',
                                         borderRadius: '999px',
                                         border: '1px solid',
-                                        borderColor: statusFilter === status ? '#10b981' : '#cbd5e1',
-                                        background: statusFilter === status ? '#10b981' : '#ffffff',
-                                        color: statusFilter === status ? '#ffffff' : '#64748b',
+                                        borderColor: statusFilter === status ? '#2A4F3A' : '#D8CCB6',
+                                        background: statusFilter === status ? '#2A4F3A' : '#ffffff',
+                                        color: statusFilter === status ? '#ffffff' : '#5E554A',
                                         fontSize: '13px',
                                         fontWeight: '600',
                                         cursor: 'pointer',
@@ -307,16 +306,16 @@ const BookingManagement = () => {
                                 gap: '8px',
                                 padding: '10px 16px',
                                 borderRadius: '8px',
-                                border: '1px solid #cbd5e1',
+                                border: '1px solid #D8CCB6',
                                 background: '#ffffff',
-                                color: '#64748b',
+                                color: '#5E554A',
                                 fontSize: '13px',
                                 fontWeight: '600',
                                 cursor: 'pointer',
                                 transition: 'all 0.2s'
                             }}
-                            onMouseEnter={e => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.color = '#1e293b'; }}
-                            onMouseLeave={e => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.color = '#64748b'; }}
+                            onMouseEnter={e => { e.currentTarget.style.background = '#F5EFE3'; e.currentTarget.style.color = '#1E1A16'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.color = '#5E554A'; }}
                         >
                             <RefreshCw 
                                 size={14} 
@@ -329,12 +328,12 @@ const BookingManagement = () => {
                     </div>
 
                     {loading && bookings.length === 0 ? (
-                        <p style={{ color: '#64748b', textAlign: 'center', margin: 0, padding: 'clamp(16px, 4vw, 32px)' }}>Loading bookings data...</p>
+                        <p style={{ color: '#5E554A', textAlign: 'center', margin: 0, padding: 'clamp(16px, 4vw, 32px)' }}>Loading bookings data...</p>
                     ) : (
-                        <div className="rs-scroll-x" style={{ borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                        <div className="rs-scroll-x" style={{ borderRadius: '12px', border: '1px solid #E3D9C6' }}>
                             <table style={{ width: '100%', minWidth: 1000, borderCollapse: 'collapse', textAlign: 'left' }}>
                                 <thead>
-                                    <tr style={{ background: '#f8fafc' }}>
+                                    <tr style={{ background: '#F5EFE3' }}>
                                         <th style={thStyle}>Booking #</th>
                                         <th style={thStyle}>Customer</th>
                                         <th style={thStyle}>Contact Info</th>
@@ -347,7 +346,7 @@ const BookingManagement = () => {
                                 <tbody>
                                     {filteredBookings.length === 0 ? (
                                         <tr>
-                                            <td colSpan="7" style={{ padding: 'clamp(16px, 4vw, 32px)', color: '#64748b', textAlign: 'center', fontWeight: '500' }}>
+                                            <td colSpan="7" style={{ padding: 'clamp(16px, 4vw, 32px)', color: '#5E554A', textAlign: 'center', fontWeight: '500' }}>
                                                 {searchTerm || statusFilter !== 'all' ? "No bookings match your filters." : "No bookings found."}
                                             </td>
                                         </tr>
@@ -357,18 +356,18 @@ const BookingManagement = () => {
                                             return (
                                                 <React.Fragment key={b.id}>
                                                     <tr style={{ background: '#ffffff', transition: 'background 0.2s' }}>
-                                                        <td style={{ ...tdStyle, fontWeight: '600', color: '#334155' }}>{b.id}</td>
-                                                        <td style={{ ...tdStyle, fontWeight: '600', color: '#334155' }}>{b.customer_name || `User ${b.user}`}</td>
+                                                        <td style={{ ...tdStyle, fontWeight: '600', color: '#3A332C' }}>{b.id}</td>
+                                                        <td style={{ ...tdStyle, fontWeight: '600', color: '#3A332C' }}>{b.customer_name || `User ${b.user}`}</td>
                                                         <td style={tdStyle}>
-                                                            {b.contact_number && <div style={{ fontSize: '13px', color: '#64748b' }}>📞 {b.contact_number}</div>}
-                                                            {b.customer_email && <div style={{ fontSize: '13px', color: '#64748b', marginTop: '2px' }}>✉️ {b.customer_email}</div>}
-                                                            {b.service_address && <div style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>📍 {b.service_address}</div>}
+                                                            {b.contact_number && <div style={{ fontSize: '13px', color: '#5E554A' }}>📞 {b.contact_number}</div>}
+                                                            {b.customer_email && <div style={{ fontSize: '13px', color: '#5E554A', marginTop: '2px' }}>✉️ {b.customer_email}</div>}
+                                                            {b.service_address && <div style={{ fontSize: '13px', color: '#5E554A', marginTop: '4px' }}>📍 {b.service_address}</div>}
                                                         </td>
                                                         <td style={tdStyle}>
-                                                            <div style={{ fontWeight: '600', color: '#334155', fontSize: '14px' }}>
+                                                            <div style={{ fontWeight: '600', color: '#3A332C', fontSize: '14px' }}>
                                                                 {new Date(b.scheduled_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                                             </div>
-                                                            <div style={{ fontSize: '12px', color: '#64748b', marginTop: '2px' }}>
+                                                            <div style={{ fontSize: '12px', color: '#5E554A', marginTop: '2px' }}>
                                                                 🕐 {formatTime(b.preferred_time)}
                                                             </div>
                                                         </td>
@@ -383,7 +382,7 @@ const BookingManagement = () => {
                                                                         <img 
                                                                             src={b.design_details.image_url.startsWith('http') ? b.design_details.image_url : `${MEDIA_BASE_URL}${b.design_details.image_url}`} 
                                                                             alt={b.design_details.name} 
-                                                                            style={{ width: '40px', height: '30px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                                                                            style={{ width: '40px', height: '30px', objectFit: 'cover', borderRadius: '4px', border: '1px solid #D8CCB6', flexShrink: 0 }}
                                                                         />
                                                                     )}
                                                                     <a 
@@ -392,7 +391,7 @@ const BookingManagement = () => {
                                                                             display: 'inline-flex',
                                                                             alignItems: 'center',
                                                                             gap: '4px',
-                                                                            color: '#10b981', 
+                                                                            color: '#2A4F3A', 
                                                                             fontWeight: '600', 
                                                                             textDecoration: 'none',
                                                                             fontSize: '12px',
@@ -403,7 +402,7 @@ const BookingManagement = () => {
                                                                     </a>
                                                                 </div>
                                                             ) : (
-                                                                <span style={{ color: '#94a3b8' }}>None</span>
+                                                                <span style={{ color: '#6B6155' }}>None</span>
                                                             )}
                                                         </td>
                                                         <td style={tdStyle}>
@@ -416,15 +415,15 @@ const BookingManagement = () => {
                                                                     gap: '8px', 
                                                                     cursor: 'pointer', 
                                                                     background: '#ffffff', 
-                                                                    color: '#334155', 
-                                                                    border: '1px solid #cbd5e1', 
+                                                                    color: '#3A332C', 
+                                                                    border: '1px solid #D8CCB6', 
                                                                     borderRadius: '8px', 
                                                                     fontWeight: '600', 
                                                                     fontSize: '13px',
                                                                     transition: 'all 0.2s'
                                                                 }}
-                                                                onMouseEnter={(e) => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.borderColor = '#94a3b8'; }}
-                                                                onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.borderColor = '#cbd5e1'; }}
+                                                                onMouseEnter={(e) => { e.currentTarget.style.background = '#F5EFE3'; e.currentTarget.style.borderColor = '#6B6155'; }}
+                                                                onMouseLeave={(e) => { e.currentTarget.style.background = '#ffffff'; e.currentTarget.style.borderColor = '#D8CCB6'; }}
                                                             >
                                                                 View Details 
                                                                 {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -433,13 +432,13 @@ const BookingManagement = () => {
                                                     </tr>
                                                     {/* Collapsible Details */}
                                                     {isExpanded && (
-                                                        <tr style={{ background: '#f8fafc' }}>
-                                                            <td colSpan="7" style={{ padding: '0 24px 24px 24px', borderBottom: '1px solid #e2e8f0' }}>
+                                                        <tr style={{ background: '#F5EFE3' }}>
+                                                            <td colSpan="7" style={{ padding: '0 24px 24px 24px', borderBottom: '1px solid #E3D9C6' }}>
                                                                 <div style={{ 
                                                                     background: '#ffffff', 
                                                                     borderRadius: '12px', 
                                                                     padding: '24px', 
-                                                                    border: '1px solid #e2e8f0', 
+                                                                    border: '1px solid #E3D9C6', 
                                                                     boxShadow: 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.02)',
                                                                     display: 'grid',
                                                                     gridTemplateColumns: '1fr 1fr',
@@ -447,35 +446,35 @@ const BookingManagement = () => {
                                                                 }}>
                                                                     {/* Left Column: Service Details */}
                                                                     <div>
-                                                                        <h4 style={{ color: '#475569', margin: '0 0 16px 0', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '700', borderBottom: '1px solid #f1f5f9', paddingBottom: '6px' }}>Service Information</h4>
+                                                                        <h4 style={{ color: '#5E554A', margin: '0 0 16px 0', fontSize: '12px', letterSpacing: '0.05em', fontWeight: '700', borderBottom: '1px solid #EFE8DA', paddingBottom: '6px' }}>Service Information</h4>
                                                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                                                                            <ClipboardList size={16} color="#64748b" />
+                                                                            <ClipboardList size={16} color="#5E554A" />
                                                                             <div>
-                                                                                <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '600' }}>Service Type</div>
-                                                                                <div style={{ fontSize: '14px', fontWeight: '600', color: '#1e293b', textTransform: 'capitalize' }}>{b.service_type}</div>
+                                                                                <div style={{ fontSize: '11px', color: '#6B6155', fontWeight: '600' }}>Service Type</div>
+                                                                                <div style={{ fontSize: '14px', fontWeight: '600', color: '#1E1A16', textTransform: 'capitalize' }}>{b.service_type}</div>
                                                                             </div>
                                                                         </div>
                                                                         {b.notes && (
                                                                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '16px' }}>
-                                                                                <FileText size={16} color="#64748b" style={{ marginTop: '2px' }} />
+                                                                                <FileText size={16} color="#5E554A" style={{ marginTop: '2px' }} />
                                                                                 <div>
-                                                                                    <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase', fontWeight: '600' }}>Customer Notes</div>
-                                                                                    <div style={{ fontSize: '13px', color: '#475569', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>{b.notes}</div>
+                                                                                    <div style={{ fontSize: '11px', color: '#6B6155', fontWeight: '600' }}>Customer Notes</div>
+                                                                                    <div style={{ fontSize: '13px', color: '#5E554A', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>{b.notes}</div>
                                                                                 </div>
                                                                             </div>
                                                                         )}
                                                                         {b.design_details && (
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px', padding: '12px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px' }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px', padding: '12px', background: '#ECEEE4', border: '1px solid #C9D0BE', borderRadius: '8px' }}>
                                                                                 {b.design_details.image_url && (
                                                                                     <img 
                                                                                         src={b.design_details.image_url.startsWith('http') ? b.design_details.image_url : `${MEDIA_BASE_URL}${b.design_details.image_url}`} 
                                                                                         alt={b.design_details.name} 
-                                                                                        style={{ width: '80px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                                                                                        style={{ width: '80px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #D8CCB6', flexShrink: 0 }}
                                                                                     />
                                                                                 )}
                                                                                 <div>
-                                                                                    <div style={{ fontSize: '11px', color: '#047857', textTransform: 'uppercase', fontWeight: '600' }}>Attached 3D Design</div>
-                                                                                    <div style={{ fontSize: '14px', fontWeight: '700', color: '#1e293b' }}>{b.design_details.name || `Design #${b.design_details.id}`}</div>
+                                                                                    <div style={{ fontSize: '11px', color: '#1F3D2C', fontWeight: '600' }}>Attached 3D Design</div>
+                                                                                    <div style={{ fontSize: '14px', fontWeight: '700', color: '#1E1A16' }}>{b.design_details.name || `Design #${b.design_details.id}`}</div>
                                                                                     <a 
                                                                                         href={`/studio?design_id=${b.design_details.id}`}
                                                                                         style={{ 
@@ -484,13 +483,13 @@ const BookingManagement = () => {
                                                                                             gap: '4px',
                                                                                             marginTop: '6px',
                                                                                             padding: '6px 12px',
-                                                                                            background: '#10b981',
+                                                                                            background: '#2A4F3A',
                                                                                             color: '#ffffff',
                                                                                             fontSize: '11px',
                                                                                             fontWeight: '700',
                                                                                             borderRadius: '6px',
                                                                                             textDecoration: 'none',
-                                                                                            boxShadow: '0 2px 4px rgba(16,185,129,0.1)'
+                                                                                            boxShadow: '0 2px 4px rgba(31,61,44,0.1)'
                                                                                         }}
                                                                                     >
                                                                                         View Design Layout
@@ -499,15 +498,15 @@ const BookingManagement = () => {
                                                                             </div>
                                                                         )}
                                                                         {['Finished', 'Completed'].includes(b.status) && b.clock_out_photo_url && (
-                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px', padding: '12px', background: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '8px' }}>
+                                                                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '16px', padding: '12px', background: '#ECEEE4', border: '1px solid #C9D0BE', borderRadius: '8px' }}>
                                                                                 <img 
                                                                                     src={b.clock_out_photo_url.startsWith('http') ? b.clock_out_photo_url : `${MEDIA_BASE_URL}${b.clock_out_photo_url}`} 
                                                                                     alt="Completion Proof" 
-                                                                                    style={{ width: '80px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+                                                                                    style={{ width: '80px', height: '60px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #D8CCB6', flexShrink: 0 }}
                                                                                 />
                                                                                 <div>
-                                                                                    <div style={{ fontSize: '11px', color: '#065f46', textTransform: 'uppercase', fontWeight: '600' }}>Job Finished Proof</div>
-                                                                                    <div style={{ fontSize: '12px', color: '#334155', fontWeight: '500', marginBottom: '4px' }}>Work completed proof photo available.</div>
+                                                                                    <div style={{ fontSize: '11px', color: '#16301F', fontWeight: '600' }}>Job Finished Proof</div>
+                                                                                    <div style={{ fontSize: '12px', color: '#3A332C', fontWeight: '500', marginBottom: '4px' }}>Work completed proof photo available.</div>
                                                                                     <button 
                                                                                         type="button"
                                                                                         onClick={() => setProofPhotoUrl(b.clock_out_photo_url)}
@@ -516,7 +515,7 @@ const BookingManagement = () => {
                                                                                             alignItems: 'center',
                                                                                             gap: '4px',
                                                                                             padding: '4px 8px',
-                                                                                            background: '#10b981',
+                                                                                            background: '#2A4F3A',
                                                                                             color: '#ffffff',
                                                                                             border: 'none',
                                                                                             fontSize: '11px',
@@ -534,49 +533,49 @@ const BookingManagement = () => {
 
                                                                     {/* Right Column: Customer & Scheduling Details */}
                                                                     <div>
-                                                                        <h4 style={{ color: '#475569', margin: '0 0 16px 0', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: '700', borderBottom: '1px solid #f1f5f9', paddingBottom: '6px' }}>Contact & Address</h4>
+                                                                        <h4 style={{ color: '#5E554A', margin: '0 0 16px 0', fontSize: '12px', letterSpacing: '0.05em', fontWeight: '700', borderBottom: '1px solid #EFE8DA', paddingBottom: '6px' }}>Contact & Address</h4>
                                                                         
                                                                         <div style={{ display: 'grid', gap: '12px' }}>
                                                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                                <User size={16} color="#64748b" />
-                                                                                <span style={{ fontSize: '13px', color: '#334155' }}>{b.customer_name || `User ${b.user}`}</span>
+                                                                                <User size={16} color="#5E554A" />
+                                                                                <span style={{ fontSize: '13px', color: '#3A332C' }}>{b.customer_name || `User ${b.user}`}</span>
                                                                             </div>
                                                                             {b.customer_email && (
                                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                                    <Mail size={16} color="#64748b" />
-                                                                                    <span style={{ fontSize: '13px', color: '#334155' }}>{b.customer_email}</span>
+                                                                                    <Mail size={16} color="#5E554A" />
+                                                                                    <span style={{ fontSize: '13px', color: '#3A332C' }}>{b.customer_email}</span>
                                                                                 </div>
                                                                             )}
                                                                             {b.contact_number && (
                                                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                                                                    <Phone size={16} color="#64748b" />
-                                                                                    <span style={{ fontSize: '13px', color: '#334155' }}>{b.contact_number}</span>
+                                                                                    <Phone size={16} color="#5E554A" />
+                                                                                    <span style={{ fontSize: '13px', color: '#3A332C' }}>{b.contact_number}</span>
                                                                                 </div>
                                                                             )}
                                                                             {b.service_address && (
                                                                                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-                                                                                    <MapPin size={16} color="#64748b" style={{ marginTop: '2px' }} />
-                                                                                    <span style={{ fontSize: '13px', color: '#334155', lineHeight: '1.4' }}>{b.service_address}</span>
+                                                                                    <MapPin size={16} color="#5E554A" style={{ marginTop: '2px' }} />
+                                                                                    <span style={{ fontSize: '13px', color: '#3A332C', lineHeight: '1.4' }}>{b.service_address}</span>
                                                                                 </div>
                                                                             )}
                                                                         </div>
 
                                                                         {/* Booking Action Buttons */}
                                                                         {b.status === 'Pending' && (
-                                                                            <div style={{ display: 'flex', gap: '8px', marginTop: '24px', justifyContent: 'flex-end', borderTop: '1px solid #f1f5f9', paddingTop: '16px' }}>
+                                                                            <div style={{ display: 'flex', gap: '8px', marginTop: '24px', justifyContent: 'flex-end', borderTop: '1px solid #EFE8DA', paddingTop: '16px' }}>
                                                                                 <button 
                                                                                     onClick={() => handleUpdateStatus(b.id, 'Confirmed')} 
-                                                                                    style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', cursor: 'pointer', background: '#10b981', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', fontSize: '13px', transition: 'all 0.2s' }}
-                                                                                    onMouseEnter={e => e.currentTarget.style.background = '#059669'}
-                                                                                    onMouseLeave={e => e.currentTarget.style.background = '#10b981'}
+                                                                                    style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', cursor: 'pointer', background: '#2A4F3A', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', fontSize: '13px', transition: 'all 0.2s' }}
+                                                                                    onMouseEnter={e => e.currentTarget.style.background = '#1F3D2C'}
+                                                                                    onMouseLeave={e => e.currentTarget.style.background = '#2A4F3A'}
                                                                                 >
                                                                                     <Check size={14} /> Confirm Appointment
                                                                                 </button>
                                                                                 <button 
                                                                                     onClick={() => handleUpdateStatus(b.id, 'Cancelled')} 
-                                                                                    style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', cursor: 'pointer', background: '#ef4444', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', fontSize: '13px', transition: 'all 0.2s' }}
-                                                                                    onMouseEnter={e => e.currentTarget.style.background = '#dc2626'}
-                                                                                    onMouseLeave={e => e.currentTarget.style.background = '#ef4444'}
+                                                                                    style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', cursor: 'pointer', background: '#9C3424', color: 'white', border: 'none', borderRadius: '8px', fontWeight: '600', fontSize: '13px', transition: 'all 0.2s' }}
+                                                                                    onMouseEnter={e => e.currentTarget.style.background = '#9C3424'}
+                                                                                    onMouseLeave={e => e.currentTarget.style.background = '#9C3424'}
                                                                                 >
                                                                                     <X size={14} /> Cancel Appointment
                                                                                 </button>
@@ -614,7 +613,7 @@ const BookingManagement = () => {
                 <div style={{
                     position: 'fixed',
                     inset: 0,
-                    background: 'rgba(15, 23, 42, 0.6)',
+                    background: 'rgba(30,26,22, 0.6)',
                     backdropFilter: 'blur(4px)',
                     display: 'flex',
                     alignItems: 'center',
@@ -635,9 +634,9 @@ const BookingManagement = () => {
                             justifyContent: 'space-between',
                             alignItems: 'center',
                             padding: '16px 20px',
-                            borderBottom: '1px solid #f1f5f9'
+                            borderBottom: '1px solid #EFE8DA'
                         }}>
-                            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1e293b' }}>
+                            <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '700', color: '#1E1A16' }}>
                                 Work Completion Proof
                             </h3>
                             <button
@@ -646,7 +645,7 @@ const BookingManagement = () => {
                                     border: 'none',
                                     background: 'none',
                                     fontSize: '20px',
-                                    color: '#64748b',
+                                    color: '#5E554A',
                                     cursor: 'pointer'
                                 }}
                             >
@@ -662,10 +661,10 @@ const BookingManagement = () => {
                                     aspectRatio: '4/3',
                                     objectFit: 'cover',
                                     borderRadius: '8px',
-                                    border: '1px solid #cbd5e1'
+                                    border: '1px solid #D8CCB6'
                                 }}
                             />
-                            <p style={{ margin: '12px 0 0 0', fontSize: '13px', color: '#475569', textAlign: 'center', fontWeight: '500' }}>
+                            <p style={{ margin: '12px 0 0 0', fontSize: '13px', color: '#5E554A', textAlign: 'center', fontWeight: '500' }}>
                                 Final work proof photo submitted by staff at clock-out.
                             </p>
                         </div>
@@ -673,14 +672,14 @@ const BookingManagement = () => {
                             display: 'flex',
                             justifyContent: 'flex-end',
                             padding: '12px 20px',
-                            borderTop: '1px solid #f1f5f9',
-                            background: '#f8fafc'
+                            borderTop: '1px solid #EFE8DA',
+                            background: '#F5EFE3'
                         }}>
                             <button
                                 onClick={() => setProofPhotoUrl(null)}
                                 style={{
                                     padding: '8px 16px',
-                                    background: '#ef4444',
+                                    background: '#9C3424',
                                     color: '#ffffff',
                                     border: 'none',
                                     borderRadius: '8px',

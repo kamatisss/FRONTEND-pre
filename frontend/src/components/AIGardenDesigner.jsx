@@ -56,11 +56,11 @@ const LOADING_PHASES = [
 // lights and water features: featureLimits by yard size). Kind = featureKind (the item's feature_type, else by category).
 // first: how many a tap selects (a pair of pots frames the way in; a few lights start a walkway)
 const FEATURE_INFO = {
-  seat: { label: 'Seating', unit: ['seat', 'seats'], fg: '#6D28D9', bg: '#EDE9FE', first: 1 },
-  rock: { label: 'Accent boulder', unit: ['rock', 'rocks'], fg: '#475569', bg: '#F1F5F9', first: 3 },
-  pot: { label: 'Pot / planter', unit: ['pot', 'pots'], fg: '#9A3412', bg: '#FFEDD5', first: 2 },
-  light: { label: 'Garden light', unit: ['light', 'lights'], fg: '#A16207', bg: '#FEF9C3', first: 4 },
-  water: { label: 'Water feature', unit: ['water feature', 'water features'], fg: '#0369A1', bg: '#E0F2FE', first: 1 },
+  seat: { label: 'Seating', unit: ['seat', 'seats'], fg: '#2C5470', bg: '#E2EBF0', first: 1 },
+  rock: { label: 'Accent boulder', unit: ['rock', 'rocks'], fg: '#5E554A', bg: '#EFE8DA', first: 3 },
+  pot: { label: 'Pot / planter', unit: ['pot', 'pots'], fg: '#5E3C00', bg: '#F7ECD2', first: 2 },
+  light: { label: 'Garden light', unit: ['light', 'lights'], fg: '#7A4E00', bg: '#F7ECD2', first: 4 },
+  water: { label: 'Water feature', unit: ['water feature', 'water features'], fg: '#2C5470', bg: '#E2EBF0', first: 1 },
 };
 const MAX_SEATS = 2;
 const ROCK_GROUP = 3;
@@ -131,33 +131,33 @@ function UpgradeOptions({ design, installed, onToggleEdging }) {
   const busy = design.pricing === 'pending';
   return (
     <div role="group" aria-labelledby={`upgrades-${design.edit_id}`}
-      style={{ marginTop: '0.6rem', padding: '9px 10px', borderRadius: 8, background: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '0.74rem', lineHeight: 1.45, color: '#14532D' }}>
-      <div id={`upgrades-${design.edit_id}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 800 }}>
+      style={{ marginTop: '0.6rem', padding: '9px 10px', borderRadius: 8, background: '#ECEEE4', border: '1px solid #C9D0BE', fontSize: '0.74rem', lineHeight: 1.45, color: '#16301F' }}>
+      <div id={`upgrades-${design.edit_id}`} style={{ display: 'flex', alignItems: 'center', gap: 4, fontWeight: 700 }}>
         <Leaf size={12} aria-hidden="true" /> Fully planted · {peso(left)} of your budget to spare
       </div>
-      <div style={{ color: '#166534', margin: '2px 0 6px' }}>
+      <div style={{ color: '#16301F', margin: '2px 0 6px' }}>
         The beds hold all the plants they can at healthy spacing. If you like, the rest could go to:
       </div>
       {design.upgrades.filter(u => installed || u.kind === 'features').map(u => {
         if (u.kind === 'edging') return (
-          <div key="edging" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+          <div key="edging" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '5px 0', borderTop: '1px solid #E4E8DA' }}>
             <span><b>Bed edging</b> round the beds (about {u.metres} m): a clean line the mower follows.
               {!edgingOn && <> About {peso(u.cost)}.</>}</span>
             <button type="button" onClick={onToggleEdging} disabled={busy} aria-pressed={edgingOn}
-              style={{ flexShrink: 0, padding: '5px 10px', borderRadius: 8, border: '1px solid #16A34A', fontFamily: 'inherit', fontSize: '0.72rem', fontWeight: 700,
-                cursor: busy ? 'wait' : 'pointer', background: edgingOn ? '#16A34A' : '#fff', color: edgingOn ? '#fff' : '#15803D' }}>
+              style={{ flexShrink: 0, padding: '5px 10px', borderRadius: 8, border: '1px solid #1F3D2C', fontFamily: 'inherit', fontSize: '0.72rem', fontWeight: 700,
+                cursor: busy ? 'wait' : 'pointer', background: edgingOn ? '#1F3D2C' : '#fff', color: edgingOn ? '#fff' : '#1F3D2C' }}>
               {edgingOn ? <><Check size={12} aria-hidden="true" style={{ verticalAlign: 'middle' }} /> Added · Remove</> : 'Add edging'}
             </button>
           </div>
         );
         if (u.kind === 'specimen') return (
-          <div key="specimen" style={{ padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+          <div key="specimen" style={{ padding: '5px 0', borderTop: '1px solid #E4E8DA' }}>
             <b>Bigger plants:</b> {u.count} {u.count === 1 ? 'plant comes' : 'plants come'} in a larger, more mature size.
             Tap one in the 3D view and choose <i>Bigger</i>.
           </div>
         );
         if (u.kind === 'features') return (
-          <div key="features" style={{ padding: '5px 0', borderTop: '1px solid #DCFCE7' }}>
+          <div key="features" style={{ padding: '5px 0', borderTop: '1px solid #E4E8DA' }}>
             <b>A garden feature</b> such as {u.names.join(', ')}{u.more > 0 ? ` and ${u.more} more` : ''}, from {peso(u.from)}.
             Use <i>Add</i> above the 3D view.
           </div>
@@ -191,10 +191,10 @@ function EditPicker({ title, hint, sections, onPick, onClose, busy, error, empty
   const empty = !sections.some(sec => sec.options.length);
   return (
     <div role="region" aria-label={title}
-      style={{ margin: '0 0 10px', padding: 12, border: `1px solid ${color.border}`, borderRadius: 12, background: '#F8FAFC' }}>
+      style={{ margin: '0 0 10px', padding: 12, border: `1px solid ${color.border}`, borderRadius: 12, background: '#F5EFE3' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
         <div>
-          <div style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0F172A' }}>{title}</div>
+          <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#1E1A16' }}>{title}</div>
           {hint && <div style={{ fontSize: '0.75rem', color: color.muted, marginTop: 2 }}>{hint}</div>}
         </div>
         <button type="button" onClick={onClose} aria-label="Close"
@@ -203,11 +203,11 @@ function EditPicker({ title, hint, sections, onPick, onClose, busy, error, empty
           <X size={16} />
         </button>
       </div>
-      {error && <p role="alert" style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 600, color: '#B91C1C' }}>{error}</p>}
+      {error && <p role="alert" style={{ margin: '8px 0 0', fontSize: '0.8rem', fontWeight: 600, color: '#9C3424' }}>{error}</p>}
       {empty && <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: color.muted }}>{emptyText}</p>}
       {sections.filter(sec => sec.options.length).map(sec => (
         <div key={sec.label} style={{ marginTop: 10 }}>
-          <div style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: color.muted, marginBottom: 6 }}>{sec.label}</div>
+          <div style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.05em', color: color.muted, marginBottom: 6 }}>{sec.label}</div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
             {sec.options.map(item => {
               const img = productImage(item);
@@ -216,13 +216,13 @@ function EditPicker({ title, hint, sections, onPick, onClose, busy, error, empty
                   style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 6, minHeight: 52, textAlign: 'left', borderRadius: 10,
                     border: `1px solid ${color.border}`, background: color.white, cursor: busy ? 'wait' : 'pointer', opacity: busy ? 0.6 : 1 }}>
                   {img
-                    ? <img src={img} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', background: '#ECFDF5', flexShrink: 0 }} />
-                    : <span style={{ width: 40, height: 40, borderRadius: 8, background: '#ECFDF5', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Leaf size={16} color="#059669" /></span>}
+                    ? <img src={img} alt="" style={{ width: 40, height: 40, borderRadius: 8, objectFit: 'cover', background: '#ECEEE4', flexShrink: 0 }} />
+                    : <span style={{ width: 40, height: 40, borderRadius: 8, background: '#ECEEE4', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Leaf size={16} color="#1F3D2C" /></span>}
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.25 }}>{item.name}</span>
+                    <span style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#1E1A16', lineHeight: 1.25 }}>{item.name}</span>
                     {sizeOf(item) && <span style={{ display: 'block', fontSize: '0.68rem', color: color.muted, marginTop: 2 }}>{sizeOf(item)}</span>}
                     <span style={{ display: 'block', fontSize: '0.7rem', fontWeight: 700, marginTop: 1,
-                      color: costOf(item) > 0 ? '#92400E' : costOf(item) < 0 ? '#047857' : color.muted }}>
+                      color: costOf(item) > 0 ? '#5E3C00' : costOf(item) < 0 ? '#1F3D2C' : color.muted }}>
                       {deltaText(costOf(item))} <span style={{ fontWeight: 500, color: color.muted }}>to your total</span>
                     </span>
                   </span>
@@ -249,22 +249,22 @@ function FormStepper({ step, onStep, phone }) {
           <li key={s.n} style={{ flex: 1, minWidth: 0, position: 'relative' }}>
             {i > 0 && (
               <span aria-hidden="true" style={{ position: 'absolute', top: 15, right: '50%', width: '100%', height: 2,
-                background: s.n <= step ? '#10B981' : '#E2E8F0', transition: 'background 0.25s' }} />
+                background: s.n <= step ? '#2A4F3A' : '#E3D9C6', transition: 'background 0.25s' }} />
             )}
             <button type="button" onClick={() => onStep(s.n)} aria-current={current ? 'step' : undefined}
               aria-label={`Step ${s.n} of ${FORM_STEPS.length}: ${s.title}${done ? ' (done)' : ''}`}
               style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, width: '100%',
                 padding: 0, border: 'none', background: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
               <span style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '0.8rem', fontWeight: 800, transition: 'all 0.25s',
-                background: done ? '#10B981' : current ? '#ECFDF5' : '#fff',
-                color: done ? '#fff' : current ? '#047857' : '#94A3B8',
-                border: `2px solid ${done || current ? '#10B981' : '#E2E8F0'}`,
-                boxShadow: current ? '0 0 0 4px rgba(16,185,129,0.15)' : 'none' }}>
+                fontSize: '0.8rem', fontWeight: 700, transition: 'all 0.25s',
+                background: done ? '#2A4F3A' : current ? '#ECEEE4' : '#fff',
+                color: done ? '#fff' : current ? '#1F3D2C' : '#6B6155',
+                border: `2px solid ${done || current ? '#2A4F3A' : '#E3D9C6'}`,
+                boxShadow: current ? '0 0 0 4px rgba(31,61,44,0.15)' : 'none' }}>
                 {done ? <Check size={15} aria-hidden="true" /> : s.n}
               </span>
               <span style={{ fontSize: phone ? '0.7rem' : '0.78rem', fontWeight: current ? 800 : 600, lineHeight: 1.25, textAlign: 'center',
-                color: current ? '#0F172A' : done ? '#047857' : '#94A3B8', padding: '0 2px' }}>
+                color: current ? '#1E1A16' : done ? '#1F3D2C' : '#6B6155', padding: '0 2px' }}>
                 {phone ? s.short : s.title}
               </span>
             </button>
@@ -278,18 +278,18 @@ function FormStepper({ step, onStep, phone }) {
 // Step 4: the customer's answers, one row each, with "Change" taking them back to that step
 function ReviewAnswers({ rows, onEdit }) {
   return (
-    <dl style={{ margin: 0, border: '1px solid #E2E8F0', borderRadius: 14, overflow: 'hidden', background: '#fff' }}>
+    <dl style={{ margin: 0, border: '1px solid #E3D9C6', borderRadius: 14, overflow: 'hidden', background: '#fff' }}>
       {rows.map((r, i) => (
         <div key={r.label} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px',
-          borderTop: i ? '1px solid #F1F5F9' : 'none' }}>
+          borderTop: i ? '1px solid #EFE8DA' : 'none' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <dt style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#94A3B8' }}>{r.label}</dt>
-            <dd style={{ margin: '3px 0 0', fontSize: '0.88rem', fontWeight: 600, color: '#0F172A', lineHeight: 1.45 }}>{r.value}</dd>
-            {r.note && <dd style={{ margin: '3px 0 0', fontSize: '0.75rem', color: '#B45309', lineHeight: 1.4 }}>{r.note}</dd>}
+            <dt style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', color: '#6B6155' }}>{r.label}</dt>
+            <dd style={{ margin: '3px 0 0', fontSize: '0.88rem', fontWeight: 600, color: '#1E1A16', lineHeight: 1.45 }}>{r.value}</dd>
+            {r.note && <dd style={{ margin: '3px 0 0', fontSize: '0.75rem', color: '#7A4E00', lineHeight: 1.4 }}>{r.note}</dd>}
           </div>
           <button type="button" onClick={() => onEdit(r.step)} aria-label={`Change ${r.label.toLowerCase()}`}
-            style={{ flexShrink: 0, minHeight: 36, padding: '0 12px', borderRadius: 8, border: '1px solid #E2E8F0', background: '#fff',
-              color: '#047857', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit' }}>
+            style={{ flexShrink: 0, minHeight: 36, padding: '0 12px', borderRadius: 8, border: '1px solid #E3D9C6', background: '#fff',
+              color: '#1F3D2C', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', fontFamily: 'inherit' }}>
             Change
           </button>
         </div>
@@ -302,7 +302,7 @@ function ChoiceChips({ label, value, onChange, options, touch }) {
   const hint = options.find(([v]) => v === value)?.[2];
   return (
     <div role="radiogroup" aria-label={label}>
-      <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#64748B', marginBottom: 6 }}>
+      <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.06em', color: '#5E554A', marginBottom: 6 }}>
         {label}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
@@ -311,14 +311,14 @@ function ChoiceChips({ label, value, onChange, options, touch }) {
           return (
             <button key={String(v)} type="button" role="radio" aria-checked={on} title={tip} onClick={() => onChange(v)}
               style={{ minHeight: touch ? 44 : 34, padding: '6px 12px', borderRadius: 999, cursor: 'pointer', fontSize: '0.78rem',
-                fontWeight: 700, border: `1.5px solid ${on ? '#10b981' : '#E2E8F0'}`, background: on ? '#ECFDF5' : '#FFFFFF',
-                color: on ? '#047857' : '#475569' }}>
+                fontWeight: 700, border: `1.5px solid ${on ? '#2A4F3A' : '#E3D9C6'}`, background: on ? '#ECEEE4' : '#FFFFFF',
+                color: on ? '#1F3D2C' : '#5E554A' }}>
               {text}
             </button>
           );
         })}
       </div>
-      {hint && <div style={{ marginTop: 4, fontSize: '0.72rem', color: '#94A3B8' }}>{hint}</div>}
+      {hint && <div style={{ marginTop: 4, fontSize: '0.72rem', color: '#6B6155' }}>{hint}</div>}
     </div>
   );
 }
@@ -344,14 +344,14 @@ function plantingSchedule(design, catalog, featureItems) {
 // a leaf tile: never an emoji, which Windows shows as an empty box for many plant emojis.
 // Growing needs as small chips (icons, not emoji: they render the same on every device)
 const SUN_CHIP = {
-  full_sun: { Icon: Sun, label: 'Full sun', fg: '#B45309', bg: '#FEF3C7' },
-  partial_shade: { Icon: CloudSun, label: 'Part shade', fg: '#047857', bg: '#D1FAE5' },
-  full_shade: { Icon: Cloud, label: 'Shade', fg: '#475569', bg: '#E2E8F0' },
+  full_sun: { Icon: Sun, label: 'Full sun', fg: '#7A4E00', bg: '#F7ECD2' },
+  partial_shade: { Icon: CloudSun, label: 'Part shade', fg: '#1F3D2C', bg: '#E4E8DA' },
+  full_shade: { Icon: Cloud, label: 'Shade', fg: '#5E554A', bg: '#E3D9C6' },
 };
 const WATER_CHIP = {
-  low: { label: 'Low water', fg: '#92400E', bg: '#FEF3C7' },
-  moderate: { label: 'Moderate', fg: '#0369A1', bg: '#E0F2FE' },
-  high: { label: 'High water', fg: '#1D4ED8', bg: '#DBEAFE' },
+  low: { label: 'Low water', fg: '#5E3C00', bg: '#F7ECD2' },
+  moderate: { label: 'Moderate', fg: '#2C5470', bg: '#E2EBF0' },
+  high: { label: 'High water', fg: '#2C5470', bg: '#E2EBF0' },
 };
 const chip = (fg, bg) => ({ display: 'inline-flex', alignItems: 'center', gap: 3, padding: '2px 6px', borderRadius: 999,
   fontSize: '0.62rem', fontWeight: 700, lineHeight: 1.3, color: fg, background: bg, whiteSpace: 'nowrap' });
@@ -364,7 +364,7 @@ function NeedChips({ plant }) {
     <span style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
       <span style={chip(sun.fg, sun.bg)}><SunIcon size={10} aria-hidden="true" />{sun.label}</span>
       <span style={chip(water.fg, water.bg)}><Droplet size={10} aria-hidden="true" />{water.label}</span>
-      {plant.is_invasive && <span style={chip('#9A3412', '#FFEDD5')} title="Aggressive roots: needs a root barrier">Spreader</span>}
+      {plant.is_invasive && <span style={chip('#5E3C00', '#F7ECD2')} title="Aggressive roots: needs a root barrier">Spreader</span>}
     </span>
   );
 }
@@ -373,9 +373,9 @@ function PlantThumb({ item, size, rounded = 8, style }) {
   const [failed, setFailed] = useState(false);
   const src = !failed && productImage(item);
   const box = { width: size || '100%', height: size || 'auto', borderRadius: rounded, flexShrink: 0,
-    background: '#F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...style };
+    background: '#EFE8DA', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...style };
   if (!src) {
-    return <span style={box} aria-hidden="true"><Leaf size={size ? Math.max(12, size * 0.5) : 28} color="#059669" /></span>;
+    return <span style={box} aria-hidden="true"><Leaf size={size ? Math.max(12, size * 0.5) : 28} color="#1F3D2C" /></span>;
   }
   return (
     <span style={box}>
@@ -1529,12 +1529,12 @@ export default function AIGardenDesigner() {
   const styles = {
     editBtn: (off, big) => ({
       display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: big ? 44 : 34, padding: '6px 12px', borderRadius: 8,
-      border: `1.5px solid ${color.border}`, background: color.white, color: off ? '#94A3B8' : color.brandDeep,
+      border: `1.5px solid ${color.border}`, background: color.white, color: off ? '#6B6155' : color.brandDeep,
       fontSize: '0.75rem', fontWeight: 700, cursor: off ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap',
     }),
-    page: { minHeight: '100vh', background: color.bg, fontFamily: "'Inter', system-ui, sans-serif", padding: 'clamp(1rem, 4vw, 2rem) 1rem' },
+    page: { minHeight: '100vh', background: color.bg, fontFamily: 'var(--font-ui)', padding: 'clamp(1rem, 4vw, 2rem) 1rem' },
     container: { maxWidth: '960px', margin: '0 auto' },
-    card: { ...cardStyle, padding: 'clamp(1.25rem, 4vw, 2.25rem)', marginTop: '1.5rem', boxShadow: '0 4px 16px rgba(15,23,42,0.04)' },
+    card: { ...cardStyle, padding: 'clamp(1.25rem, 4vw, 2.25rem)', marginTop: '1.5rem', boxShadow: '0 4px 16px rgba(30,26,22,0.04)' },
     sectionLabel: { ...labelStyle },
     inputGroup: {
       display: 'flex',
@@ -1548,7 +1548,7 @@ export default function AIGardenDesigner() {
       left: '14px',
       top: '50%',
       transform: 'translateY(-50%)',
-      color: '#64748B',
+      color: '#5E554A',
       fontWeight: 700,
       fontSize: '0.95rem',
       pointerEvents: 'none',
@@ -1566,11 +1566,11 @@ export default function AIGardenDesigner() {
     },
     divider: {
       border: 'none',
-      borderTop: '1.5px solid #E2E8F0',
+      borderTop: '1.5px solid #E3D9C6',
       margin: '1.75rem 0',
     },
     uploadZone: {
-      border: '2px dashed #CBD5E1',
+      border: '2px dashed #D8CCB6',
       borderRadius: '14px',
       padding: '2rem',
       textAlign: 'center',
@@ -1601,18 +1601,18 @@ export default function AIGardenDesigner() {
       minWidth: 0,
       boxSizing: 'border-box',
       borderRadius: '12px',
-      border: isSelected ? '2px solid #059669' : '1.5px solid #E2E8F0',
+      border: isSelected ? '2px solid #1F3D2C' : '1.5px solid #E3D9C6',
       background: isSelected ? color.brandSurface : color.white,
       cursor: 'pointer',
       transition: 'all 0.18s',
-      boxShadow: isSelected ? '0 4px 16px rgba(5,150,105,0.15)' : 'none',
+      boxShadow: isSelected ? '0 4px 16px rgba(31,61,44,0.15)' : 'none',
     }),
     plantPhoto: {
       aspectRatio: '1 / 1',
     },
     stepBtn: (enabled) => ({
-      width: 36, height: 36, flexShrink: 0, borderRadius: 10, border: '1px solid #A7F3D0', background: '#fff',
-      color: '#065F46', fontWeight: 800, fontSize: '1rem', lineHeight: 1,
+      width: 36, height: 36, flexShrink: 0, borderRadius: 10, border: '1px solid #C9D0BE', background: '#fff',
+      color: '#16301F', fontWeight: 700, fontSize: '1rem', lineHeight: 1,
       cursor: enabled ? 'pointer' : 'not-allowed', opacity: enabled ? 1 : 0.4,
     }),
     plantInfo: {
@@ -1626,7 +1626,7 @@ export default function AIGardenDesigner() {
       fontWeight: 700,
       fontSize: '0.8rem',
       lineHeight: 1.3,
-      color: isSelected ? '#1E293B' : '#334155',
+      color: isSelected ? '#1E1A16' : '#3A332C',
       display: '-webkit-box',
       WebkitLineClamp: 2,
       WebkitBoxOrient: 'vertical',
@@ -1635,7 +1635,7 @@ export default function AIGardenDesigner() {
     }),
     plantPrice: (isSelected) => ({
       fontSize: '0.72rem',
-      color: isSelected ? '#059669' : '#94A3B8',
+      color: isSelected ? '#1F3D2C' : '#6B6155',
       fontWeight: 600,
       marginTop: '2px',
       display: 'block',
@@ -1647,24 +1647,24 @@ export default function AIGardenDesigner() {
       boxShadow: '0 0 0 2px #fff',
       width: '20px',
       height: '20px',
-      background: '#059669',
+      background: '#1F3D2C',
       borderRadius: '50%',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       flexShrink: 0,
     },
-    submitBtn: { width: '100%', padding: '14px 24px', background: color.brand, color: color.white, fontWeight: 700, fontSize: '0.95rem', border: 'none', borderRadius: `${radius.button}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', boxShadow: '0 4px 14px rgba(16,185,129,0.2)', transition: 'background 0.2s', marginTop: '1.75rem' },
+    submitBtn: { width: '100%', padding: '14px 24px', background: color.brand, color: color.white, fontWeight: 700, fontSize: '0.95rem', border: 'none', borderRadius: `${radius.button}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', boxShadow: '0 4px 14px rgba(31,61,44,0.2)', transition: 'background 0.2s', marginTop: '1.75rem' },
     secondaryBtn: { width: '100%', padding: '14px 24px', background: color.white, color: color.text, fontWeight: 700, fontSize: '0.95rem', border: `1px solid ${color.border}`, borderRadius: `${radius.button}px`, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', transition: 'border-color 0.2s, color 0.2s', marginTop: '1rem' },
     errorBox: {
-      background: '#FEF2F2',
-      border: '1.5px solid #FECACA',
+      background: '#F8E6DF',
+      border: '1.5px solid #EBC9BC',
       borderRadius: '12px',
       padding: '14px 16px',
       display: 'flex',
       gap: '12px',
       marginBottom: '1.5rem',
-      color: '#991B1B',
+      color: '#7E2A1D',
     },
     loadingWrap: {
       display: 'flex',
@@ -1677,8 +1677,8 @@ export default function AIGardenDesigner() {
     spinner: {
       width: '56px',
       height: '56px',
-      border: '4px solid #ECFDF5',
-      borderTop: '4px solid #059669',
+      border: '4px solid #ECEEE4',
+      borderTop: '4px solid #1F3D2C',
       borderRadius: '50%',
       animation: 'spin 0.9s linear infinite',
     },
@@ -1689,10 +1689,10 @@ export default function AIGardenDesigner() {
       marginBottom: '1.75rem',
     },
     resultsTitle: {
-      fontFamily: "'Inter', system-ui, sans-serif",
+      fontFamily: 'var(--font-ui)',
       fontSize: '1.5rem',
-      fontWeight: 800,
-      color: '#0F172A',
+      fontWeight: 700,
+      color: '#1E1A16',
       display: 'flex',
       alignItems: 'center',
       gap: '10px',
@@ -1703,7 +1703,7 @@ export default function AIGardenDesigner() {
       gap: '6px',
       fontSize: '0.8rem',
       fontWeight: 700,
-      color: '#059669',
+      color: '#1F3D2C',
       background: 'none',
       border: 'none',
       cursor: 'pointer',
@@ -1712,9 +1712,9 @@ export default function AIGardenDesigner() {
       transition: 'all 0.15s',
     },
     // ── Guided form ──
-    stepTitle: { fontSize: '1.2rem', fontWeight: 800, color: color.ink, margin: 0 },
-    stepHint: { fontSize: '0.82rem', color: '#64748B', margin: '4px 0 0', lineHeight: 1.45 },
-    fieldHint: { fontSize: '0.72rem', color: '#64748B', lineHeight: 1.4 },
+    stepTitle: { fontSize: '1.2rem', fontWeight: 700, color: color.ink, margin: 0 },
+    stepHint: { fontSize: '0.82rem', color: '#5E554A', margin: '4px 0 0', lineHeight: 1.45 },
+    fieldHint: { fontSize: '0.72rem', color: '#5E554A', lineHeight: 1.4 },
     linkBtn: { background: 'none', border: 'none', padding: 0, color: color.brandDeep, fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 'inherit', fontFamily: 'inherit' },
     // Back / Generate now / Next: pinned to the bottom of the screen while the step is taller than it
     stepBar: {
@@ -1726,7 +1726,7 @@ export default function AIGardenDesigner() {
     },
     stepBack: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, minWidth: 44, padding: '0 14px', border: `1px solid ${color.border}`, background: color.white, color: color.text, fontWeight: 700, fontSize: '0.85rem', borderRadius: `${radius.button}px`, cursor: 'pointer', fontFamily: 'inherit' },
     stepGhost: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, padding: '0 14px', border: `1px solid ${color.border}`, background: color.white, color: color.brandDeep, fontWeight: 700, fontSize: '0.85rem', borderRadius: `${radius.button}px`, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' },
-    stepNext: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, padding: '0 20px', border: 'none', background: color.brand, color: color.white, fontWeight: 800, fontSize: '0.9rem', borderRadius: `${radius.button}px`, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(16,185,129,0.2)' },
+    stepNext: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, padding: '0 20px', border: 'none', background: color.brand, color: color.white, fontWeight: 700, fontSize: '0.9rem', borderRadius: `${radius.button}px`, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgba(31,61,44,0.2)' },
     // ── Results: option tabs pinned under the top bar, above the 3D view ──
     optionBar: (n) => ({
       position: 'sticky', top: 60, zIndex: 30, display: 'grid', gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))`, gap: phone ? 6 : 10,
@@ -1735,29 +1735,28 @@ export default function AIGardenDesigner() {
     optionTab: (on) => ({
       display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, minWidth: 0, textAlign: 'left',
       padding: phone ? '8px 10px' : '10px 14px', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
-      border: `2px solid ${on ? color.brand : color.border}`, background: on ? '#ECFDF5' : color.white,
-      boxShadow: on ? '0 4px 14px rgba(16,185,129,0.18)' : 'none', transition: 'all 0.18s',
+      border: `2px solid ${on ? color.brand : color.border}`, background: on ? '#ECEEE4' : color.white,
+      boxShadow: on ? '0 4px 14px rgba(31,61,44,0.18)' : 'none', transition: 'all 0.18s',
     }),
-    optionTop: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' },
+    optionTop: { display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.66rem', fontWeight: 700, letterSpacing: '0.06em', },
     optionName: { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: phone ? '0.78rem' : '0.88rem', fontWeight: 700, color: color.ink },
-    optionPrice: { fontSize: phone ? '0.85rem' : '1rem', fontWeight: 800, color: color.ink },
+    optionPrice: { fontSize: phone ? '0.85rem' : '1rem', fontWeight: 700, color: color.ink },
     detailsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '1rem', marginTop: '1rem' },
     detailsCard: { background: color.white, border: `1px solid ${color.border}`, borderRadius: 12, padding: '1rem 1.1rem' },
-    detailsTitle: { fontSize: '0.9rem', fontWeight: 800, color: color.ink, margin: '0 0 2px' },
-    layoutCard: { ...cardStyle, overflow: 'hidden', transition: 'transform 0.25s, box-shadow 0.25s', boxShadow: '0 2px 12px rgba(15,23,42,0.05)' },
+    detailsTitle: { fontSize: '0.9rem', fontWeight: 700, color: color.ink, margin: '0 0 2px' },
+    layoutCard: { ...cardStyle, overflow: 'hidden', transition: 'transform 0.25s, box-shadow 0.25s', boxShadow: '0 2px 12px rgba(30,26,22,0.05)' },
     layoutCardTop: { background: color.white, padding: '1.5rem 1.5rem 1rem', borderBottom: `1px solid ${color.divider}` },
-    layoutBadge: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: color.brandDeep, background: color.brandSurface, border: `1px solid ${color.brandBorder}`, borderRadius: '100px', padding: '3px 10px', display: 'inline-block', marginBottom: '10px' },
-    layoutName: { fontSize: '1.15rem', fontWeight: 800, color: color.ink, margin: '0 0 6px' },
-    layoutCost: { fontSize: '1.5rem', fontWeight: 800, color: color.ink },
+    layoutBadge: { fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', color: color.brandDeep, background: color.brandSurface, border: `1px solid ${color.brandBorder}`, borderRadius: '100px', padding: '3px 10px', display: 'inline-block', marginBottom: '10px' },
+    layoutName: { fontSize: '1.15rem', fontWeight: 700, color: color.ink, margin: '0 0 6px' },
+    layoutCost: { fontSize: '1.5rem', fontWeight: 700, color: color.ink },
     layoutBody: {
       padding: '1.25rem 1.5rem 1.5rem',
     },
     plantListLabel: {
       fontSize: '9px',
-      fontWeight: 800,
+      fontWeight: 700,
       letterSpacing: '0.12em',
-      textTransform: 'uppercase',
-      color: '#94A3B8',
+      color: '#6B6155',
       marginBottom: '10px',
       display: 'block',
     },
@@ -1766,18 +1765,18 @@ export default function AIGardenDesigner() {
       justifyContent: 'space-between',
       alignItems: 'center',
       padding: '8px 0',
-      borderBottom: '1px solid #F1F5F9',
+      borderBottom: '1px solid #EFE8DA',
     },
     plantItemName: {
       fontSize: '0.8rem',
       fontWeight: 600,
-      color: '#1E293B',
+      color: '#1E1A16',
     },
     plantItemCoord: {
       fontSize: '0.68rem',
       fontWeight: 600,
-      color: '#94A3B8',
-      background: '#F1F5F9',
+      color: '#6B6155',
+      background: '#EFE8DA',
       padding: '2px 8px',
       borderRadius: '6px',
       fontFamily: 'monospace',
@@ -1785,7 +1784,7 @@ export default function AIGardenDesigner() {
     selectBtn: { width: '100%', padding: '11px 20px', background: color.brand, color: color.white, fontWeight: 700, fontSize: '0.85rem', border: 'none', borderRadius: `${radius.button}px`, cursor: 'pointer', marginTop: '1.25rem', transition: 'background 0.2s' },
     previewPanel: {
       marginTop: '2rem',
-      background: '#F8FAFC',
+      background: '#F5EFE3',
       border: `1px solid ${color.border}`,
       borderRadius: `${radius.card}px`,
       padding: 'clamp(1rem, 4vw, 1.75rem)',
@@ -1799,26 +1798,26 @@ export default function AIGardenDesigner() {
       gap: '1rem',
     },
     previewTitle: {
-      fontFamily: "'Inter', system-ui, sans-serif",
+      fontFamily: 'var(--font-ui)',
       fontSize: '1.2rem',
-      fontWeight: 800,
-      color: '#0F172A',
+      fontWeight: 700,
+      color: '#1E1A16',
       margin: '0 0 4px',
     },
     previewSub: {
       fontSize: '0.75rem',
-      color: '#64748B',
+      color: '#5E554A',
       margin: 0,
     },
-    previewCostBadge: { background: color.brand, color: color.white, fontWeight: 800, fontSize: '0.85rem', padding: '8px 18px', borderRadius: '100px', whiteSpace: 'nowrap' },
+    previewCostBadge: { background: color.brand, color: color.white, fontWeight: 700, fontSize: '0.85rem', padding: '8px 18px', borderRadius: '100px', whiteSpace: 'nowrap' },
     canvasPlaceholder: {
-      background: '#ECFDF5',
+      background: '#ECEEE4',
       borderRadius: '12px',
       height: '300px',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      color: '#10B981',
+      color: '#2A4F3A',
       fontWeight: 600,
       fontSize: '0.9rem',
     },
@@ -1827,18 +1826,18 @@ export default function AIGardenDesigner() {
   return (
     <>
       <style>{`
-        .option-tab[aria-selected="false"]:hover { border-color: #6EE7B7 !important; background: #F0FDF4 !important; }
-        .option-tab:focus-visible { outline: 3px solid rgba(16,185,129,0.45); outline-offset: 2px; }
+        .option-tab[aria-selected="false"]:hover { border-color: #A8B5A0 !important; background: #ECEEE4 !important; }
+        .option-tab:focus-visible { outline: 3px solid rgba(31,61,44,0.45); outline-offset: 2px; }
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        .garden-input:focus { border-color: #059669 !important; box-shadow: 0 0 0 3px rgba(5,150,105,0.12) !important; }
-        .upload-zone:hover { border-color: #10B981 !important; background: #F0FDF4 !important; }
+        .garden-input:focus { border-color: #1F3D2C !important; box-shadow: 0 0 0 3px rgba(31,61,44,0.12) !important; }
+        .upload-zone:hover { border-color: #2A4F3A !important; background: #ECEEE4 !important; }
         .plant-card:hover { transform: translateY(-1px); }
-        .layout-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(15,23,42,0.1) !important; }
-        .submit-btn:hover { background: #059669 !important; }
-        .secondary-btn:hover { border-color: #10B981 !important; color: #059669 !important; }
-        .back-btn:hover { background: #ECFDF5 !important; color: #047857 !important; }
-        .select-btn:hover { background: #059669 !important; }
+        .layout-card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(30,26,22,0.1) !important; }
+        .submit-btn:hover { background: #1F3D2C !important; }
+        .secondary-btn:hover { border-color: #2A4F3A !important; color: #1F3D2C !important; }
+        .back-btn:hover { background: #ECEEE4 !important; color: #1F3D2C !important; }
+        .select-btn:hover { background: #1F3D2C !important; }
         .fade-in { animation: fadeUp 0.4s ease both; }
         
         .tooltip-container {
@@ -1850,8 +1849,8 @@ export default function AIGardenDesigner() {
         .tooltip-text {
           visibility: hidden;
           width: 250px;
-          background-color: #0F172A;
-          color: #F8FAFC;
+          background-color: #1E1A16;
+          color: #F5EFE3;
           text-align: left;
           border-radius: 12px;
           padding: 10px 14px;
@@ -1875,7 +1874,7 @@ export default function AIGardenDesigner() {
           right: 14px;
           border-width: 6px;
           border-style: solid;
-          border-color: #0F172A transparent transparent transparent;
+          border-color: #1E1A16 transparent transparent transparent;
         }
         .tooltip-container:hover .tooltip-text {
           visibility: visible;
@@ -1884,11 +1883,11 @@ export default function AIGardenDesigner() {
         }
       `}</style>
 
-      <div className="w-full min-h-screen flex flex-col items-center justify-start bg-[#F8FAFC] py-6 px-4 md:px-8" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <div className="w-full min-h-screen flex flex-col items-center justify-start bg-[#F5EFE3] py-6 px-4 md:px-8" style={{ fontFamily: 'var(--font-ui)' }}>
         {prefillNote && (
           <div style={{
             width: '100%', maxWidth: '1100px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px',
-            background: '#ECFDF5', border: '1px solid #A7F3D0', color: '#065F46', borderRadius: '12px',
+            background: '#ECEEE4', border: '1px solid #C9D0BE', color: '#16301F', borderRadius: '12px',
             padding: '10px 14px', fontSize: '0.85rem', fontWeight: 600,
           }}>
             <Sparkles size={16} style={{ flexShrink: 0 }} />
@@ -1899,7 +1898,7 @@ export default function AIGardenDesigner() {
                   {prefill.plantIds?.length ? ` and the ${prefill.plantIds.length} plant type${prefill.plantIds.length > 1 ? 's' : ''} you picked` : ''} from the 3D Studio. Set your budget and generate.</>}
             </span>
             <button onClick={() => setPrefillNote(false)} aria-label="Dismiss"
-              style={{ border: 'none', background: 'none', color: '#065F46', cursor: 'pointer', fontWeight: 800 }}>×</button>
+              style={{ border: 'none', background: 'none', color: '#16301F', cursor: 'pointer', fontWeight: 700 }}>×</button>
           </div>
         )}
 
@@ -1909,8 +1908,8 @@ export default function AIGardenDesigner() {
             position: 'fixed',
             top: '24px',
             right: '24px',
-            background: '#FEF2F2',
-            border: '1.5px solid #FECACA',
+            background: '#F8E6DF',
+            border: '1.5px solid #EBC9BC',
             borderRadius: '16px',
             padding: '16px 20px',
             boxShadow: '0 10px 25px -5px rgba(220, 38, 38, 0.1), 0 8px 10px -6px rgba(220, 38, 38, 0.1)',
@@ -1924,25 +1923,25 @@ export default function AIGardenDesigner() {
             <div style={{
               width: '36px',
               height: '36px',
-              background: '#FEE2E2',
+              background: '#F8E6DF',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
             }}>
-              <ShieldAlert size={20} color="#DC2626" />
+              <ShieldAlert size={20} color="#9C3424" />
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#991B1B' }}>Lot Space Warning</div>
-              <div style={{ fontSize: '0.78rem', color: '#B91C1C', marginTop: '2px', lineHeight: 1.4 }}>{toastMessage}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#7E2A1D' }}>Lot Space Warning</div>
+              <div style={{ fontSize: '0.78rem', color: '#9C3424', marginTop: '2px', lineHeight: 1.4 }}>{toastMessage}</div>
             </div>
             <button
               onClick={() => setToastMessage('')}
               style={{
                 border: 'none',
                 background: 'none',
-                color: '#991B1B',
+                color: '#7E2A1D',
                 cursor: 'pointer',
                 padding: '4px',
                 borderRadius: '50%',
@@ -1980,8 +1979,8 @@ export default function AIGardenDesigner() {
             {!loading && generatedLayouts.length === 0 && (
               <form onSubmit={handleFormSubmit} noValidate>
                 {/* One plain line instead of a banner: what this page does and what's required */}
-                <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: '#64748B', lineHeight: 1.45 }}>
-                  <b style={{ color: '#0F172A' }}>AI garden designer.</b> Answer 4 short steps and we make 3 designs to compare in 3D.
+                <p style={{ margin: '0 0 1rem', fontSize: '0.82rem', color: '#5E554A', lineHeight: 1.45 }}>
+                  <b style={{ color: '#1E1A16' }}>AI garden designer.</b> Answer 4 short steps and we make 3 designs to compare in 3D.
                   Only your yard size is required.
                 </p>
                 <FormStepper step={formStep} onStep={goToStep} phone={phone} />
@@ -1994,14 +1993,14 @@ export default function AIGardenDesigner() {
                 <div hidden={formStep !== 1}>
                   {/* For the customer who isn't ready to measure: see real designs for a sample yard first */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px 14px', flexWrap: 'wrap', padding: '10px 14px', marginBottom: '1.25rem',
-                    border: '1.5px dashed #A7F3D0', borderRadius: 12, background: '#F0FDF4' }}>
-                    <span style={{ flex: '1 1 260px', fontSize: '0.8rem', color: '#065F46', lineHeight: 1.45 }}>
+                    border: '1.5px dashed #C9D0BE', borderRadius: 12, background: '#ECEEE4' }}>
+                    <span style={{ flex: '1 1 260px', fontSize: '0.8rem', color: '#16301F', lineHeight: 1.45 }}>
                       <b>Not ready to measure?</b> See 3 designs for a sample {EXAMPLE_YARD.width} × {EXAMPLE_YARD.length} m yard first.
                       It doesn't use your daily AI designs.
                     </span>
                     <button type="button" onClick={tryExample} className="secondary-btn"
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 14px', borderRadius: 10,
-                        border: '1.5px solid #10B981', background: '#fff', color: '#047857', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: 'inherit' }}>
+                        border: '1.5px solid #2A4F3A', background: '#fff', color: '#1F3D2C', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: 'inherit' }}>
                       <Wand2 size={15} aria-hidden="true" /> See an example
                     </button>
                   </div>
@@ -2009,8 +2008,8 @@ export default function AIGardenDesigner() {
                   <div style={styles.grid3}>
                     {/* Above the fields, so the step bar pinned to the bottom of a phone screen can't hide it */}
                     {lotProblem && (
-                      <p role="alert" style={{ gridColumn: '1 / -1', margin: 0, padding: '8px 12px', borderRadius: 10, background: '#FEF2F2',
-                        border: '1px solid #FECACA', fontSize: '0.8rem', fontWeight: 700, color: '#B91C1C' }}>{lotProblem}</p>
+                      <p role="alert" style={{ gridColumn: '1 / -1', margin: 0, padding: '8px 12px', borderRadius: 10, background: '#F8E6DF',
+                        border: '1px solid #EBC9BC', fontSize: '0.8rem', fontWeight: 700, color: '#9C3424' }}>{lotProblem}</p>
                     )}
                     <div style={styles.inputGroup}>
                       <label htmlFor="ai-lot-width" style={styles.sectionLabel}>Yard width (m)</label>
@@ -2036,7 +2035,7 @@ export default function AIGardenDesigner() {
                     </div>
                     <div style={{ ...styles.inputGroup, justifyContent: 'center' }}>
                       <span style={styles.sectionLabel}>Area</span>
-                      <span style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0F172A' }}>
+                      <span style={{ fontSize: '1.05rem', fontWeight: 700, color: '#1E1A16' }}>
                         {lotAreaNow > 0 ? `≈ ${Math.round(lotAreaNow)} m²` : '—'}
                       </span>
                       <span style={styles.fieldHint}>Not sure? A rough guess is fine: we measure at the site visit.</span>
@@ -2050,37 +2049,37 @@ export default function AIGardenDesigner() {
                   <hr style={styles.divider} />
                   {/* Image Upload */}
                   <div style={{ marginBottom: '1.75rem' }}>
-                    <label style={styles.sectionLabel}>Photo of your yard <span style={{ color: '#94A3B8', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional · helps the design fit)</span></label>
+                    <label style={styles.sectionLabel}>Photo of your yard <span style={{ color: '#6B6155', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional · helps the design fit)</span></label>
                     <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
-                      <label className="upload-zone" style={{ ...styles.uploadZone, flex: 1, ...(photoOver ? { borderColor: '#10B981', background: '#ECFDF5' } : {}) }}
+                      <label className="upload-zone" style={{ ...styles.uploadZone, flex: 1, ...(photoOver ? { borderColor: '#2A4F3A', background: '#ECEEE4' } : {}) }}
                         onDragOver={(e) => { e.preventDefault(); setPhotoOver(true); }} onDragLeave={() => setPhotoOver(false)}
                         onDrop={(e) => { e.preventDefault(); setPhotoOver(false); takePhoto(e.dataTransfer.files?.[0]); }}>
                         <div style={styles.uploadIcon}>
-                          <Upload size={16} color="#10B981" />
+                          <Upload size={16} color="#2A4F3A" />
                         </div>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#334155', marginBottom: '4px' }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#3A332C', marginBottom: '4px' }}>
                           Drop a photo of your garden space
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: '#94A3B8' }}>
+                        <div style={{ fontSize: '0.75rem', color: '#6B6155' }}>
                           JPG, PNG or WebP · max 15 MB
                         </div>
-                        <div style={{ fontSize: '0.72rem', color: '#64748B', marginTop: 8, lineHeight: 1.45, maxWidth: 420, marginInline: 'auto' }}>
+                        <div style={{ fontSize: '0.72rem', color: '#5E554A', marginTop: 8, lineHeight: 1.45, maxWidth: 420, marginInline: 'auto' }}>
                           Best photo: from the house side, phone held level, showing <b>both back corners</b> and the <b>bottom of both side fences</b>.
                           A long yard? Hold the phone sideways. A photo from an upstairs window works too.
                         </div>
-                        <input type="file" accept={PHOTO_ACCEPT} style={{ display: 'none' }}
+                        <input type="file" accept={PHOTO_ACCEPT} className="sr-only" aria-label="Upload a photo of your yard"
                           onChange={(e) => { takePhoto(e.target.files?.[0]); e.target.value = ''; }} />
                         {photoError && (
-                          <div role="alert" style={{ marginTop: 8, fontSize: '0.78rem', fontWeight: 600, color: '#B91C1C' }}>{photoError}</div>
+                          <div role="alert" style={{ marginTop: 8, fontSize: '0.78rem', fontWeight: 600, color: '#9C3424' }}>{photoError}</div>
                         )}
                       </label>
 
                       {imagePreview && (
-                        <div style={{ position: 'relative', width: '88px', height: '88px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, border: '1.5px solid #E2E8F0' }} className="group">
+                        <div style={{ position: 'relative', width: '88px', height: '88px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0, border: '1.5px solid #E3D9C6' }} className="group">
                           <img src={imagePreview} alt="Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                           <button
                             type="button" onClick={handleRemoveImage}
-                            style={{ position: 'absolute', inset: 0, background: 'rgba(15,23,42,0.7)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', fontSize: '0.65rem', fontWeight: 700, border: 'none', cursor: 'pointer', gap: '4px' }}
+                            style={{ position: 'absolute', inset: 0, background: 'rgba(30,26,22,0.7)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', fontSize: '0.65rem', fontWeight: 700, border: 'none', cursor: 'pointer', gap: '4px' }}
                           >
                             <X size={14} /><span>Remove</span>
                           </button>
@@ -2095,7 +2094,7 @@ export default function AIGardenDesigner() {
                       survey={survey} onSurvey={setSurvey}
                       lawn={lawn} onLawn={setLawn} lawnApplies={install && scope === 'makeover'} />
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748B' }}>
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: '#5E554A' }}>
                     Rather place every plant yourself?{' '}
                     <button type="button" onClick={handleDesignManually} style={styles.linkBtn}>Design manually in the 3D Studio</button>
                   </p>
@@ -2104,9 +2103,9 @@ export default function AIGardenDesigner() {
                 {/* Step 2 · Budget & style */}
                 <div hidden={formStep !== 2}>
                   {budgetWarning && (
-                    <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '6px', padding: '8px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px' }}>
-                      <ShieldAlert size={13} style={{ color: '#d97706', flexShrink: 0, marginTop: 1 }} />
-                      <span style={{ fontSize: '0.75rem', color: '#92400e', fontWeight: 600, lineHeight: 1.35 }}>{budgetWarning}</span>
+                    <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'flex-start', gap: '6px', padding: '8px 10px', background: '#F7ECD2', border: '1px solid #EBD3A0', borderRadius: '8px' }}>
+                      <ShieldAlert size={13} style={{ color: '#7A4E00', flexShrink: 0, marginTop: 1 }} />
+                      <span style={{ fontSize: '0.75rem', color: '#5E3C00', fontWeight: 600, lineHeight: 1.35 }}>{budgetWarning}</span>
                     </div>
                   )}
                   <div style={{ marginTop: '1.25rem' }}>
@@ -2129,8 +2128,8 @@ export default function AIGardenDesigner() {
                   <div style={{ marginTop: '1.25rem', display: 'grid', gap: '0.9rem' }}>
                     {survey.sun ? (
                       // Mark your yard → Sun & shade: worked out spot by spot, so the whole-yard answer isn't needed
-                      <p style={{ margin: 0, fontSize: '0.8rem', color: '#475569' }}>
-                        <b style={{ color: '#0F172A' }}>Sun on the garden:</b> worked out for every spot from which way your yard faces (in Mark your yard below).
+                      <p style={{ margin: 0, fontSize: '0.8rem', color: '#5E554A' }}>
+                        <b style={{ color: '#1E1A16' }}>Sun on the garden:</b> worked out for every spot from which way your yard faces (in Mark your yard below).
                       </p>
                     ) : (
                       <ChoiceChips label="Sun on the garden" value={sun} onChange={setSun} touch={touch} options={[
@@ -2154,14 +2153,14 @@ export default function AIGardenDesigner() {
                 <div hidden={formStep !== 3}>
                   {/* Plant Picker */}
                   <div>
-                    <label style={styles.sectionLabel}>Your Plants <span style={{ color: '#94A3B8', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
-                    <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#64748B', lineHeight: 1.45 }}>
+                    <label style={styles.sectionLabel}>Your Plants <span style={{ color: '#6B6155', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
+                    <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#5E554A', lineHeight: 1.45 }}>
                       {selectedPlantObjects.length
-                        ? <>Every design uses <strong style={{ color: '#065F46' }}>only the {selectedPlantObjects.length} plant{selectedPlantObjects.length > 1 ? 's' : ''} you picked</strong>, and includes {selectedPlantObjects.length > 1 ? 'each of them' : 'it'} (if one can't fit, the design says why). Clear them all and we choose from the whole catalog.</>
+                        ? <>Every design uses <strong style={{ color: '#16301F' }}>only the {selectedPlantObjects.length} plant{selectedPlantObjects.length > 1 ? 's' : ''} you picked</strong>, and includes {selectedPlantObjects.length > 1 ? 'each of them' : 'it'} (if one can't fit, the design says why). Clear them all and we choose from the whole catalog.</>
                         : 'Pick plants and every design uses only those. Leave this empty and we choose from the whole catalog.'}
                     </p>
                     {missingLayers.length > 0 && (
-                      <p role="note" style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 10, background: '#F0FDF4', border: '1px solid #BBF7D0', fontSize: '0.75rem', color: '#166534', lineHeight: 1.45 }}>
+                      <p role="note" style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 10, background: '#ECEEE4', border: '1px solid #C9D0BE', fontSize: '0.75rem', color: '#16301F', lineHeight: 1.45 }}>
                         <strong>Design tip:</strong> your picks have no {missingLayers.join(' or ')} plants. Gardens look fuller with
                         tall plants at the back, mid-height in the middle and low ones in front: add one of each height for a layered design.
                       </p>
@@ -2169,21 +2168,21 @@ export default function AIGardenDesigner() {
                     {inventoryLoading ? (
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '10px' }}>
                         {Array.from({ length: 6 }).map((_, i) => (
-                          <div key={i} style={{ height: '60px', borderRadius: '12px', background: '#F1F5F9', animation: 'pulse 1.4s ease-in-out infinite' }} />
+                          <div key={i} style={{ height: '60px', borderRadius: '12px', background: '#EFE8DA', animation: 'pulse 1.4s ease-in-out infinite' }} />
                         ))}
                       </div>
                     ) : inventoryError ? (
                       <div role="alert" style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 10,
-                        border: '1px solid #FDE68A', background: '#FFFBEB', fontSize: '0.8rem', color: '#92400E', fontWeight: 600 }}>
+                        border: '1px solid #EBD3A0', background: '#F7ECD2', fontSize: '0.8rem', color: '#5E3C00', fontWeight: 600 }}>
                         We couldn't load our plants just now (the connection dropped or the server is restarting).
                         <button type="button" onClick={retryInventory}
-                          style={{ minHeight: 34, padding: '0 12px', borderRadius: 8, border: '1px solid #F59E0B', background: '#fff', color: '#92400E',
-                            fontWeight: 800, cursor: 'pointer', fontFamily: 'inherit' }}>
+                          style={{ minHeight: 34, padding: '0 12px', borderRadius: 8, border: '1px solid #B7791F', background: '#fff', color: '#5E3C00',
+                            fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                           Retry
                         </button>
                       </div>
                     ) : inventory.length === 0 ? (
-                      <p style={{ fontSize: '0.8rem', color: '#94A3B8', fontStyle: 'italic' }}>No plants found in inventory.</p>
+                      <p style={{ fontSize: '0.8rem', color: '#6B6155', fontStyle: 'italic' }}>No plants found in inventory.</p>
                     ) : (
                       <div style={styles.plantsGrid}>
                         {inventory.filter(plant => !plant.is_groundcover).map(plant => {
@@ -2212,16 +2211,16 @@ export default function AIGardenDesigner() {
                                 </span>
                               )}
                               {isSelected && (
-                                <div style={{ paddingTop: 8, borderTop: '1px solid #D1FAE5', display: 'flex', flexDirection: 'column', gap: 4 }}>
-                                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', fontWeight: 700, color: '#065F46' }}>
+                                <div style={{ paddingTop: 8, borderTop: '1px solid #E4E8DA', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.72rem', fontWeight: 700, color: '#16301F' }}>
                                     How many
                                     <input type="number" inputMode="numeric" min="1" max={max} step="1" placeholder="Let us decide"
                                       value={qty ?? ''} onChange={e => setPlantAmount(id, e.target.value, max)}
                                       aria-label={`How many ${plant.name} (leave empty and we decide)`}
-                                      style={{ flex: 1, minWidth: 0, height: 32, padding: '0 8px', borderRadius: 8, border: '1.5px solid #A7F3D0',
-                                        fontSize: '0.78rem', fontWeight: 700, color: '#065F46', background: '#fff', fontFamily: 'inherit' }} />
+                                      style={{ flex: 1, minWidth: 0, height: 32, padding: '0 8px', borderRadius: 8, border: '1.5px solid #C9D0BE',
+                                        fontSize: '0.78rem', fontWeight: 700, color: '#16301F', background: '#fff', fontFamily: 'inherit' }} />
                                   </label>
-                                  <span style={{ fontSize: '0.68rem', color: qty && room && qty > room ? '#B45309' : '#64748B', lineHeight: 1.35 }}>
+                                  <span style={{ fontSize: '0.68rem', color: qty && room && qty > room ? '#7A4E00' : '#5E554A', lineHeight: 1.35 }}>
                                     {qty
                                       ? (room && qty > room ? `More than fits easily (room for about ${room}); we'll fit what we can and tell you.` : `Room for about ${room ?? '?'} in your yard.`)
                                       : `We'll choose. Room for about ${room ?? '?'}${stock < (room || 0) ? ` · ${stock} in stock` : ''}.`}
@@ -2238,8 +2237,8 @@ export default function AIGardenDesigner() {
                     {compatibilityWarnings.length > 0 && (
                       <div style={{
                         marginTop: '1rem',
-                        background: '#FFFBEB',
-                        border: '1.5px solid #FCD34D',
+                        background: '#F7ECD2',
+                        border: '1.5px solid #D9A54A',
                         borderRadius: '12px',
                         padding: '14px 16px',
                         display: 'flex',
@@ -2247,30 +2246,30 @@ export default function AIGardenDesigner() {
                         gap: '8px',
                         animation: 'fadeUp 0.3s ease-out both',
                       }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#B45309', fontWeight: 800, fontSize: '0.85rem' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#7A4E00', fontWeight: 700, fontSize: '0.85rem' }}>
                           <ShieldAlert size={17} style={{ flexShrink: 0 }} />
                           <span>Botanical Compatibility Advisory ({compatibilityWarnings.length})</span>
                         </div>
-                        <p style={{ margin: 0, fontSize: '0.78rem', color: '#78350F', lineHeight: 1.45 }}>
+                        <p style={{ margin: 0, fontSize: '0.78rem', color: '#5E3C00', lineHeight: 1.45 }}>
                           Some of the plants you picked have different sun, water or root needs. You can still generate: the layout keeps them apart as described below.
                         </p>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '2px' }}>
                           {compatibilityWarnings.map(w => (
                             <div key={w.id} style={{
                               background: 'rgba(255, 255, 255, 0.7)',
-                              border: '1px solid #FDE68A',
+                              border: '1px solid #EBD3A0',
                               borderRadius: '8px',
                               padding: '8px 12px',
                               fontSize: '0.75rem',
                             }}>
-                              <div style={{ fontWeight: 700, color: '#92400E', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              <div style={{ fontWeight: 700, color: '#5E3C00', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <span>{w.icon}</span>
                                 <span>{w.title}</span>
                               </div>
                               <div style={{ color: '#451A03', marginTop: '2px', lineHeight: 1.4 }}>
                                 {w.message}
                               </div>
-                              <div style={{ color: '#047857', marginTop: '4px', fontStyle: 'italic', fontSize: '0.72rem' }}>
+                              <div style={{ color: '#1F3D2C', marginTop: '4px', fontStyle: 'italic', fontSize: '0.72rem' }}>
                                 💡 <strong>Horticultural tip:</strong> {w.recommendation}
                               </div>
                             </div>
@@ -2282,8 +2281,8 @@ export default function AIGardenDesigner() {
                   {/* Garden features: seating and accent rocks, placed before any plant */}
                   {featureItems.length > 0 && (
                     <div style={{ marginTop: '1.5rem' }}>
-                      <label style={styles.sectionLabel}>Garden Features <span style={{ color: '#94A3B8', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
-                      <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#64748B', lineHeight: 1.45 }}>
+                      <label style={styles.sectionLabel}>Garden Features <span style={{ color: '#6B6155', fontWeight: 500, textTransform: 'none', letterSpacing: 0 }}>(optional)</span></label>
+                      <p style={{ margin: '0 0 10px', fontSize: '0.78rem', color: '#5E554A', lineHeight: 1.45 }}>
                         A seating spot gets open ground and a path to the house; boulders go in small groups in the planting beds, and small
                         garden stones (by the half dozen) in looser clusters along them. A water feature goes where the eye lands across the
                         lawn, pots frame the way in and the seating, and garden lights line the walkways and the edge of the lawn.
@@ -2321,11 +2320,11 @@ export default function AIGardenDesigner() {
                               {qty > 0 && <span style={styles.plantCheck}><Check size={10} color="#fff" /></span>}
                               {qty > 0 && (
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6,
-                                  paddingTop: 8, borderTop: '1px solid #D1FAE5' }}>
+                                  paddingTop: 8, borderTop: '1px solid #E4E8DA' }}>
                                   <button type="button" onClick={() => changeFeatureQty(item, -1)} aria-label={isStone ? `${STONE_STEP} fewer ${item.name}` : `One less ${item.name}`}
                                     style={styles.stepBtn(true)}>−</button>
-                                  <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#065F46', minWidth: 0 }} aria-live="polite">
-                                    {qty}<span style={{ fontWeight: 600, color: '#64748B', fontSize: '0.7rem' }}> {qty > 1 ? unit[1] : unit[0]}</span>
+                                  <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#16301F', minWidth: 0 }} aria-live="polite">
+                                    {qty}<span style={{ fontWeight: 600, color: '#5E554A', fontSize: '0.7rem' }}> {qty > 1 ? unit[1] : unit[0]}</span>
                                   </span>
                                   <button type="button" onClick={() => changeFeatureQty(item, 1)} disabled={!canAdd} aria-label={isStone ? `${STONE_STEP} more ${item.name}` : `One more ${item.name}`}
                                     style={styles.stepBtn(canAdd)}>+</button>
@@ -2336,18 +2335,18 @@ export default function AIGardenDesigner() {
                         })}
                       </div>
                       {featureItems.some(i => featureKind(i) === 'rock') && (
-                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#64748B' }}>
+                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#5E554A' }}>
                           Your yard (about {Math.round(yardArea(survey, Number(lotWidth), Number(lotLength)))} m²) takes up to {rockMax.boulders} of each
                           boulder and {rockMax.stones} of each small stone: more would crowd the beds.
                         </p>
                       )}
                       {featureItems.some(i => ['light', 'water'].includes(featureKind(i)) && featureQty[String(i.id)]) && (
-                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#64748B' }}>
+                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#5E554A' }}>
                           Garden lights and water features need an outdoor power point within reach; we confirm it at the site visit.
                         </p>
                       )}
                       {seatTotal >= MAX_SEATS && (
-                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#64748B' }}>Up to {MAX_SEATS} seats make one seating spot.</p>
+                        <p style={{ margin: '8px 0 0', fontSize: '0.72rem', color: '#5E554A' }}>Up to {MAX_SEATS} seats make one seating spot.</p>
                       )}
                     </div>
                   )}
@@ -2392,10 +2391,10 @@ export default function AIGardenDesigner() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '1.5rem' }}>
                   <div style={styles.spinner} />
                   <div>
-                    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", fontWeight: 800, fontSize: '1.15rem', color: '#0F172A' }}>
+                    <div style={{ fontFamily: 'var(--font-ui)', fontWeight: 700, fontSize: '1.15rem', color: '#1E1A16' }}>
                       Composing your garden…
                     </div>
-                    <div style={{ fontSize: '0.78rem', color: '#64748B', marginTop: '3px', minHeight: '1.1em', transition: 'opacity 0.4s' }}>
+                    <div style={{ fontSize: '0.78rem', color: '#5E554A', marginTop: '3px', minHeight: '1.1em', transition: 'opacity 0.4s' }}>
                       {LOADING_PHASES[loadingPhase]}
                     </div>
                   </div>
@@ -2405,9 +2404,9 @@ export default function AIGardenDesigner() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: phone ? 6 : 10 }}>
                     {[0.9, 0.75, 0.6].map((op, i) => (
                       <div key={i} style={{ ...styles.optionTab(false), opacity: op, cursor: 'default' }}>
-                        <div style={{ height: 8, width: '45%', background: '#E2E8F0', borderRadius: 6, marginBottom: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
-                        <div style={{ height: 12, width: '80%', background: '#F1F5F9', borderRadius: 6, marginBottom: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
-                        <div style={{ height: 14, width: '55%', background: '#D1FAE5', borderRadius: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
+                        <div style={{ height: 8, width: '45%', background: '#E3D9C6', borderRadius: 6, marginBottom: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
+                        <div style={{ height: 12, width: '80%', background: '#EFE8DA', borderRadius: 6, marginBottom: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
+                        <div style={{ height: 14, width: '55%', background: '#E4E8DA', borderRadius: 6, animation: 'pulse 1.4s ease-in-out infinite' }} />
                       </div>
                     ))}
                   </div>
@@ -2421,7 +2420,7 @@ export default function AIGardenDesigner() {
               <div className="fade-in">
                 <div style={styles.resultsHeader}>
                   <h2 style={styles.resultsTitle}>
-                    <Sparkles size={20} color="#059669" />
+                    <Sparkles size={20} color="#1F3D2C" />
                     Your Garden Options
                   </h2>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -2438,13 +2437,13 @@ export default function AIGardenDesigner() {
 
                 {example && (
                   <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', flexWrap: 'wrap',
-                    padding: '10px 14px', background: '#FFFBEB', border: '1.5px solid #FDE68A', borderRadius: '12px', marginBottom: '1.25rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#78350F', lineHeight: 1.45 }}>
+                    padding: '10px 14px', background: '#F7ECD2', border: '1.5px solid #EBD3A0', borderRadius: '12px', marginBottom: '1.25rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#5E3C00', lineHeight: 1.45 }}>
                       <strong>This is an example</strong>: a {EXAMPLE_YARD.width} × {EXAMPLE_YARD.length} m yard with a door from the house and a mango
                       tree that stays. Look around in 3D, then design your own yard.
                     </span>
                     <button type="button" onClick={leaveExample}
-                      style={{ minHeight: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#10B981', color: '#fff',
+                      style={{ minHeight: 38, padding: '0 14px', borderRadius: 10, border: 'none', background: '#2A4F3A', color: '#fff',
                         fontWeight: 700, fontSize: '0.8rem', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
                       Design my own yard
                     </button>
@@ -2453,8 +2452,8 @@ export default function AIGardenDesigner() {
 
                 {restored && (
                   <div role="status" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', flexWrap: 'wrap',
-                    padding: '10px 14px', background: '#ECFDF5', border: '1.5px solid #A7F3D0', borderRadius: '12px', marginBottom: '1.25rem' }}>
-                    <span style={{ fontSize: '0.8rem', color: '#065F46', lineHeight: 1.45 }}>
+                    padding: '10px 14px', background: '#ECEEE4', border: '1.5px solid #C9D0BE', borderRadius: '12px', marginBottom: '1.25rem' }}>
+                    <span style={{ fontSize: '0.8rem', color: '#16301F', lineHeight: 1.45 }}>
                       <strong>Welcome back.</strong> We kept your designs{restored.edited ? ' and your changes' : ''} from {timeAgo(restored.at)}.
                       {restored.hadPhoto && !imagePreview && ' Add your yard photo again to use the photo overlay.'}
                     </span>
@@ -2466,20 +2465,20 @@ export default function AIGardenDesigner() {
                 )}
 
                 {notice && (
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 16px', background: '#EFF6FF', border: '1.5px solid #BFDBFE', borderRadius: '12px', marginBottom: '1.25rem' }}>
-                    <Cpu size={18} style={{ color: '#1D4ED8', flexShrink: 0, marginTop: 1 }} />
-                    <div style={{ fontSize: '0.8rem', color: '#1E3A8A', lineHeight: 1.45 }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 16px', background: '#E2EBF0', border: '1.5px solid #C3D5E0', borderRadius: '12px', marginBottom: '1.25rem' }}>
+                    <Cpu size={18} style={{ color: '#2C5470', flexShrink: 0, marginTop: 1 }} />
+                    <div style={{ fontSize: '0.8rem', color: '#1F3F55', lineHeight: 1.45 }}>
                       {notice} Smart layouts follow the same spacing, stock and budget rules.
                     </div>
                   </div>
                 )}
 
                 {budgetWarning && (
-                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 16px', background: '#fffbeb', border: '1.5px solid #fde68a', borderRadius: '12px', marginBottom: '1.25rem' }}>
-                    <ShieldAlert size={18} style={{ color: '#d97706', flexShrink: 0, marginTop: 1 }} />
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '12px 16px', background: '#F7ECD2', border: '1.5px solid #EBD3A0', borderRadius: '12px', marginBottom: '1.25rem' }}>
+                    <ShieldAlert size={18} style={{ color: '#7A4E00', flexShrink: 0, marginTop: 1 }} />
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#92400e' }}>Budget Note</div>
-                      <div style={{ fontSize: '0.78rem', color: '#78350f', marginTop: '2px', lineHeight: 1.4 }}>{budgetWarning}</div>
+                      <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#5E3C00' }}>Budget Note</div>
+                      <div style={{ fontSize: '0.78rem', color: '#5E3C00', marginTop: '2px', lineHeight: 1.4 }}>{budgetWarning}</div>
                     </div>
                   </div>
                 )}
@@ -2487,9 +2486,9 @@ export default function AIGardenDesigner() {
                 {/* The yard photo's part in the design (backend site_survey.photo_facts), or how to give it one */}
                 {activeLayout?.photo_basis?.length > 0 ? (
                   <div role="note" style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 14px', marginBottom: '1rem',
-                    background: '#ECFDF5', border: '1.5px solid #A7F3D0', borderRadius: 12 }}>
-                    <Camera size={17} style={{ color: '#047857', flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
-                    <span style={{ fontSize: '0.8rem', color: '#065F46', lineHeight: 1.45 }}>
+                    background: '#ECEEE4', border: '1.5px solid #C9D0BE', borderRadius: 12 }}>
+                    <Camera size={17} style={{ color: '#1F3D2C', flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
+                    <span style={{ fontSize: '0.8rem', color: '#16301F', lineHeight: 1.45 }}>
                       {activeLayout.photo_basis.length < 3
                         ? <><strong>Based on your yard photo,</strong> we {photoSentence(activeLayout.photo_basis)}.</>
                         : <><strong>Based on your yard photo, we:</strong>
@@ -2500,9 +2499,9 @@ export default function AIGardenDesigner() {
                   </div>
                 ) : imagePreview && !example && !(activeLayout?.price_ctx?.survey || survey)?.photo?.lined_up ? (   /* lined up but nothing taken from it: no nudge */
                   <div role="note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', flexWrap: 'wrap',
-                    padding: '10px 14px', marginBottom: '1rem', background: '#F8FAFC', border: '1.5px solid #E2E8F0', borderRadius: 12 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10, fontSize: '0.8rem', color: '#475569', lineHeight: 1.45 }}>
-                      <Camera size={17} style={{ color: '#64748B', flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
+                    padding: '10px 14px', marginBottom: '1rem', background: '#F5EFE3', border: '1.5px solid #E3D9C6', borderRadius: 12 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 10, fontSize: '0.8rem', color: '#5E554A', lineHeight: 1.45 }}>
+                      <Camera size={17} style={{ color: '#5E554A', flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
                       <span>Your photo is only in the Photo Overlay so far. Line it up with your yard in step 1 and the design plans around what it shows.</span>
                     </span>
                     <button type="button" onClick={() => { handleReset(); setFormStep(1); }} style={styles.editBtn(false, touch)}>Line up my photo</button>
@@ -2510,7 +2509,7 @@ export default function AIGardenDesigner() {
                 ) : null}
 
                 {/* Option tabs: pinned under the top bar, so switching designs never needs a scroll back up */}
-                <p style={{ margin: '0 0 2px', fontSize: '0.8rem', color: '#64748B' }}>
+                <p style={{ margin: '0 0 2px', fontSize: '0.8rem', color: '#5E554A' }}>
                   Pick an option to see it in 3D. Any changes you make to an option are kept when you switch.
                 </p>
                 <div role="tablist" aria-label="Your garden designs" style={styles.optionBar(generatedLayouts.length)}>
@@ -2521,13 +2520,13 @@ export default function AIGardenDesigner() {
                         aria-controls="design-preview" tabIndex={on ? 0 : -1}
                         onClick={() => handleSelectLayout(design)} onKeyDown={(e) => onOptionKey(e, index)}
                         className="option-tab" style={styles.optionTab(on)}>
-                        <span style={{ ...styles.optionTop, color: on ? '#047857' : '#64748B' }}>
+                        <span style={{ ...styles.optionTop, color: on ? '#1F3D2C' : '#5E554A' }}>
                           Option {index + 1}
                           <span title={design.source === 'ai' ? 'Designed by our AI, then checked by our design engine' : 'Designed by our rule-based design engine'}
                             style={{ display: 'inline-flex' }}>
                             {design.source === 'ai' ? <Sparkles size={11} aria-label="AI design" /> : <Cpu size={11} aria-label="Smart layout" />}
                           </span>
-                          {design.edited && <Pencil size={11} aria-label="Edited by you" style={{ color: '#B45309' }} />}
+                          {design.edited && <Pencil size={11} aria-label="Edited by you" style={{ color: '#7A4E00' }} />}
                         </span>
                         <span style={styles.optionName}>{design.design_name}</span>
                         <span style={{ ...styles.optionPrice, opacity: design.pricing === 'pending' ? 0.55 : 1 }}>
@@ -2541,12 +2540,12 @@ export default function AIGardenDesigner() {
                               <span role="img" aria-label={`${Math.round((total / max) * 100)}% of your top budget`}
                                 style={{ position: 'relative', display: 'block', height: 4, borderRadius: 99, background: color.divider, overflow: 'hidden' }}>
                                 <span style={{ position: 'absolute', inset: 0, width: `${pct}%`, borderRadius: 99,
-                                  background: over > 0 ? '#F59E0B' : color.brand, transition: 'width 0.3s' }} />
+                                  background: over > 0 ? '#B7791F' : color.brand, transition: 'width 0.3s' }} />
                                 {min > 0 && min < max && (
-                                  <span style={{ position: 'absolute', top: 0, bottom: 0, left: `${(min / max) * 100}%`, width: 2, background: 'rgba(15,23,42,0.3)' }} />
+                                  <span style={{ position: 'absolute', top: 0, bottom: 0, left: `${(min / max) * 100}%`, width: 2, background: 'rgba(30,26,22,0.3)' }} />
                                 )}
                               </span>
-                              <span style={{ display: 'block', marginTop: 3, fontSize: '0.66rem', fontWeight: 700, color: over > 0 ? '#B45309' : '#64748B' }}>
+                              <span style={{ display: 'block', marginTop: 3, fontSize: '0.66rem', fontWeight: 700, color: over > 0 ? '#7A4E00' : '#5E554A' }}>
                                 {over > 0 ? `₱${Math.round(over).toLocaleString()} over${phone ? '' : ' budget'}` : phone ? 'In budget' : 'Within your budget'}
                               </span>
                             </span>
@@ -2596,7 +2595,7 @@ export default function AIGardenDesigner() {
                                   transition: 'all 0.2s',
                                   background: activeView === tab.key ? color.white : 'transparent',
                                   color: activeView === tab.key ? color.brandDeep : color.muted,
-                                  boxShadow: activeView === tab.key ? '0 1px 3px rgba(15,23,42,0.1)' : 'none',
+                                  boxShadow: activeView === tab.key ? '0 1px 3px rgba(30,26,22,0.1)' : 'none',
                                   lineHeight: 1.2,
                                   whiteSpace: 'nowrap',
                                 }}
@@ -2633,8 +2632,8 @@ export default function AIGardenDesigner() {
                               minHeight: touch ? 44 : 34,
                               padding: '7px 14px',
                               background: editingCorners ? 'rgba(251,191,36,0.15)' : 'transparent',
-                              border: `1.5px solid ${editingCorners ? '#d97706' : '#CBD5E1'}`,
-                              color: editingCorners ? '#b45309' : '#64748B',
+                              border: `1.5px solid ${editingCorners ? '#7A4E00' : '#D8CCB6'}`,
+                              color: editingCorners ? '#7A4E00' : '#5E554A',
                               fontWeight: 700,
                               fontSize: '0.72rem',
                               borderRadius: '8px',
@@ -2656,7 +2655,7 @@ export default function AIGardenDesigner() {
                     {/* Editing: this design is a starting point the customer can change */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px 12px', flexWrap: 'wrap', margin: '0 0 10px' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', fontWeight: 700,
-                        color: activeLayout.edited ? '#92400E' : color.muted }}>
+                        color: activeLayout.edited ? '#5E3C00' : color.muted }}>
                         {activeLayout.edited
                           ? <><Pencil size={13} aria-hidden="true" /> Edited by you{activeLayout.pricing === 'pending' ? ' · updating the price…' : ''}</>
                           : <><Sparkles size={13} aria-hidden="true" /> AI draft: make it yours by moving, turning or removing things</>}
@@ -2664,8 +2663,8 @@ export default function AIGardenDesigner() {
                       {activeLayout.design_name === 'Symmetrical' && (
                         <button type="button" aria-pressed={mirrorOn} onClick={() => { setMirrorOn(v => !v); setMirrorNote(''); }}
                           title="Change one plant of a mirrored pair and its partner on the other side changes too"
-                          style={{ ...styles.editBtn(false, touch), background: mirrorOn ? '#ECFDF5' : color.white,
-                            borderColor: mirrorOn ? '#10B981' : color.border, color: mirrorOn ? '#065F46' : color.muted }}>
+                          style={{ ...styles.editBtn(false, touch), background: mirrorOn ? '#ECEEE4' : color.white,
+                            borderColor: mirrorOn ? '#2A4F3A' : color.border, color: mirrorOn ? '#16301F' : color.muted }}>
                           <FlipHorizontal2 size={14} aria-hidden="true" /> Mirror my changes: {mirrorOn ? 'on' : 'off'}
                         </button>
                       )}
@@ -2691,14 +2690,14 @@ export default function AIGardenDesigner() {
                     </div>
 
                     {mirrorNote && (
-                      <p role="status" style={{ margin: '-4px 0 8px', fontSize: '0.75rem', fontWeight: 600, color: '#065F46', display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <p role="status" style={{ margin: '-4px 0 8px', fontSize: '0.75rem', fontWeight: 600, color: '#16301F', display: 'flex', alignItems: 'center', gap: 5 }}>
                         <FlipHorizontal2 size={13} aria-hidden="true" /> {mirrorNote}
                       </p>
                     )}
 
                     {/* The budget is shown on each option tab; here only what to do when the open one is over it */}
                     {budgetRange?.max > 0 && activeLayout.pricing !== 'pending' && Number(activeLayout.total_cost) > Number(budgetRange.max) && (
-                      <p role="status" style={{ margin: '0 0 10px', fontSize: '0.75rem', fontWeight: 700, color: '#B45309' }}>
+                      <p role="status" style={{ margin: '0 0 10px', fontSize: '0.75rem', fontWeight: 700, color: '#7A4E00' }}>
                         ₱{Math.round(Number(activeLayout.total_cost) - Number(budgetRange.max)).toLocaleString()} over your top budget
                         of ₱{Number(budgetRange.max).toLocaleString()}: remove or swap something to bring it back.
                       </p>
@@ -2735,8 +2734,8 @@ export default function AIGardenDesigner() {
                                 <button key={key} type="button" role="radio" aria-checked={groundMode === key} onClick={() => setGroundChoice(key)}
                                   title={key === 'photo' ? 'Your yard photo laid on the ground, under the new plants' : 'The new beds, lawn and paths of this design'}
                                   style={{ minHeight: touch ? 38 : 28, padding: '0 10px', borderRadius: 999, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-                                    fontSize: '0.72rem', fontWeight: 800, background: groundMode === key ? color.brand : 'transparent',
-                                    color: groundMode === key ? '#fff' : '#334155' }}>
+                                    fontSize: '0.72rem', fontWeight: 700, background: groundMode === key ? color.brand : 'transparent',
+                                    color: groundMode === key ? '#fff' : '#3A332C' }}>
                                   {label}
                                 </button>
                               ))}
@@ -2750,9 +2749,9 @@ export default function AIGardenDesigner() {
                           <button type="button" onClick={() => setShowGrid(g => !g)} aria-pressed={showGrid}
                             title="A 1 m grid over your lot, to judge distances"
                             style={{ display: 'inline-flex', alignItems: 'center', gap: 6,
-                              minHeight: touch ? 44 : 34, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800,
+                              minHeight: touch ? 44 : 34, padding: '0 12px', borderRadius: 999, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700,
                               fontFamily: 'inherit', border: `1.5px solid ${showGrid ? color.brand : 'rgba(255,255,255,0.9)'}`,
-                              background: showGrid ? '#ECFDF5' : 'rgba(255,255,255,0.92)', color: showGrid ? '#065F46' : '#334155',
+                              background: showGrid ? '#ECEEE4' : 'rgba(255,255,255,0.92)', color: showGrid ? '#16301F' : '#3A332C',
                               boxShadow: '0 1px 4px rgba(0,0,0,0.18)' }}>
                             <Grid3x3 size={14} aria-hidden="true" /> {phone ? 'Grid' : '1 m grid'}
                           </button>
@@ -2804,8 +2803,8 @@ export default function AIGardenDesigner() {
                           bottom: '16px',
                           left: '50%',
                           transform: 'translateX(-50%)',
-                          background: 'rgba(15,23,42,0.85)',
-                          color: '#F8FAFC',
+                          background: 'rgba(30,26,22,0.85)',
+                          color: '#F5EFE3',
                           padding: '8px 20px',
                           borderRadius: '100px',
                           fontSize: '0.75rem',
@@ -2826,7 +2825,7 @@ export default function AIGardenDesigner() {
 
                     {activeView !== 'ar' && groundMode === 'photo' && photoGroundStatus && photoGroundStatus.state !== 'off' && (
                       <p role="status" style={{ margin: '8px 2px 0', fontSize: '0.75rem', lineHeight: 1.5,
-                        color: photoGroundStatus.state === 'failed' ? '#b45309' : color.muted }}>
+                        color: photoGroundStatus.state === 'failed' ? '#7A4E00' : color.muted }}>
                         {photoGroundStatus.state === 'working' ? 'Laying your yard photo on the ground…'
                           : photoGroundStatus.state === 'failed'
                             ? (photoGroundStatus.reason === 'pins'
@@ -2858,9 +2857,9 @@ export default function AIGardenDesigner() {
                           <button key={mode} type="button" role="radio" aria-checked={pinMode === mode}
                             onClick={() => { if (pinMode !== mode) { setPinMode(mode); setPhotoCorners(defaultPins(mode)); } }}
                             style={{ minHeight: touch ? 44 : 32, padding: '5px 12px', borderRadius: 8, cursor: 'pointer', fontWeight: 700,
-                              fontSize: '0.75rem', border: `1.5px solid ${pinMode === mode ? '#d97706' : '#CBD5E1'}`,
+                              fontSize: '0.75rem', border: `1.5px solid ${pinMode === mode ? '#7A4E00' : '#D8CCB6'}`,
                               background: pinMode === mode ? 'rgba(251,191,36,0.15)' : 'transparent',
-                              color: pinMode === mode ? '#b45309' : '#64748B' }}>
+                              color: pinMode === mode ? '#7A4E00' : '#5E554A' }}>
                             {label}
                           </button>
                         ))}
@@ -2902,57 +2901,57 @@ export default function AIGardenDesigner() {
                               : null;
                       return note && (
                         <p role="status" style={{ margin: '10px 0 0', fontSize: '0.8rem', fontWeight: 600, lineHeight: 1.5,
-                          color: poseStatus.ok && poseStatus.guessed ? color.muted : '#b45309' }}>{note}</p>
+                          color: poseStatus.ok && poseStatus.guessed ? color.muted : '#7A4E00' }}>{note}</p>
                       );
                     })()}
 
                     {(activeLayout.notes?.length > 0 || tidyNote) && (
-                      <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid #FDE68A', background: '#FFFBEB' }}>
+                      <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 12, border: '1px solid #EBD3A0', background: '#F7ECD2' }}>
                         {activeLayout.notes?.length > 0 && (
                           <>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                               <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 800, fontSize: '0.85rem', color: '#92400E' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: '0.85rem', color: '#5E3C00' }}>
                                   <AlertTriangle size={15} aria-hidden="true" /> Designer's notes · {activeLayout.notes.length} {activeLayout.notes.length === 1 ? 'thing' : 'things'} to check
                                 </div>
-                                <div style={{ fontSize: '0.75rem', color: '#A16207', marginTop: 2 }}>
+                                <div style={{ fontSize: '0.75rem', color: '#7A4E00', marginTop: 2 }}>
                                   Suggestions only: the design is yours. The plants in question have an amber ring.
                                 </div>
                               </div>
                               {!tidyPreview && (
                                 <button type="button" onClick={handleTidy} disabled={tidying}
-                                  style={{ ...styles.editBtn(tidying, touch), borderColor: '#F59E0B', color: '#92400E' }}>
+                                  style={{ ...styles.editBtn(tidying, touch), borderColor: '#B7791F', color: '#5E3C00' }}>
                                   <Wand2 size={14} aria-hidden="true" /> {tidying ? 'Working it out…' : 'Tidy up for me'}
                                 </button>
                               )}
                             </div>
                             {tidyPreview && (
-                              <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: '#EFF6FF', border: '1px solid #BFDBFE' }}>
-                                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1E3A8A' }}>
+                              <div role="status" style={{ marginTop: 10, padding: '10px 12px', borderRadius: 10, background: '#E2EBF0', border: '1px solid #C3D5E0' }}>
+                                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1F3F55' }}>
                                   Tidy would move {tidyPreview.moves.length} {tidyPreview.moves.length === 1 ? 'item' : 'items'}: see the blue rings and dashed lines in 3D.
                                 </div>
-                                <div style={{ fontSize: '0.75rem', color: '#1E40AF', marginTop: 2 }}>
+                                <div style={{ fontSize: '0.75rem', color: '#1F3F55', marginTop: 2 }}>
                                   Nothing changes until you apply it{tidyPreview.left > 0 ? ` (${tidyPreview.left} ${tidyPreview.left === 1 ? 'note stays' : 'notes stay'}: not enough room)` : ''}.
                                 </div>
                                 <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
                                   <button type="button" onClick={applyTidy}
-                                    style={{ ...styles.editBtn(false, touch), background: '#2563EB', borderColor: '#2563EB', color: '#fff' }}>
+                                    style={{ ...styles.editBtn(false, touch), background: '#2C5470', borderColor: '#2C5470', color: '#fff' }}>
                                     <Check size={14} aria-hidden="true" /> Apply these moves
                                   </button>
                                   <button type="button" onClick={() => setTidyPreview(null)} style={styles.editBtn(false, touch)}>Cancel</button>
                                 </div>
                               </div>
                             )}
-                            <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: '#78350F', lineHeight: 1.5 }}>
+                            <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.8rem', color: '#5E3C00', lineHeight: 1.5 }}>
                               {activeLayout.notes.slice(0, 5).map((n, i) => <li key={i}>{n.message}</li>)}
                             </ul>
                             {activeLayout.notes.length > 5 && (
-                              <div style={{ fontSize: '0.75rem', color: '#A16207', marginTop: 4 }}>and {activeLayout.notes.length - 5} more: look for the amber rings.</div>
+                              <div style={{ fontSize: '0.75rem', color: '#7A4E00', marginTop: 4 }}>and {activeLayout.notes.length - 5} more: look for the amber rings.</div>
                             )}
                           </>
                         )}
                         {tidyNote && (
-                          <p role="status" style={{ margin: activeLayout.notes?.length ? '8px 0 0' : 0, fontSize: '0.8rem', fontWeight: 600, color: '#065F46' }}>
+                          <p role="status" style={{ margin: activeLayout.notes?.length ? '8px 0 0' : 0, fontSize: '0.8rem', fontWeight: 600, color: '#16301F' }}>
                             <Wand2 size={13} aria-hidden="true" style={{ verticalAlign: -2, marginRight: 4 }} />{tidyNote}{' '}
                             {(editHistory[activeLayout.edit_id] || []).length > 0 && 'Undo puts things back.'}
                           </p>
@@ -2973,12 +2972,12 @@ export default function AIGardenDesigner() {
                         <div style={styles.detailsGrid}>
                           <section style={styles.detailsCard} aria-labelledby="design-whats-in">
                             <h4 id="design-whats-in" style={styles.detailsTitle}>What's in this design</h4>
-                            <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#64748B' }}>
+                            <p style={{ margin: '0 0 8px', fontSize: '0.75rem', color: '#5E554A' }}>
                               {items.length - nFeatures} plants{nFeatures ? ` · ${nFeatures} garden feature${nFeatures > 1 ? 's' : ''}` : ''}{gcM2 ? ` · ${gcM2} m² groundcover` : ''}
                             </p>
                             {design.reasoning && (
-                              <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: '#F8FAFC', fontSize: '0.78rem', color: '#334155', lineHeight: 1.5 }}>
-                                <strong style={{ color: '#047857' }}>{design.source === 'ai' ? 'Why this design: ' : 'Design approach: '}</strong>{design.reasoning}
+                              <p style={{ margin: '0 0 10px', padding: '8px 10px', borderRadius: 8, background: '#F5EFE3', fontSize: '0.78rem', color: '#3A332C', lineHeight: 1.5 }}>
+                                <strong style={{ color: '#1F3D2C' }}>{design.source === 'ai' ? 'Why this design: ' : 'Design approach: '}</strong>{design.reasoning}
                               </p>
                             )}
                             {rows.map(row => (
@@ -2988,14 +2987,14 @@ export default function AIGardenDesigner() {
                                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.name}</span>
                                 </span>
                                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                                  {row.role && <span style={{ fontSize: '0.66rem', fontWeight: 700, color: '#64748B' }}>{row.role}</span>}
-                                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#0f172a', minWidth: 30, textAlign: 'right' }}>{row.unit ? `${row.quantity} ${row.unit}` : `× ${row.quantity}`}</span>
+                                  {row.role && <span style={{ fontSize: '0.66rem', fontWeight: 700, color: '#5E554A' }}>{row.role}</span>}
+                                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#1E1A16', minWidth: 30, textAlign: 'right' }}>{row.unit ? `${row.quantity} ${row.unit}` : `× ${row.quantity}`}</span>
                                 </span>
                               </div>
                             ))}
                             {design.adjustments?.length > 0 && (
-                              <div style={{ marginTop: '0.75rem', padding: '8px 10px', borderRadius: '8px', background: '#F1F5F9', fontSize: '0.72rem', color: '#475569', lineHeight: 1.45 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 800, color: '#334155', marginBottom: '2px' }}>
+                              <div style={{ marginTop: '0.75rem', padding: '8px 10px', borderRadius: '8px', background: '#EFE8DA', fontSize: '0.72rem', color: '#5E554A', lineHeight: 1.45 }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700, color: '#3A332C', marginBottom: '2px' }}>
                                   <Wrench size={11} /> What we adjusted
                                 </div>
                                 {design.adjustments.map((note, ni) => <div key={ni}>• {note}</div>)}
@@ -3005,32 +3004,32 @@ export default function AIGardenDesigner() {
                           <section style={styles.detailsCard} aria-labelledby="design-cost">
                             <h4 id="design-cost" style={styles.detailsTitle}>Cost estimate</h4>
                             {design.target_budget && (underUsed(design) ? (
-                              <div style={{ fontSize: '0.75rem', color: '#B45309', fontWeight: 700 }}>
+                              <div style={{ fontSize: '0.75rem', color: '#7A4E00', fontWeight: 700 }}>
                                 Uses ₱{Number(design.total_cost).toLocaleString()} of ₱{Number(design.target_budget).toLocaleString()} · see why below
                               </div>
                             ) : (
-                              <div style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 600 }}>
+                              <div style={{ fontSize: '0.75rem', color: '#5E554A', fontWeight: 600 }}>
                                 Designed for your budget of ₱{Number(design.target_budget).toLocaleString()}
                               </div>
                             ))}
                             {design.cost_breakdown ? (
                               <div style={{ marginTop: 10 }}>
                                 {(design.cost_breakdown.lines || []).map(line => (
-                                  <div key={line.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '6px 8px', borderRadius: '8px', background: line.key === 'plants' ? '#ECFDF5' : '#F8FAFC', marginBottom: '3px' }}>
-                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#334155' }}>{line.label}</span>
-                                    <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#475569', whiteSpace: 'nowrap' }}>₱{Number(line.amount).toLocaleString()}</span>
+                                  <div key={line.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '6px 8px', borderRadius: '8px', background: line.key === 'plants' ? '#ECEEE4' : '#F5EFE3', marginBottom: '3px' }}>
+                                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#3A332C' }}>{line.label}</span>
+                                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#5E554A', whiteSpace: 'nowrap' }}>₱{Number(line.amount).toLocaleString()}</span>
                                   </div>
                                 ))}
-                                <div style={{ padding: '10px', borderRadius: '10px', background: '#ECFDF5', border: '1px solid #A7F3D0', marginTop: '6px' }}>
+                                <div style={{ padding: '10px', borderRadius: '10px', background: '#ECEEE4', border: '1px solid #C9D0BE', marginTop: '6px' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Estimated total</span>
-                                    <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#0F172A' }}>
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#1F3D2C', letterSpacing: '0.04em' }}>Estimated total</span>
+                                    <span style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1E1A16' }}>
                                       ₱{Number(design.cost_breakdown.low).toLocaleString()}–₱{Number(design.cost_breakdown.high).toLocaleString()}
                                     </span>
                                   </div>
-                                  <div style={{ fontSize: '0.68rem', color: '#64748B', marginTop: '3px' }}>Final price confirmed after a site inspection.</div>
+                                  <div style={{ fontSize: '0.68rem', color: '#5E554A', marginTop: '3px' }}>Final price confirmed after a site inspection.</div>
                                   {design.cost_estimate?.duration && (
-                                    <div style={{ fontSize: '0.74rem', color: '#047857', fontWeight: 700, marginTop: '6px', display: 'flex', alignItems: 'center', gap: 4 }}>
+                                    <div style={{ fontSize: '0.74rem', color: '#1F3D2C', fontWeight: 700, marginTop: '6px', display: 'flex', alignItems: 'center', gap: 4 }}>
                                       <CalendarDays size={13} aria-hidden="true" />
                                       {capitalise(workDaysText(design.cost_estimate.duration))} with a crew of {design.cost_estimate.duration.crew_count}
                                     </div>
@@ -3038,11 +3037,11 @@ export default function AIGardenDesigner() {
                                 </div>
                               </div>
                             ) : (
-                              <div style={{ marginTop: 8, fontSize: '1.2rem', fontWeight: 800, color: '#0F172A' }}>≈ ₱{Number(design.total_cost).toLocaleString()}</div>
+                              <div style={{ marginTop: 8, fontSize: '1.2rem', fontWeight: 700, color: '#1E1A16' }}>≈ ₱{Number(design.total_cost).toLocaleString()}</div>
                             )}
                             {design.budget_note && (
                               <div role="note" style={{ marginTop: '0.6rem', padding: '8px 10px', borderRadius: '8px', fontSize: '0.74rem', lineHeight: 1.45,
-                                ...(underUsed(design) ? { background: '#FFFBEB', border: '1px solid #FDE68A', color: '#78350F' } : { color: '#64748B' }) }}>
+                                ...(underUsed(design) ? { background: '#F7ECD2', border: '1px solid #EBD3A0', color: '#5E3C00' } : { color: '#5E554A' }) }}>
                                 <Info size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />{design.budget_note}
                               </div>
                             )}
@@ -3051,7 +3050,7 @@ export default function AIGardenDesigner() {
                             )}
                             {(design.plant_breakdown || []).length > 0 && (
                               <button type="button" onClick={() => toggleBreakdown(design.edit_id)} aria-expanded={open}
-                                style={{ background: 'transparent', border: 'none', color: '#059669', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: '10px 0 0', fontFamily: 'inherit' }}>
+                                style={{ background: 'transparent', border: 'none', color: '#1F3D2C', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', padding: '10px 0 0', fontFamily: 'inherit' }}>
                                 {open ? 'Hide itemised prices ▲' : 'Show itemised prices ▼'}
                               </button>
                             )}
@@ -3059,20 +3058,20 @@ export default function AIGardenDesigner() {
                               <div style={{ marginTop: '8px', overflowX: 'auto' }} className="fade-in">
                                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem', textAlign: 'left' }}>
                                   <thead>
-                                    <tr style={{ borderBottom: '1.5px solid #E2E8F0' }}>
-                                      <th style={{ padding: '6px 4px', color: '#94A3B8', fontWeight: 700 }}>Item</th>
-                                      <th style={{ padding: '6px 4px', color: '#94A3B8', fontWeight: 700, textAlign: 'center' }}>Qty</th>
-                                      <th style={{ padding: '6px 4px', color: '#94A3B8', fontWeight: 700, textAlign: 'right' }}>Unit</th>
-                                      <th style={{ padding: '6px 4px', color: '#94A3B8', fontWeight: 700, textAlign: 'right' }}>Subtotal</th>
+                                    <tr style={{ borderBottom: '1.5px solid #E3D9C6' }}>
+                                      <th style={{ padding: '6px 4px', color: '#6B6155', fontWeight: 700 }}>Item</th>
+                                      <th style={{ padding: '6px 4px', color: '#6B6155', fontWeight: 700, textAlign: 'center' }}>Qty</th>
+                                      <th style={{ padding: '6px 4px', color: '#6B6155', fontWeight: 700, textAlign: 'right' }}>Unit</th>
+                                      <th style={{ padding: '6px 4px', color: '#6B6155', fontWeight: 700, textAlign: 'right' }}>Subtotal</th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {(design.plant_breakdown || []).map((item, itemIdx) => (
-                                      <tr key={itemIdx} style={{ borderBottom: '1px solid #F1F5F9' }}>
-                                        <td style={{ padding: '8px 4px', fontWeight: 600, color: '#1E293B' }}><span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><PlantThumb item={catalog.find(i => String(i.id) === String(item.plant_id)) || catalog.find(i => i.name === item.name)} size={22} rounded={5} /> {item.name}</span></td>
-                                        <td style={{ padding: '8px 4px', textAlign: 'center', color: '#059669', fontWeight: 700 }}>{item.quantity}{item.unit ? ` ${item.unit}` : ''}</td>
-                                        <td style={{ padding: '8px 4px', textAlign: 'right', color: '#64748B' }}>₱{Number(item.unit_price).toLocaleString()}{item.unit ? ` / ${item.unit}` : ''}</td>
-                                        <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 700, color: '#0F172A' }}>₱{Number(item.subtotal).toLocaleString()}</td>
+                                      <tr key={itemIdx} style={{ borderBottom: '1px solid #EFE8DA' }}>
+                                        <td style={{ padding: '8px 4px', fontWeight: 600, color: '#1E1A16' }}><span style={{ display: 'flex', alignItems: 'center', gap: 8 }}><PlantThumb item={catalog.find(i => String(i.id) === String(item.plant_id)) || catalog.find(i => i.name === item.name)} size={22} rounded={5} /> {item.name}</span></td>
+                                        <td style={{ padding: '8px 4px', textAlign: 'center', color: '#1F3D2C', fontWeight: 700 }}>{item.quantity}{item.unit ? ` ${item.unit}` : ''}</td>
+                                        <td style={{ padding: '8px 4px', textAlign: 'right', color: '#5E554A' }}>₱{Number(item.unit_price).toLocaleString()}{item.unit ? ` / ${item.unit}` : ''}</td>
+                                        <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 700, color: '#1E1A16' }}>₱{Number(item.subtotal).toLocaleString()}</td>
                                       </tr>
                                     ))}
                                   </tbody>
@@ -3080,7 +3079,7 @@ export default function AIGardenDesigner() {
                               </div>
                             )}
                             {(Number(lotWidth) > LOT_MAX || Number(lotLength) > LOT_MAX) && (
-                              <p style={{ margin: '8px 0 0', fontSize: '0.7rem', color: '#92400E', lineHeight: 1.4 }}>
+                              <p style={{ margin: '8px 0 0', fontSize: '0.7rem', color: '#5E3C00', lineHeight: 1.4 }}>
                                 The 3D Studio handles up to {LOT_MAX} × {LOT_MAX} m: it opens on a {LOT_MAX} m lot and offers to move plants beyond it inside.
                               </p>
                             )}
@@ -3090,7 +3089,7 @@ export default function AIGardenDesigner() {
                     })()}
 
                     {activeLayout.pricing === 'error' && (
-                      <p role="alert" style={{ margin: '10px 0 0', fontSize: '0.8rem', fontWeight: 600, color: '#B91C1C', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <p role="alert" style={{ margin: '10px 0 0', fontSize: '0.8rem', fontWeight: 600, color: '#9C3424', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         We couldn't update the price after your change.
                         <button type="button" onClick={() => { patchLayout(activeLayout.edit_id, { pricing: 'pending' }); reprice(activeLayout.edit_id); }}
                           style={styles.editBtn(false, touch)}>
@@ -3109,7 +3108,7 @@ export default function AIGardenDesigner() {
                       />
                     )}
                     {activeLayout.terms_switched && (activeLayout.price_ctx?.install ?? install) && (
-                      <p style={{ margin: '1rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+                      <p style={{ margin: '1rem 0 0', fontSize: '0.8rem', color: '#5E554A' }}>
                         Installed by our crew ({activeLayout.price_ctx?.scope === 'existing' ? 'planted into your yard as it is' : 'full makeover'}).{' '}
                         <button type="button" onClick={() => switchTerms(false)}
                           style={{ background: 'none', border: 'none', padding: 0, color: color.brandDeep, fontWeight: 700, textDecoration: 'underline', cursor: 'pointer', fontSize: 'inherit' }}>
@@ -3185,7 +3184,7 @@ export default function AIGardenDesigner() {
                           border: 'none',
                           borderRadius: `${radius.button}px`,
                           cursor: bookingLoading ? 'not-allowed' : 'pointer',
-                          boxShadow: '0 4px 14px rgba(16,185,129,0.2)',
+                          boxShadow: '0 4px 14px rgba(31,61,44,0.2)',
                           letterSpacing: '0.01em',
                           transition: 'all 0.18s',
                           opacity: bookingLoading ? 0.7 : 1,

@@ -75,16 +75,16 @@ export default function SharedDesign() {
 
   if (error || !design) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+      <div className="min-h-screen bg-canvas flex flex-col" style={{ fontFamily: 'var(--font-ui)' }}>
         <PublicHeader />
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 py-16 text-center">
           {error ? (
             <>
-              <p className="text-xl font-bold text-slate-800 m-0 mb-2">This design isn't available.</p>
-              <p className="text-slate-500 m-0 mb-6">The person who shared it may have stopped sharing, or the link is incomplete.</p>
-              <Link to="/ai-designer" className="text-emerald-600 font-semibold">Design your own garden</Link>
+              <p className="text-xl font-bold text-ink m-0 mb-2">This design isn't available.</p>
+              <p className="text-ink-muted m-0 mb-6">The person who shared it may have stopped sharing, or the link is incomplete.</p>
+              <Link to="/ai-designer" className="text-accent font-semibold">Design your own garden</Link>
             </>
-          ) : <p className="text-slate-400 m-0">Loading the design…</p>}
+          ) : <p className="text-ink-subtle m-0">Loading the design…</p>}
         </main>
         {error && <PageEnd title="Want a garden like this?" text="Upload a photo of your yard and get three ready-to-build layouts in about a minute." />}
       </div>
@@ -103,29 +103,25 @@ export default function SharedDesign() {
   const height = phone ? 360 : 500;
 
   return (
-    <div className="min-h-screen bg-slate-50" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="min-h-screen bg-canvas" style={{ fontFamily: 'var(--font-ui)' }}>
       <PublicHeader />
 
       {design.is_owner && (
-        <div className="bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-sm font-semibold text-center px-4 py-2.5 flex items-center justify-center gap-2">
+        <div className="bg-sage-wash border-b border-sage-soft text-forest-deep text-sm font-semibold text-center px-4 py-2.5 flex items-center justify-center gap-2">
           <Eye size={15} className="shrink-0" /> This is your share link. Anyone you send it to sees this page. Your yard photo isn't included.
         </div>
       )}
 
       <main className="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-10">
         <div className="mb-5">
-          <p className="text-xs font-extrabold tracking-widest uppercase text-emerald-600 m-0 mb-2 flex items-center gap-1.5">
-            <Sparkles size={13} /> Garden design
-          </p>
-          <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight m-0 mb-2 leading-tight">{design.name}</h1>
-          <p className="text-slate-500 m-0">
-            For a {design.lot.width} × {design.lot.length} m yard{items > 0 && ` · ${items} item${items === 1 ? '' : 's'}`}
-            {' · '}Made with Garden Studio's AI garden designer
+          <h1 className="ui-page-title" style={{ fontSize: 'clamp(30px, 4.4vw, 44px)' }}>{design.name}</h1>
+          <p className="ui-page-sub">
+            A garden design for a {design.lot.width} × {design.lot.length} m yard{items > 0 && `, with ${items} item${items === 1 ? '' : 's'}`}. Made with Garden Studio's AI designer.
           </p>
         </div>
 
-        <section aria-label="3D view of the design" className="relative rounded-3xl overflow-hidden border border-slate-200 bg-white mb-2" style={{ height }}>
-          <Suspense fallback={<div className="h-full flex items-center justify-center text-slate-400">Loading 3D view…</div>}>
+        <section aria-label="3D view of the design" className="relative rounded-panel overflow-hidden border border-line bg-surface mb-2" style={{ height }}>
+          <Suspense fallback={<div className="h-full flex items-center justify-center text-ink-subtle">Loading 3D view…</div>}>
             <ThreeGardenCanvas
               ref={canvasRef}
               height={height}
@@ -144,27 +140,27 @@ export default function SharedDesign() {
         {design.is_owner && (
           <div className="flex justify-end mb-2">
             <button type="button" onClick={downloadGlb} disabled={glbBusy} aria-busy={glbBusy}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 text-emerald-800 font-bold text-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-card border border-line bg-surface hover:border-sage text-accent font-bold text-sm cursor-pointer disabled:opacity-60 disabled:cursor-wait">
               <Download size={16} /> {glbBusy ? 'Preparing 3D file…' : 'Download 3D file (.glb)'}
             </button>
           </div>
         )}
-        <p className="text-xs text-slate-400 m-0 mb-8 flex items-center gap-1.5">
+        <p className="text-xs text-ink-subtle m-0 mb-8 flex items-center gap-1.5">
           <Move3d size={13} /> {phone ? 'Drag to turn, pinch to zoom.' : 'Drag to turn, scroll to zoom.'} Switch between planting day and fully grown at the top left.
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-          <section className="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-5 md:p-6">
-            <h2 className="text-lg font-black text-slate-900 m-0 mb-4 flex items-center gap-2"><Leaf size={18} className="text-emerald-600" /> What's in this garden</h2>
-            {groups.length === 0 && <p className="text-slate-500 m-0">No item list was saved with this design.</p>}
+          <section className="lg:col-span-2 bg-surface border border-line rounded-panel p-5 md:p-6">
+            <h2 className="text-lg font-bold text-ink m-0 mb-4 flex items-center gap-2"><Leaf size={18} className="text-accent" /> What's in this garden</h2>
+            {groups.length === 0 && <p className="text-ink-muted m-0">No item list was saved with this design.</p>}
             {groups.map(([key, list]) => (
               <div key={key} className="mb-4 last:mb-0">
-                {groups.length > 1 && <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 m-0 mb-2">{CATEGORY_LABEL[key]}</p>}
-                <ul className="list-none m-0 p-0 divide-y divide-slate-100">
+                {groups.length > 1 && <p className="text-caption font-bold text-ink-subtle m-0 mb-2">{CATEGORY_LABEL[key]}</p>}
+                <ul className="list-none m-0 p-0 divide-y divide-line">
                   {list.map((r, i) => (
                     <li key={`${r.plant_id}-${i}`} className="flex items-center justify-between gap-3 py-2.5">
-                      <span className="font-semibold text-slate-800">{r.name}</span>
-                      <span className="text-sm text-slate-500 shrink-0">× {r.quantity}</span>
+                      <span className="font-semibold text-ink">{r.name}</span>
+                      <span className="text-sm text-ink-muted shrink-0">× {r.quantity}</span>
                     </li>
                   ))}
                 </ul>
@@ -172,23 +168,23 @@ export default function SharedDesign() {
             ))}
           </section>
 
-          <aside className="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 h-fit">
-            <h2 className="text-lg font-black text-slate-900 m-0 mb-4 flex items-center gap-2"><ReceiptText size={18} className="text-emerald-600" /> Price estimate</h2>
+          <aside className="bg-surface border border-line rounded-panel p-5 md:p-6 h-fit">
+            <h2 className="text-lg font-bold text-ink m-0 mb-4 flex items-center gap-2"><ReceiptText size={18} className="text-accent" /> Price estimate</h2>
             {lines.length > 0 && (
               <ul className="list-none m-0 p-0 mb-3 flex flex-col gap-2">
                 {lines.map((l, i) => (
                   <li key={i} className="flex justify-between gap-3 text-sm">
-                    <span className="text-slate-600">{l.label}</span>
-                    <span className="font-semibold text-slate-800 shrink-0">{peso(l.amount)}</span>
+                    <span className="text-ink-muted">{l.label}</span>
+                    <span className="font-semibold text-ink shrink-0">{peso(l.amount)}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <div className="flex justify-between items-baseline gap-3 border-t border-slate-200 pt-3">
-              <span className="font-bold text-slate-800">Estimated total</span>
-              <span className="text-2xl font-black text-emerald-700">{peso(total)}</span>
+            <div className="flex justify-between items-baseline gap-3 border-t border-line pt-3">
+              <span className="font-bold text-ink">Estimated total</span>
+              <span className="text-2xl font-bold text-accent">{peso(total)}</span>
             </div>
-            <p className="text-xs text-slate-400 m-0 mt-3 leading-relaxed">
+            <p className="text-xs text-ink-subtle m-0 mt-3 leading-relaxed">
               Prices as of {fmtDay(design.priced_at)}. Prices and stock can change; the final price is confirmed after a site visit.
             </p>
           </aside>
@@ -196,10 +192,10 @@ export default function SharedDesign() {
       </main>
 
       <PageEnd title="Want a garden like this?" text="Upload a photo of your yard and our AI designer makes three ready-to-build layouts in about a minute. Our own crew can build it.">
-        <Link to="/ai-designer" className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold no-underline text-base">
+        <Link to="/ai-designer" className="ui-btn ui-btn-primary ui-btn-lg">
           <Sparkles size={17} /> Design my garden
         </Link>
-        <Link to="/projects" className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 rounded-full border border-white/30 hover:border-emerald-300 text-white font-bold no-underline text-base">
+        <Link to="/projects" className="ui-btn ui-btn-secondary ui-btn-lg">
           <Images size={17} /> See finished gardens
         </Link>
       </PageEnd>

@@ -12,19 +12,19 @@ const NavigationBar = () => {
 
     // Helper for active link styles
     const navLinkClass = ({ isActive }) =>
-      `flex items-center px-4 py-3 mb-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+      `flex items-center px-4 py-3 mb-2 rounded-card text-sm font-medium transition-all duration-300 ${
         isActive
-          ? 'bg-white/20 text-white shadow-[0_0_15px_rgba(255,255,255,0.1)]'
-          : 'text-slate-300 hover:bg-white/10 hover:text-white hover:translate-x-1'
+          ? 'bg-surface/20 text-white shadow-[0_0_15px_rgba(255,255,255,0.1)]'
+          : 'text-line-2 hover:bg-surface/10 hover:text-white hover:translate-x-1'
       }`;
 
     return (
-        <nav className="w-64 h-screen bg-slate-900/80 backdrop-blur-md border-r border-white/10 p-6 flex flex-col font-sans relative z-50">
+        <nav className="w-64 h-screen bg-ink/80 backdrop-blur-md border-r border-white/10 p-6 flex flex-col font-sans relative z-50">
             <div className="mb-10">
                 <h2 className="text-2xl font-bold text-white flex items-center gap-2 mb-1">
-                    <span className="text-emerald-400">🌻</span> Garden Studio
+                    <span className="text-sage">🌻</span> Garden Studio
                 </h2>
-                <p className="text-xs text-slate-400 font-medium">Logged in as <span className="text-emerald-300">{user.username}</span></p>
+                <p className="text-xs text-ink-subtle font-medium">Logged in as <span className="text-sage">{user.username}</span></p>
             </div>
 
             <ul className="flex-1 space-y-1">
@@ -93,7 +93,7 @@ const NavigationBar = () => {
 
             <button
                 onClick={signOut}
-                className="mt-auto flex items-center justify-center w-full px-4 py-3 bg-red-500/10 text-red-400 hover:bg-red-500/20 hover:text-red-300 rounded-xl text-sm font-bold transition-all duration-300 border border-red-500/20 shadow-sm"
+                className="mt-auto flex items-center justify-center w-full px-4 py-3 bg-danger/10 text-danger hover:bg-danger/20 hover:text-danger-border rounded-card text-sm font-bold transition-all duration-300 border border-danger/20 shadow-sm"
             >
                 <LogOut size={16} className="mr-2" />
                 Logout

@@ -9,51 +9,51 @@ import { peso, fmtDate } from '../../data/customerDashboard';
  *              and the office's dashboards
  *   Aftercare  care for a newly finished garden for its first weeks, then a nudge to book maintenance
  */
-const TILE = 'snap-start shrink-0 w-[78%] sm:w-auto rounded-2xl border p-4 no-underline flex flex-col hover:brightness-[0.98]';
+const TILE = 'snap-start shrink-0 w-[78%] sm:w-auto rounded-card border p-4 no-underline flex flex-col hover:brightness-[0.98]';
 
 export function ComingUp({ data }) {
   const { nextVisit: v, balance, projects, orders } = data;
   if (!v && !balance.amount && !projects && !orders) return null;   // a new customer: the shortcuts say it all
   return (
     <section aria-label="Coming up" className="-mx-4 px-4 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-1 sm:pb-0">
-      <Link to={v ? '/my-bookings' : '/book-service'} className={`${TILE} bg-sky-50 border-sky-100`}>
-        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600">Next visit <CalendarCheck size={17} className="text-sky-700" aria-hidden="true" /></span>
+      <Link to={v ? '/my-bookings' : '/book-service'} className={`${TILE} bg-info-bg border-info-border/40`}>
+        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink-muted">Next visit <CalendarCheck size={17} className="text-info" aria-hidden="true" /></span>
         {v ? (
           <>
-            <span className="mt-1.5 text-2xl font-extrabold text-slate-900 tracking-tight">{v.when}</span>
-            <span className="mt-1 text-xs text-slate-600">{[v.time, v.service].filter(Boolean).join(' · ')}</span>
-            {v.crew && <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-sky-800"><Truck size={13} aria-hidden="true" /> {v.crew}</span>}
+            <span className="mt-1.5 text-2xl font-bold text-ink tracking-tight">{v.when}</span>
+            <span className="mt-1 text-xs text-ink-muted">{[v.time, v.service].filter(Boolean).join(' · ')}</span>
+            {v.crew && <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-info"><Truck size={13} aria-hidden="true" /> {v.crew}</span>}
           </>
         ) : (
           <>
-            <span className="mt-1.5 text-2xl font-extrabold text-slate-900 tracking-tight">None booked</span>
-            <span className="mt-1 text-xs text-slate-600">Book a visit any time</span>
+            <span className="mt-1.5 text-2xl font-bold text-ink tracking-tight">None booked</span>
+            <span className="mt-1 text-xs text-ink-muted">Book a visit any time</span>
           </>
         )}
       </Link>
-      <Link to={balance.to} className={`${TILE} ${balance.amount ? 'bg-amber-50 border-amber-100' : 'bg-emerald-50 border-emerald-100'}`}>
-        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600">Balance to pay <Wallet size={17} className={balance.amount ? 'text-amber-700' : 'text-emerald-700'} aria-hidden="true" /></span>
+      <Link to={balance.to} className={`${TILE} ${balance.amount ? 'bg-warning-bg border-warning-border/40' : 'bg-sage-wash border-sage-tint'}`}>
+        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink-muted">Balance to pay <Wallet size={17} className={balance.amount ? 'text-warning' : 'text-accent'} aria-hidden="true" /></span>
         {balance.amount ? (
           <>
-            <span className="mt-1.5 text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">{peso(balance.amount)}</span>
-            <span className="mt-1 text-xs text-slate-600">
+            <span className="mt-1.5 text-2xl font-bold text-ink tracking-tight tabular-nums">{peso(balance.amount)}</span>
+            <span className="mt-1 text-xs text-ink-muted">
               On {balance.projects} project{balance.projects === 1 ? '' : 's'}
-              {balance.requested && <b className="text-amber-800"> · Payment requested: pay now</b>}
+              {balance.requested && <b className="text-warning"> · Payment requested: pay now</b>}
             </span>
           </>
         ) : (
           <>
-            <span className="mt-1.5 text-2xl font-extrabold text-slate-900 tracking-tight">All paid</span>
-            <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"><CheckCircle2 size={13} aria-hidden="true" /> Nothing owed</span>
+            <span className="mt-1.5 text-2xl font-bold text-ink tracking-tight">All paid</span>
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent"><CheckCircle2 size={13} aria-hidden="true" /> Nothing owed</span>
           </>
         )}
       </Link>
-      <a href="#projects-title" className={`${TILE} bg-violet-50 border-violet-100`}>
-        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-slate-600">In progress <Layers size={17} className="text-violet-700" aria-hidden="true" /></span>
-        <span className="mt-1.5 text-2xl font-extrabold text-slate-900 tracking-tight tabular-nums">
+      <a href="#projects-title" className={`${TILE} bg-info-bg border-info-border/40`}>
+        <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink-muted">In progress <Layers size={17} className="text-info" aria-hidden="true" /></span>
+        <span className="mt-1.5 text-2xl font-bold text-ink tracking-tight tabular-nums">
           {projects ? `${projects} project${projects === 1 ? '' : 's'}` : orders ? `${orders} order${orders === 1 ? '' : 's'}` : 'Nothing now'}
         </span>
-        <span className="mt-1 text-xs text-slate-600">
+        <span className="mt-1 text-xs text-ink-muted">
           {projects && orders ? `and ${orders} order${orders === 1 ? '' : 's'} on the way` : projects ? 'No shop orders on the way' : orders ? 'On the way to you' : 'No projects or orders open'}
         </span>
       </a>
@@ -65,14 +65,14 @@ function Contact() {
   const { phone, social } = useBusiness();
   if (phone) {
     return (
-      <a href={`tel:${phone.replace(/\s+/g, '')}`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3.5 text-xs font-bold text-emerald-700 no-underline hover:bg-emerald-50">
+      <a href={`tel:${phone.replace(/\s+/g, '')}`} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control border border-sage-soft bg-surface px-3.5 text-xs font-bold text-accent no-underline hover:bg-sage-wash">
         <Phone size={14} /> Call us · {phone}
       </a>
     );
   }
   if (social?.facebook) {
     return (
-      <a href={social.facebook} target="_blank" rel="noreferrer" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-200 bg-white px-3.5 text-xs font-bold text-emerald-700 no-underline hover:bg-emerald-50">
+      <a href={social.facebook} target="_blank" rel="noreferrer" className="inline-flex min-h-[40px] items-center gap-1.5 rounded-control border border-sage-soft bg-surface px-3.5 text-xs font-bold text-accent no-underline hover:bg-sage-wash">
         <MessageCircle size={14} /> Message us
       </a>
     );
@@ -84,25 +84,25 @@ export function Aftercare({ care }) {
   if (!care) return null;
   if (care.kind === 'maintenance') {
     return (
-      <section aria-labelledby="care-title" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 border border-emerald-100"><Wrench size={22} /></span>
+      <section aria-labelledby="care-title" className="rounded-card border border-sage-soft bg-sage-wash/60 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-surface text-accent border border-sage-tint"><Wrench size={22} /></span>
         <div className="flex-1 min-w-0">
-          <h2 id="care-title" className="m-0 text-base font-extrabold text-slate-900">Time for maintenance?</h2>
-          <p className="m-0 mt-1 text-sm leading-relaxed text-slate-600">{care.text}</p>
+          <h2 id="care-title" className="m-0 text-base font-bold text-ink">Time for maintenance?</h2>
+          <p className="m-0 mt-1 text-sm leading-relaxed text-ink-muted">{care.text}</p>
         </div>
-        <Link to="/book-service" className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white no-underline hover:bg-emerald-700">
-          Book maintenance <ArrowRight size={14} />
+        <Link to="/book-service" className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-control bg-accent px-4 text-sm font-bold text-white no-underline hover:bg-accent">
+          Book maintenance
         </Link>
       </section>
     );
   }
   return (
-    <section aria-labelledby="care-title" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
+    <section aria-labelledby="care-title" className="rounded-card border border-sage-soft bg-sage-wash/60 p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 border border-emerald-100"><Sprout size={22} /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card bg-surface text-accent border border-sage-tint"><Sprout size={22} /></span>
         <div className="min-w-0 flex-1">
-          <h2 id="care-title" className="m-0 text-base font-extrabold text-slate-900">Caring for your new garden</h2>
-          <p className="m-0 mt-0.5 text-sm text-slate-600">
+          <h2 id="care-title" className="m-0 text-base font-bold text-ink">Caring for your new garden</h2>
+          <p className="m-0 mt-0.5 text-sm text-ink-muted">
             Week {care.week} since we finished your {care.name.toLowerCase()} on {fmtDate(care.booking.finished_at, { month: 'long', day: 'numeric' })}.
             The first two months decide how well it settles in.
           </p>
@@ -110,21 +110,21 @@ export function Aftercare({ care }) {
       </div>
       <ul className="m-0 mt-4 p-0 list-none grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {care.tips.map((t, i) => (
-          <li key={t.title} className="flex gap-3 rounded-xl border border-emerald-100 bg-white p-3">
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${i === 0 ? 'bg-sky-50 text-sky-700' : 'bg-emerald-50 text-emerald-700'}`}>
+          <li key={t.title} className="flex gap-3 rounded-card border border-sage-tint bg-surface p-3">
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control ${i === 0 ? 'bg-info-bg text-info' : 'bg-sage-wash text-accent'}`}>
               {i === 0 ? <Droplets size={16} /> : <Sprout size={16} />}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-extrabold text-slate-900">{t.title}</span>
-              <span className="block mt-0.5 text-xs leading-relaxed text-slate-600">{t.text}</span>
+              <span className="block text-sm font-bold text-ink">{t.title}</span>
+              <span className="block mt-0.5 text-xs leading-relaxed text-ink-muted">{t.text}</span>
             </span>
           </li>
         ))}
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Contact />
-        <Link to="/my-bookings" className="inline-flex min-h-[40px] items-center gap-1 px-2 text-xs font-bold text-emerald-700 no-underline hover:underline">
-          See the project <ArrowRight size={13} />
+        <Link to="/my-bookings" className="inline-flex min-h-[40px] items-center gap-1 px-2 text-xs font-bold text-accent no-underline hover:underline">
+          See the project
         </Link>
       </div>
     </section>

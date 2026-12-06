@@ -15,13 +15,13 @@
 // from the house) and how tall the house is — the engine works out sun and shade spot by spot (sun_map.py).
 
 export const SURVEY_TOOLS = [
-  { kind: 'clear',  label: 'Keep clear',  sub: 'Path, driveway, patio: nothing planted', hint: 'Drag a box over a path, driveway, patio, septic tank or meter. Tap for a small 1 m spot.', color: '#64748b' },
-  { kind: 'keep',   label: 'Keep a tree', sub: 'A tree or plant that stays', hint: 'Tap the trunk of a tree or a plant that stays. Pick its size first.', color: '#16a34a' },
-  { kind: 'entry',  label: 'Gate / door', sub: 'Where people come in: a clear path', hint: 'Tap where people come into the garden: a gate, or the door from the house.', color: '#2563eb' },
-  { kind: 'screen', label: 'Hide this',   sub: 'A wall or view to hide behind plants', hint: 'Drag along a fence or wall you want hidden behind tall plants.', color: '#9333ea' },
-  { kind: 'view',   label: 'Keep a view', sub: 'Only low plants, e.g. at a window', hint: 'Drag a box where only low plants should grow, e.g. in front of a window.', color: '#0891b2' },
-  { kind: 'pool',   label: 'Pool',        sub: 'Your pool: we plant round it', hint: 'Set its size and tap its middle, or drag a box over the water (not the paving round it).', color: '#0ea5e9' },
-  { kind: 'pump',   label: 'Pool pump',   sub: 'We hide it and keep it reachable', hint: "Tap where your pool's pump and filter stand. We hide it behind shrubs and keep the side towards the pool open to service it.", color: '#475569' },
+  { kind: 'clear',  label: 'Keep clear',  sub: 'Path, driveway, patio: nothing planted', hint: 'Drag a box over a path, driveway, patio, septic tank or meter. Tap for a small 1 m spot.', color: '#5E554A' },
+  { kind: 'keep',   label: 'Keep a tree', sub: 'A tree or plant that stays', hint: 'Tap the trunk of a tree or a plant that stays. Pick its size first.', color: '#1F3D2C' },
+  { kind: 'entry',  label: 'Gate / door', sub: 'Where people come in: a clear path', hint: 'Tap where people come into the garden: a gate, or the door from the house.', color: '#2C5470' },
+  { kind: 'screen', label: 'Hide this',   sub: 'A wall or view to hide behind plants', hint: 'Drag along a fence or wall you want hidden behind tall plants.', color: '#6B3F6E' },
+  { kind: 'view',   label: 'Keep a view', sub: 'Only low plants, e.g. at a window', hint: 'Drag a box where only low plants should grow, e.g. in front of a window.', color: '#24606A' },
+  { kind: 'pool',   label: 'Pool',        sub: 'Your pool: we plant round it', hint: 'Set its size and tap its middle, or drag a box over the water (not the paving round it).', color: '#2B6A8C' },
+  { kind: 'pump',   label: 'Pool pump',   sub: 'We hide it and keep it reachable', hint: "Tap where your pool's pump and filter stand. We hide it behind shrubs and keep the side towards the pool open to service it.", color: '#3A332C' },
 ];
 export const toolOf = (kind) => SURVEY_TOOLS.find(t => t.kind === kind);
 

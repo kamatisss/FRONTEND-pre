@@ -23,7 +23,7 @@ export default function ModelPlaceholder({ category, label }) {
       )}
       {label && (
         <Html center position={[0, 1.4, 0]}>
-          <div className="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold whitespace-nowrap shadow-lg">
+          <div className="bg-danger text-white px-2 py-1 rounded text-xs font-bold whitespace-nowrap shadow-lg">
             {label}
           </div>
         </Html>

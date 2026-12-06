@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { Leaf, X, Smartphone } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import GardenDesigner from './GardenDesigner';
 import GuestAuthModal from './GuestAuthModal';
@@ -22,7 +22,7 @@ const GATES = {
   save: {
     title: 'Save your garden design',
     subtitle: 'A free account keeps your designs, lets you come back anytime, and lets you book our crew to build it.',
-    cta: 'Save My Design',
+    cta: 'Save my design',
     to: '/studio',
   },
   photo: {
@@ -34,7 +34,7 @@ const GATES = {
   checkout: {
     title: 'Order the plants in your design',
     subtitle: 'Create a free account to check out. Your design and plant list come with you.',
-    cta: 'Continue to Checkout',
+    cta: 'Continue to checkout',
     to: '/studio',
   },
   signin: {
@@ -70,46 +70,45 @@ export default function TryStudio() {
   };
 
   return (
-    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', fontFamily: "'Inter', system-ui, sans-serif", background: '#F9FAFB' }}>
-      <header style={{
-        height: 56, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-        padding: '0 16px', background: '#fff', borderBottom: '1px solid #E5E7EB', zIndex: 40,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#0f172a', fontWeight: 900, textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            <Leaf size={20} color="#10b981" /> Garden Studio
-          </Link>
-          <span style={{
-            fontSize: 11, fontWeight: 800, color: '#047857', background: '#ECFDF5', border: '1px solid #A7F3D0',
-            padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-          }}>
-            Free 3D Studio · no account needed
-          </span>
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--gs-sand)' }}>
+      <style>{`
+        /* The page frame uses the public-site look; the Studio tool inside keeps its own app styling */
+        .ts-bar { height: 56px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          padding: 0 clamp(12px, 3vw, 24px); background: var(--gs-sand); border-bottom: 1px solid var(--gs-line); z-index: 40;
+          font-family: var(--gs-font-body); color: var(--gs-ink); }
+        .ts-left { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
+        .ts-mark { font-family: var(--gs-font-display); font-size: 21px; font-weight: 420; letter-spacing: -0.01em; color: var(--gs-forest);
+          text-decoration: none; white-space: nowrap; font-variation-settings: 'opsz' 48, 'SOFT' 30; }
+        .ts-note { font-size: var(--gs-text-xs); color: var(--gs-ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ts-right { display: flex; align-items: center; gap: 4px; }
+        .ts-right .gs-btn { min-height: 40px; }
+        @media (max-width: 560px) { .ts-note { display: none; } }
+        .ts-tip { position: absolute; top: 64px; /* clears the Studio toolbar */ left: 12px; right: 12px; z-index: 35; display: flex; gap: 10px; align-items: flex-start;
+          background: var(--gs-forest-deep); color: var(--gs-sand); border-radius: var(--gs-radius-lg); padding: 12px 8px 12px 14px;
+          font-family: var(--gs-font-body); font-size: 14px; line-height: 1.5; box-shadow: 0 12px 32px rgba(22,48,31,0.28); }
+        .ts-tip p { margin: 0; flex: 1; }
+        .ts-tip b { font-weight: 600; }
+        .ts-tip button { flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; margin: -6px 0; border: none; border-radius: var(--gs-radius);
+          background: none; color: var(--gs-sage); cursor: pointer; }
+        @media (hover: hover) and (pointer: fine) { .ts-tip button:hover { color: var(--gs-sand); } }
+      `}</style>
+      <header className="ts-bar gs-site">
+        <div className="ts-left">
+          <Link to="/" className="ts-mark">Garden Studio</Link>
+          <span className="ts-note">Free to use, no account needed. Sign in only to save or to use your own yard photo.</span>
         </div>
-        <button onClick={() => openGate('signin')} style={{
-          padding: '8px 16px', borderRadius: 999, border: '1px solid #D1D5DB', background: '#fff',
-          fontSize: 13, fontWeight: 700, color: '#111827', cursor: 'pointer', whiteSpace: 'nowrap',
-        }}>
-          Sign in
-        </button>
+        <div className="ts-right">
+          <button type="button" className="gs-btn gs-btn-ghost gs-btn-sm" onClick={() => openGate('signin')}>Sign in</button>
+        </div>
       </header>
 
       <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
         <GardenDesigner guest onGate={openGate} />
 
         {mobileTip && (
-          <div style={{
-            position: 'absolute', top: 64, left: 12, right: 12, zIndex: 35, display: 'flex', gap: 8, alignItems: 'flex-start',
-            background: '#0f172a', color: '#fff', borderRadius: 12, padding: '10px 12px', fontSize: 12, lineHeight: 1.5,
-            boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
-          }}>
-            <Smartphone size={16} style={{ flexShrink: 0, marginTop: 1 }} />
-            <span style={{ flex: 1 }}>
-              Works best on a tablet or computer. On a phone: pick an item from the bottom bar, then tap the ground where you want it. Drag with one finger to look around.
-            </span>
-            <button onClick={() => setMobileTip(false)} aria-label="Dismiss tip" style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: 0 }}>
-              <X size={16} />
-            </button>
+          <div className="ts-tip gs-site gs-on-dark" role="note">
+            <p><b>Works best on a tablet or computer.</b> On a phone, pick an item from the bottom bar, then tap the ground where you want it. Drag with one finger to look around.</p>
+            <button type="button" onClick={() => setMobileTip(false)} aria-label="Dismiss tip"><X size={18} /></button>
           </div>
         )}
       </div>

@@ -16,19 +16,23 @@ const POLL_MS = 45000;
 
 // First match wins. The warning triangle is for problems only, never for good news such as
 // "our crew is on the way" (it used to be the fallback for every kind not listed here).
+// The icon says what kind of update it is; colour is kept for things that need attention
+// (a problem, low stock), so the list isn't a rainbow.
+const WARN = ['var(--color-warning)', 'var(--color-warning-bg)'];
+const PLAIN = ['var(--color-ink-2)', 'var(--color-sunken)'];
 const KIND_ICON = [
-  [/problem|late_payment/, AlertTriangle, '#b45309', '#fffbeb'],
-  [/^stock/, Package, '#b45309', '#fffbeb'],   // low on stock / sold out (amber, as Inventory's "Low" badge)
-  [/^rider|^delivery|order_on_the_way/, Truck, '#0891b2', '#ecfeff'],
-  [/^order/, ShoppingBag, '#2563eb', '#eff6ff'],
-  [/^job|^crew/, HardHat, '#ea580c', '#fff7ed'],
-  [/^booking/, CalendarCheck, '#059669', '#ecfdf5'],
-  [/payment|^cash/, Wallet, '#7c3aed', '#f5f3ff'],
-  [/^design/, Palette, '#0d9488', '#f0fdfa'],
-  [/review/, Star, '#ca8a04', '#fefce8'],
-  [/portfolio/, ImageIcon, '#db2777', '#fdf2f8'],
+  [/problem|late_payment/, AlertTriangle, ...WARN],
+  [/^stock/, Package, ...WARN],   // low on stock / sold out
+  [/^rider|^delivery|order_on_the_way/, Truck, ...PLAIN],
+  [/^order/, ShoppingBag, ...PLAIN],
+  [/^job|^crew/, HardHat, ...PLAIN],
+  [/^booking/, CalendarCheck, ...PLAIN],
+  [/payment|^cash/, Wallet, ...PLAIN],
+  [/^design/, Palette, ...PLAIN],
+  [/review/, Star, ...PLAIN],
+  [/portfolio/, ImageIcon, ...PLAIN],
 ];
-const iconFor = (kind) => KIND_ICON.find(([re]) => re.test(kind || '')) || [null, Info, '#64748b', '#f1f5f9'];
+const iconFor = (kind) => KIND_ICON.find(([re]) => re.test(kind || '')) || [null, Info, ...PLAIN];
 
 function ago(iso) {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -112,39 +116,46 @@ export default function NotificationBell() {
   return (
     <div ref={boxRef} className="nb">
       <style>{`
-        .nb { position: relative; }
-        .nb-btn { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid #e2e8f0; background: #f8fafc;
-          display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475569; transition: background .18s, border-color .18s; }
-        .nb-btn:hover, .nb-btn[aria-expanded="true"] { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+        .nb { position: relative; font-family: var(--font-ui); }
+        .nb-btn { position: relative; width: 40px; height: 40px; border-radius: var(--radius-control); border: 1px solid var(--color-line-2); background: var(--color-surface);
+          display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--color-ink-2);
+          transition: background-color var(--duration-ui) ease, border-color var(--duration-ui) ease; }
+        .nb-btn[aria-expanded="true"] { background: var(--color-sunken); border-color: var(--color-line-input); color: var(--color-ink); }
+        @media (hover: hover) and (pointer: fine) { .nb-btn:hover { background: var(--color-sunken); color: var(--color-ink); } }
+        .nb-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
         .nb-badge { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px;
-          background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-          border: 2px solid #fff; line-height: 1; }
+          background: var(--color-clay); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+          border: 2px solid var(--color-surface); line-height: 1; }
         .nb-panel { position: absolute; right: 0; top: calc(100% + 8px); width: 380px; max-height: min(560px, calc(100vh - 90px));
-          background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 18px 50px rgba(15,23,42,0.18);
-          display: flex; flex-direction: column; overflow: hidden; z-index: 120; animation: nb-in .16s ease-out; }
-        @keyframes nb-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-        .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 10px 16px; border-bottom: 1px solid #f1f5f9; }
-        .nb-head h3 { margin: 0; font-size: 15px; font-weight: 800; color: #0f172a; }
+          background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-panel); box-shadow: var(--shadow-float);
+          display: flex; flex-direction: column; overflow: hidden; z-index: 120; transform-origin: top right;
+          animation: nb-in var(--duration-ui) var(--ease-ui); }
+        @keyframes nb-in { from { opacity: 0; transform: scale(0.97) translateY(-4px); } }
+        .nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 10px 16px; border-bottom: 1px solid var(--color-line); }
+        .nb-head h3 { margin: 0; font-size: var(--text-body); font-weight: 600; color: var(--color-ink); }
         .nb-head-actions { display: flex; align-items: center; gap: 4px; }
-        .nb-link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 10px; border-radius: 8px; border: none;
-          background: none; color: #047857; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-        .nb-link-btn:hover { background: #ecfdf5; }
-        .nb-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: none; color: #64748b; cursor: pointer;
+        .nb-link-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-control); border: none;
+          background: none; color: var(--color-ink-2); font-size: var(--text-ui-sm); font-weight: 600; cursor: pointer; }
+        .nb-close { width: 36px; height: 36px; border-radius: var(--radius-control); border: none; background: none; color: var(--color-ink-muted); cursor: pointer;
           display: flex; align-items: center; justify-content: center; }
-        .nb-close:hover { background: #f1f5f9; }
+        @media (hover: hover) and (pointer: fine) {
+          .nb-link-btn:hover, .nb-close:hover { background: var(--color-sunken); color: var(--color-ink); }
+          .nb-item:hover { background: var(--color-sand); }
+          .nb-item.unread:hover { background: var(--color-sage-tint); }
+        }
+        .nb-link-btn:focus-visible, .nb-close:focus-visible, .nb-more:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
         .nb-list { overflow-y: auto; overscroll-behavior: contain; }
-        .nb-item { display: flex; gap: 12px; width: 100%; padding: 12px 16px; border: none; border-bottom: 1px solid #f8fafc; background: #fff;
+        .nb-item { display: flex; gap: 12px; width: 100%; padding: 12px 16px; border: none; border-bottom: 1px solid var(--color-line); background: var(--color-surface);
           text-align: left; cursor: pointer; font: inherit; }
-        .nb-item:hover { background: #f8fafc; }
-        .nb-item.unread { background: #f0fdf4; }
-        .nb-item.unread:hover { background: #e7f9ee; }
-        .nb-ico { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-        .nb-msg { margin: 0; font-size: 13px; line-height: 1.45; color: #334155; }
-        .nb-item.unread .nb-msg { color: #0f172a; font-weight: 600; }
-        .nb-time { margin: 3px 0 0; font-size: 11.5px; color: #94a3b8; font-weight: 600; }
-        .nb-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; flex-shrink: 0; margin-top: 6px; }
-        .nb-empty { padding: 36px 20px; text-align: center; color: #64748b; font-size: 13.5px; }
-        .nb-more { width: 100%; min-height: 44px; border: none; background: #f8fafc; color: #047857; font-weight: 700; font-size: 13px; cursor: pointer; }
+        .nb-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+        .nb-item.unread { background: var(--color-accent-subtle); }
+        .nb-ico { width: 34px; height: 34px; border-radius: var(--radius-control); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .nb-msg { margin: 0; font-size: var(--text-ui); line-height: 1.45; color: var(--color-ink-2); }
+        .nb-item.unread .nb-msg { color: var(--color-ink); font-weight: 600; }
+        .nb-time { margin: 3px 0 0; font-size: var(--text-caption); color: var(--color-ink-subtle); font-weight: 500; }
+        .nb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); flex-shrink: 0; margin-top: 6px; }
+        .nb-empty { padding: 36px 20px; text-align: center; color: var(--color-ink-muted); font-size: var(--text-ui); }
+        .nb-more { width: 100%; min-height: 44px; border: none; background: var(--color-sand); color: var(--color-ink); font-weight: 600; font-size: var(--text-ui); cursor: pointer; }
         @media (max-width: 640px) {
           /* Phones: a full-width panel under the navbar */
           .nb-panel { position: fixed; left: 8px; right: 8px; top: 64px; width: auto; max-height: calc(100vh - 80px); }

@@ -29,48 +29,43 @@ export default function ConfirmDialog({
 
   // confirmDisabled: the caller's own required fields (in children) aren't filled in yet
   const blocked = busy || confirmDisabled || (requireText && typed.trim() !== requireText);
-  const btn = tone === 'danger'
-    ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-300'
-    : 'bg-emerald-600 hover:bg-emerald-700 focus-visible:ring-emerald-300';
+  const btn = tone === 'danger' ? 'ui-btn-danger' : 'ui-btn-primary';
 
   return createPortal(
     <div className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="absolute inset-0 bg-slate-900/50" onClick={() => !busy && onCancel()} />
+      <div className="ui-overlay" onClick={() => !busy && onCancel()} />
       <div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
-        className="relative w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 outline-none max-h-[90vh] overflow-y-auto"
+        className="ui-modal sm:max-w-md p-5 sm:p-6"
         style={{ paddingBottom: 'calc(20px + env(safe-area-inset-bottom))' }}>
-        <h2 id={titleId} className="text-lg font-extrabold text-slate-900 m-0">{title}</h2>
-        <div className="mt-3 text-[14.5px] leading-relaxed text-slate-600">{children}</div>
+        <h2 id={titleId} className="ui-modal-title">{title}</h2>
+        <div className="mt-3 text-body leading-relaxed text-ink-muted">{children}</div>
 
         {reason && (
           <div className="mt-4">
-            <label htmlFor={reasonId} className="block text-[13px] font-bold text-slate-600 mb-1.5">{reason.label}</label>
+            <label htmlFor={reasonId} className="ui-label">{reason.label}</label>
             <input id={reasonId} type="text" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={200}
-              placeholder={reason.placeholder} disabled={busy}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+              placeholder={reason.placeholder} disabled={busy} className="ui-input" />
           </div>
         )}
 
         {requireText && (
           <div className="mt-4">
-            <label htmlFor={typeId} className="block text-[13px] font-bold text-slate-600 mb-1.5">
-              Type <b className="font-mono text-slate-900 select-all">{requireText}</b> to confirm
+            <label htmlFor={typeId} className="ui-label">
+              Type <b className="font-mono text-ink select-all">{requireText}</b> to confirm
             </label>
             <input id={typeId} type="text" value={typed} onChange={(e) => setTyped(e.target.value)} disabled={busy}
-              autoComplete="off" autoCapitalize="off" spellCheck={false}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base font-mono focus:outline-none focus:ring-2 focus:ring-emerald-400/40" />
+              autoComplete="off" autoCapitalize="off" spellCheck={false} className="ui-input font-mono" />
           </div>
         )}
 
         <div className="mt-5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-          <button type="button" onClick={onCancel} disabled={busy}
-            className="min-h-[44px] px-5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold text-sm cursor-pointer hover:bg-slate-50 disabled:opacity-50">
+          <button type="button" onClick={onCancel} disabled={busy} className="ui-btn ui-btn-secondary">
             {cancelLabel}
           </button>
           {/* No confirmLabel: an information-only dialog (e.g. "this can't be deleted, because…"), Close alone */}
           {confirmLabel && (
             <button type="button" disabled={blocked} onClick={() => onConfirm({ reason: why.trim() })}
-              className={`min-h-[44px] px-5 rounded-lg border-none text-white font-bold text-sm cursor-pointer inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-4 disabled:opacity-40 disabled:cursor-not-allowed ${btn}`}>
+              className={`ui-btn ${btn}`}>
               {busy && <Loader2 size={16} className="animate-spin" />}
               {confirmLabel}
             </button>

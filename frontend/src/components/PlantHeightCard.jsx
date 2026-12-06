@@ -23,8 +23,8 @@ const yearsAfter = (y) => (y === 2 ? 'about 2 years after planting' : `${y} ${y 
 // `shown` is THIS plant (each is drawn within ±8% of the catalog size, like real nursery stock); the row
 // below gives the catalog's typical heights, so it is labelled "Typical".
 // Colours for the dark tooltip and the light panel
-const DARK = { text: '#fff', sub: '#cbd5e1', faint: '#94a3b8', on: '#6ee7b7', warn: '#FCD34D', note: '#A5F3FC', rule: 'rgba(255,255,255,0.15)' };
-const LIGHT = { text: '#0F172A', sub: '#475569', faint: '#64748B', on: '#047857', warn: '#B45309', note: '#0E7490', rule: '#FDE68A' };
+const DARK = { text: '#fff', sub: '#D8CCB6', faint: '#6B6155', on: '#A8B5A0', warn: '#D9A54A', note: '#C3D5E0', rule: 'rgba(255,255,255,0.15)' };
+const LIGHT = { text: '#1E1A16', sub: '#5E554A', faint: '#5E554A', on: '#1F3D2C', warn: '#7A4E00', note: '#2C5470', rule: '#EBD3A0' };
 // A note: a sentence ("In 10 years its crown … overlap. Plan a yearly trim…" → its first sentence is the point),
 // or { point, advice } from the design engine (its short headline for this plant, then the reason)
 const splitNote = (n) => {
@@ -47,29 +47,29 @@ export default function PlantHeightCard({ name, shown, stage = 'established', he
     return (
       <div role="tooltip" style={{
         width: 'max-content', maxWidth: 220, padding: '4px 9px', borderRadius: 8,
-        background: 'rgba(15,23,42,0.82)', color: '#fff', fontFamily: "'Inter', system-ui, sans-serif",
+        background: 'rgba(30,26,22,0.82)', color: '#fff', fontFamily: 'var(--font-ui)',
         fontSize: 11.5, lineHeight: 1.35, boxShadow: '0 4px 12px rgba(0,0,0,0.22)', userSelect: 'none',
         pointerEvents: 'none', ...style,
       }}>
-        <div style={{ fontWeight: 800 }}>
-          {name}{shown > 0 && <> · <span style={{ color: '#6ee7b7' }}>{metres(shown)}</span></>}
+        <div style={{ fontWeight: 700 }}>
+          {name}{shown > 0 && <> · <span style={{ color: '#A8B5A0' }}>{metres(shown)}</span></>}
         </div>
         {notes.length > 0 && (
-          <div style={{ color: '#FCD34D', fontWeight: 700 }}>⚠ {notes.length} {notes.length === 1 ? 'warning' : 'warnings'} · click for details</div>
+          <div style={{ color: '#D9A54A', fontWeight: 700 }}>⚠ {notes.length} {notes.length === 1 ? 'warning' : 'warnings'} · click for details</div>
         )}
       </div>
     );
   }
   return (
     <div role={panel ? undefined : 'tooltip'} style={panel ? {
-      color: c.text, fontFamily: "'Inter', system-ui, sans-serif", fontSize: 13, lineHeight: 1.5, minWidth: 0, ...style,
+      color: c.text, fontFamily: 'var(--font-ui)', fontSize: 13, lineHeight: 1.5, minWidth: 0, ...style,
     } : {
       width: 'max-content', maxWidth: 270, padding: '7px 10px', borderRadius: 10,
-      background: 'rgba(15,23,42,0.88)', color: c.text, fontFamily: "'Inter', system-ui, sans-serif",
+      background: 'rgba(30,26,22,0.88)', color: c.text, fontFamily: 'var(--font-ui)',
       fontSize: 11.5, lineHeight: 1.4, boxShadow: '0 6px 18px rgba(0,0,0,0.25)', userSelect: 'none',
       pointerEvents: 'none', ...style,
     }}>
-      <div style={{ fontWeight: 800, fontSize: panel ? 15 : 12.5 }}>
+      <div style={{ fontWeight: 700, fontSize: panel ? 15 : 12.5 }}>
         {name}{shown > 0 && <> · <span style={{ color: c.on }}>{metres(shown)}</span></>}
       </div>
       {shown > 0 && (
@@ -106,7 +106,7 @@ export default function PlantHeightCard({ name, shown, stage = 'established', he
       {panel ? notes.map((n, i) => {
         const [point, advice] = splitNote(n);
         return (
-          <div key={i} role="note" style={{ marginTop: 8, padding: '8px 10px', borderRadius: 10, background: '#FFFBEB', border: `1px solid ${c.rule}` }}>
+          <div key={i} role="note" style={{ marginTop: 8, padding: '8px 10px', borderRadius: 10, background: '#F7ECD2', border: `1px solid ${c.rule}` }}>
             <div style={{ color: c.warn, fontWeight: 700 }}>⚠ {point}</div>
             {advice && <div style={{ marginTop: 2, color: c.sub, fontSize: 12.5 }}>{advice}</div>}
           </div>

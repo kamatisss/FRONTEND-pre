@@ -23,9 +23,9 @@ export default function SunControl({ value, onChange, facingKnown = false, touch
       <button type="button" onClick={toggle} aria-expanded={open} aria-controls={`${id}-panel`}
         title="See where the sun is and where the shade falls, at any time of day"
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: touch ? 44 : 34, padding: '0 12px',
-          borderRadius: 999, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, fontFamily: 'inherit',
-          border: `1.5px solid ${on ? '#F59E0B' : 'rgba(255,255,255,0.9)'}`,
-          background: on ? '#FFFBEB' : 'rgba(255,255,255,0.92)', color: on ? '#92400E' : '#334155',
+          borderRadius: 999, cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'inherit',
+          border: `1.5px solid ${on ? '#B7791F' : 'rgba(255,255,255,0.9)'}`,
+          background: on ? '#F7ECD2' : 'rgba(255,255,255,0.92)', color: on ? '#5E3C00' : '#3A332C',
           boxShadow: '0 1px 4px rgba(0,0,0,0.18)' }}>
         <Sun size={14} aria-hidden="true" /> {on ? clockLabel(sun.hour) : (phone ? 'Sun' : 'Sun & shade')}
       </button>
@@ -33,21 +33,21 @@ export default function SunControl({ value, onChange, facingKnown = false, touch
         <div id={`${id}-panel`} role="group" aria-label="Sun and shade"
           style={{ position: 'absolute', ...(up ? { bottom: 'calc(100% + 6px)' } : { top: 'calc(100% + 6px)' }), right: 0, zIndex: 6,
             width: phone ? 'min(270px, calc(100vw - 48px))' : 280, padding: '10px 12px 12px', borderRadius: 14,
-            background: 'rgba(255,255,255,0.97)', border: '1px solid #FDE68A', boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
-            fontFamily: "'Inter', system-ui, sans-serif", textAlign: 'left' }}>
+            background: 'rgba(255,255,255,0.97)', border: '1px solid #EBD3A0', boxShadow: '0 6px 18px rgba(0,0,0,0.18)',
+            fontFamily: 'var(--font-ui)', textAlign: 'left' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-            <label htmlFor={`${id}-hour`} style={{ fontSize: 12.5, fontWeight: 800, color: '#78350F' }}>
+            <label htmlFor={`${id}-hour`} style={{ fontSize: 12.5, fontWeight: 700, color: '#5E3C00' }}>
               Sun at {clockLabel(sun.hour)}
             </label>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close sun settings"
-              style={{ display: 'inline-flex', padding: 4, border: 'none', background: 'transparent', cursor: 'pointer', color: '#64748B' }}>
+              style={{ display: 'inline-flex', padding: 4, border: 'none', background: 'transparent', cursor: 'pointer', color: '#5E554A' }}>
               <X size={16} aria-hidden="true" />
             </button>
           </div>
           <input id={`${id}-hour`} type="range" min={SUN_HOURS[0]} max={SUN_HOURS[1]} step={0.5} value={sun.hour}
             onChange={(e) => set({ hour: Number(e.target.value) })} aria-valuetext={clockLabel(sun.hour)}
-            style={{ display: 'block', width: '100%', margin: '6px 0 2px', accentColor: '#F59E0B', cursor: 'pointer' }} />
-          <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#64748B', fontWeight: 600 }}>
+            style={{ display: 'block', width: '100%', margin: '6px 0 2px', accentColor: '#B7791F', cursor: 'pointer' }} />
+          <div aria-hidden="true" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#5E554A', fontWeight: 600 }}>
             <span>6 am</span><span>Noon</span><span>6 pm</span>
           </div>
           <div role="radiogroup" aria-label="Time of year" style={{ display: 'flex', gap: 4, marginTop: 10 }}>
@@ -57,21 +57,21 @@ export default function SunControl({ value, onChange, facingKnown = false, touch
                 <button key={s.key} type="button" role="radio" aria-checked={picked} aria-label={s.label}
                   onClick={() => set({ season: s.key })}
                   style={{ flex: 1, minHeight: touch ? 40 : 30, borderRadius: 999, cursor: 'pointer', fontFamily: 'inherit',
-                    fontSize: 11.5, fontWeight: 800, border: `1px solid ${picked ? '#F59E0B' : '#E2E8F0'}`,
-                    background: picked ? '#F59E0B' : '#fff', color: picked ? '#fff' : '#334155' }}>
+                    fontSize: 11.5, fontWeight: 700, border: `1px solid ${picked ? '#7A4E00' : '#D8CCB6'}`,
+                    background: picked ? '#7A4E00' : '#FBF8F2', color: picked ? '#fff' : '#3A332C' }}>
                   {s.short}
                 </button>
               );
             })}
           </div>
-          <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.45, color: '#475569' }}>
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.45, color: '#5E554A' }}>
             {facingKnown
               ? 'The real sun over your yard, from the direction you marked. Move the years slider to see how the shade grows.'
               : 'Direction not marked yet, so the back of your yard is taken to face north. Mark which way it faces in "Mark your yard" for the real shadows.'}
           </p>
           <button type="button" onClick={() => { onChange(null); setOpen(false); }}
             style={{ marginTop: 8, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit',
-              fontSize: 12, fontWeight: 700, color: '#92400E', textDecoration: 'underline' }}>
+              fontSize: 12, fontWeight: 700, color: '#5E3C00', textDecoration: 'underline' }}>
             Back to the usual daylight
           </button>
         </div>

@@ -13,14 +13,14 @@ export const PRIVACY_UPDATED = 'November 10, 2026';
 
 const Section = ({ title, children }) => (
   <section className="mt-9">
-    <h2 className="m-0 text-xl font-extrabold text-slate-900 tracking-tight">{title}</h2>
-    <div className="mt-3 text-[15px] leading-relaxed text-slate-700 flex flex-col gap-3">{children}</div>
+    <h2 className="m-0 text-xl font-bold text-ink tracking-tight">{title}</h2>
+    <div className="mt-3 text-[15px] leading-relaxed text-ink-2 flex flex-col gap-3">{children}</div>
   </section>
 );
 
 const List = ({ items }) => (
   <ul className="m-0 pl-5 flex flex-col gap-1.5">
-    {items.map(([label, text]) => <li key={label}><b className="text-slate-900">{label}</b> {text}</li>)}
+    {items.map(([label, text]) => <li key={label}><b className="text-ink">{label}</b> {text}</li>)}
   </ul>
 );
 
@@ -29,14 +29,14 @@ export default function PrivacyPolicy() {
   const contact = [email && `email ${email}`, phone && `call ${phone}`].filter(Boolean).join(' or ');
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="min-h-screen flex flex-col bg-canvas" style={{ fontFamily: 'var(--font-ui)' }}>
       <SiteHeader />
       <main className="flex-1 px-4 py-12 sm:py-16">
-        <article className="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 sm:p-10">
-          <span className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><ShieldCheck size={24} /></span>
-          <h1 className="m-0 mt-5 text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Privacy Notice</h1>
-          <p className="m-0 mt-2 text-sm text-slate-500">Last updated {PRIVACY_UPDATED}</p>
-          <p className="m-0 mt-5 text-[15px] leading-relaxed text-slate-700">
+        <article className="max-w-3xl mx-auto bg-surface border border-line rounded-card p-6 sm:p-10">
+          <span className="w-12 h-12 rounded-card bg-sage-wash text-accent flex items-center justify-center"><ShieldCheck size={24} /></span>
+          <h1 className="ui-page-title m-0 mt-5" style={{ fontSize: 'clamp(32px, 5vw, 46px)' }}>Privacy notice</h1>
+          <p className="m-0 mt-2 text-sm text-ink-muted">Last updated {PRIVACY_UPDATED}</p>
+          <p className="m-0 mt-5 text-[15px] leading-relaxed text-ink-2">
             {name} designs and builds gardens. To do that we need some information about you and your property.
             This notice explains, in plain words, what we collect, why, who else sees it, how long we keep it and
             what your rights are under the Data Privacy Act of 2012 (Republic Act No. 10173).
@@ -75,7 +75,7 @@ export default function PrivacyPolicy() {
           </Section>
 
           <Section title="What is ever shown publicly">
-            <p className="m-0">A finished garden appears in our <Link to="/projects" className="text-emerald-700 font-semibold">project gallery</Link> only
+            <p className="m-0">A finished garden appears in our <Link to="/projects" className="text-accent font-semibold">project gallery</Link> only
               if you give separate permission for that project, and only in the way you choose (for example, first name and last initial, or anonymous,
               with or without the house). You can withdraw that permission at any time from your account.</p>
           </Section>
@@ -100,7 +100,7 @@ export default function PrivacyPolicy() {
               for damage caused by its misuse. You can do most of this yourself under <b>My account</b>: correct your details
               (Profile), get a copy of everything we hold about you (Privacy → Download your data), and close your account
               (Privacy → Close your account). If you believe we have mishandled your information, you can complain to the
-              National Privacy Commission (<a href="https://privacy.gov.ph" target="_blank" rel="noopener noreferrer" className="text-emerald-700 font-semibold">privacy.gov.ph</a>).</p>
+              National Privacy Commission (<a href="https://privacy.gov.ph" target="_blank" rel="noopener noreferrer" className="text-accent font-semibold">privacy.gov.ph</a>).</p>
           </Section>
 
           <Section title="Contact us">

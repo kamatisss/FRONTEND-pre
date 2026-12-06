@@ -8,6 +8,8 @@ import SwipeCarousel from './ui/SwipeCarousel';
 import { useIsPhone } from './ui/useMediaQuery';
 import { API_BASE_URL as API_ROOT } from '../config';
 
+import { ask, notify } from './ui/dialogs';
+import { useToast } from './ui/Toast';
 // Each tab covers every status in that stage ("Out for Delivery" used to show only under All)
 const TAB_STATUSES = {
     Pending: ['Pending', 'Paid'],
@@ -15,7 +17,6 @@ const TAB_STATUSES = {
     Delivered: ['Delivered'],
 };
 const ACTIVE_ORDER_STATUSES = ['Pending', 'Paid', 'Shipped', 'Out for Delivery'];
-let toastSeq = 0;
 
 const UserOrders = () => {
     const { authTokens, user } = useAuth();
@@ -23,7 +24,7 @@ const UserOrders = () => {
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [toasts, setToasts] = useState([]);
+    const toast = useToast();
     const [activeTab, setActiveTab] = useState('All');
     const [ratingTarget, setRatingTarget] = useState(null); // { orderItemId, name } or null
     const [payingId, setPayingId] = useState(null);
@@ -60,16 +61,12 @@ const UserOrders = () => {
         return (TAB_STATUSES[activeTab] || [activeTab]).includes(order.status);
     });
 
-    const showToast = (message, type = 'info') => {
-        const id = ++toastSeq;
-        setToasts(prev => prev.some(t => t.message === message) ? prev : [...prev, { id, message, type }]);
-        setTimeout(() => {
-            setToasts(prev => prev.filter(t => t.id !== id));
-        }, 8000);
-    };
+    // The app-wide toast (top of the screen on phones, so it never covers the order it's about).
+    // The message is the id, so the same message twice doesn't stack.
+    const showToast = (message, type = 'info') => toast({ id: message, message, type, duration: 8000 });
 
     const handleCancelOrder = async (orderId) => {
-        if (window.confirm("Are you sure you want to cancel this order?")) {
+        if (await ask({ title: 'Cancel this order?', confirmLabel: 'Cancel order', cancelLabel: 'Keep order' })) {
             try {
                 const res = await fetch(`${API_ROOT}/orders/${orderId}/`, {
                     method: 'DELETE',
@@ -78,10 +75,10 @@ const UserOrders = () => {
                 if (res.ok) {
                     // The order is kept as Cancelled (no longer deleted), so it stays in the history
                     setOrders(prevOrders => prevOrders.map(order => (order.id === orderId ? { ...order, status: 'Cancelled' } : order)));
-                    showToast("Order cancelled successfully.", "info");
+                    showToast("Order cancelled.", "success");
                 } else {
                     const data = await res.json().catch(() => ({}));
-                    alert(data.error || "Failed to cancel order.");
+                    notify(data.error || "Could not cancel the order. Try again.");
                 }
             } catch (err) {
                 console.error("Error cancelling order:", err);
@@ -113,9 +110,9 @@ const UserOrders = () => {
                 );
                 // One notice, however many orders are waiting (a stack of them covers the screen on phones)
                 if (ordersAwaitingReview.length === 1) {
-                    showToast(`🌿 Order #${String(ordersAwaitingReview[0].id).padStart(5, '0')} has been delivered! Rate your products below to share your feedback.`, 'success');
+                    toast({ id: 'delivered', message: `Order #${String(ordersAwaitingReview[0].id).padStart(5, '0')} was delivered. Rate your items below.`, duration: 8000 });
                 } else if (ordersAwaitingReview.length > 1) {
-                    showToast(`🌿 ${ordersAwaitingReview.length} of your orders have been delivered! Rate your products below to share your feedback.`, 'success');
+                    toast({ id: 'delivered', message: `${ordersAwaitingReview.length} orders were delivered. Rate your items below.`, duration: 8000 });
                 }
             } catch (err) {
                 console.error("Error fetching orders:", err);
@@ -128,14 +125,13 @@ const UserOrders = () => {
         if (authTokens) {
             fetchOrders();
         }
-    }, [authTokens, user]);
+    }, [authTokens, user, toast]);
 
     /* ── Shared Style Tokens ── */
     const label = {
         fontSize: '11px',
         fontWeight: 700,
-        color: '#64748B',
-        textTransform: 'uppercase',
+        color: '#5E554A',
         letterSpacing: '0.06em',
         marginBottom: '4px',
     };
@@ -148,33 +144,32 @@ const UserOrders = () => {
             fontSize: '12px',
             fontWeight: 700,
             letterSpacing: '0.03em',
-            textTransform: 'uppercase',
             border: '1.5px solid transparent'
         };
         switch (status) {
             case 'Pending':
-                return { ...base, background: '#FFFBEB', color: '#D97706', borderColor: '#FDE68A' };
+                return { ...base, background: '#F7ECD2', color: '#7A4E00', borderColor: '#EBD3A0' };
             case 'Paid':
-                return { ...base, background: '#ECFDF5', color: '#059669', borderColor: '#A7F3D0' };
+                return { ...base, background: '#ECEEE4', color: '#1F3D2C', borderColor: '#C9D0BE' };
             case 'Shipped':
-                return { ...base, background: '#EFF6FF', color: '#2563EB', borderColor: '#BFDBFE' };
+                return { ...base, background: '#E2EBF0', color: '#2C5470', borderColor: '#C3D5E0' };
             case 'Out for Delivery':
-                return { ...base, background: '#FFFBEB', color: '#D97706', borderColor: '#FDE68A' };
+                return { ...base, background: '#F7ECD2', color: '#7A4E00', borderColor: '#EBD3A0' };
             case 'Delivered':
-                return { ...base, background: '#ECFDF5', color: '#059669', borderColor: '#A7F3D0' };
+                return { ...base, background: '#ECEEE4', color: '#1F3D2C', borderColor: '#C9D0BE' };
             case 'Cancelled':
-                return { ...base, background: '#FEF2F2', color: '#DC2626', borderColor: '#FCA5A5' };
+                return { ...base, background: '#F8E6DF', color: '#9C3424', borderColor: '#C0442E' };
             default:
-                return { ...base, background: '#F9FAFB', color: '#6B7280', borderColor: '#E5E7EB' };
+                return { ...base, background: '#F5EFE3', color: '#5E554A', borderColor: '#E3D9C6' };
         }
     };
 
     const s = {
         page: {
             minHeight: 'calc(100vh - 64px)',
-            background: 'linear-gradient(160deg, #F8FAFC 0%, #ECFDF5 60%, #F1F5F9 100%)',
+            background: 'linear-gradient(160deg, #F5EFE3 0%, #ECEEE4 60%, #EFE8DA 100%)',
             padding: 'clamp(1rem, 4vw, 2.5rem) clamp(0.25rem, 2vw, 1.5rem)',
-            fontFamily: "'Inter', system-ui, sans-serif",
+            fontFamily: 'var(--font-ui)',
         },
         card: {
             width: '100%',
@@ -182,8 +177,8 @@ const UserOrders = () => {
             margin: '0 auto',
             background: '#FFFFFF',
             borderRadius: '20px',
-            border: '1.5px solid #E2E8F0',
-            boxShadow: '0 8px 30px rgba(15,23,42, 0.05)',
+            border: '1.5px solid #E3D9C6',
+            boxShadow: '0 8px 30px rgba(30,26,22, 0.05)',
             overflow: 'hidden',
             padding: 'clamp(1.25rem, 4vw, 2.5rem)',
         },
@@ -193,27 +188,27 @@ const UserOrders = () => {
             gap: '14px',
             marginBottom: '2rem',
             paddingBottom: '1.25rem',
-            borderBottom: '1.5px solid #E2E8F0',
+            borderBottom: '1.5px solid #E3D9C6',
         },
         title: {
-            fontFamily: "'Inter', system-ui, sans-serif",
+            fontFamily: 'var(--font-ui)',
             fontSize: 'clamp(1.5rem, 5vw, 2rem)',
-            fontWeight: 800,
-            color: '#0F172A',
+            fontWeight: 700,
+            color: '#1E1A16',
             letterSpacing: '-0.01em',
             margin: 0,
         },
         empty: {
             padding: '4rem 1rem',
             textAlign: 'center',
-            color: '#94A3B8',
+            color: '#6B6155',
             fontSize: '1rem',
             fontWeight: 500,
         },
         loading: {
             padding: '4rem 1rem',
             textAlign: 'center',
-            color: '#94A3B8',
+            color: '#6B6155',
             fontSize: '1rem',
             fontWeight: 500,
         },
@@ -226,10 +221,10 @@ const UserOrders = () => {
                     <div style={s.loading}>
                         <div style={{
                             width: 40, height: 40, borderRadius: '50%',
-                            border: '4px solid #E2E8F0', borderTopColor: '#059669',
+                            border: '4px solid #E3D9C6', borderTopColor: '#1F3D2C',
                             animation: 'spin 0.8s linear infinite', margin: '0 auto 16px',
                         }} />
-                        <p style={{ color: '#64748B', fontWeight: 500, margin: 0 }}>Loading your orders...</p>
+                        <p style={{ color: '#5E554A', fontWeight: 500, margin: 0 }}>Loading your orders...</p>
                     </div>
                 </div>
                 <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
@@ -241,7 +236,7 @@ const UserOrders = () => {
         return (
             <div style={s.page}>
                 <div style={s.card}>
-                    <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', color: '#991B1B', padding: '20px 28px', borderRadius: 12, textAlign: 'center' }}>
+                    <div style={{ background: '#F8E6DF', border: '1px solid #EBC9BC', color: '#7E2A1D', padding: '20px 28px', borderRadius: 12, textAlign: 'center' }}>
                         <p style={{ fontWeight: 700, marginBottom: 6, fontSize: '1rem' }}>Oops!</p>
                         <p style={{ fontSize: '0.88rem', margin: 0 }}>{error}</p>
                     </div>
@@ -255,27 +250,26 @@ const UserOrders = () => {
             <div style={s.page}>
                 <div style={s.card}>
                     <div style={s.header}>
-                        <Package size={28} style={{ color: '#059669' }} />
-                        <h2 style={s.title}>Order History</h2>
+                        <h1 className="ui-page-title">Order history</h1>
                     </div>
                     <div style={{ textAlign: 'center', padding: '24px 0' }}>
-                        <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#F1F5F9', display: 'flex', alignItems: 'center', justifycontent: 'center', margin: '0 auto 20px' }}>
-                            <Package size={32} color="#94A3B8" />
+                        <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#EFE8DA', display: 'flex', alignItems: 'center', justifycontent: 'center', margin: '0 auto 20px' }}>
+                            <Package size={32} color="#6B6155" />
                         </div>
-                        <h3 style={{ fontFamily: "'Inter', system-ui, sans-serif", fontSize: '1.5rem', fontWeight: 800, color: '#0F172A', marginBottom: 8 }}>No orders yet</h3>
-                        <p style={{ color: '#64748B', fontSize: '0.95rem', marginBottom: 28, lineHeight: 1.6, maxWidth: 420, margin: '0 auto 28px' }}>
+                        <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: '1.5rem', fontWeight: 700, color: '#1E1A16', marginBottom: 8 }}>No orders yet</h3>
+                        <p style={{ color: '#5E554A', fontSize: '0.95rem', marginBottom: 28, lineHeight: 1.6, maxWidth: 420, margin: '0 auto 28px' }}>
                             You haven't placed any orders yet. Head over to the Shop to browse plants, furniture, and hardscape items.
                         </p>
                         <button
                             onClick={() => navigate('/shop')}
                             style={{
-                                padding: '12px 24px', background: 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)', color: '#fff',
+                                padding: '12px 24px', background: 'linear-gradient(135deg, #1E1A16 0%, #1E1A16 100%)', color: '#fff',
                                 border: 'none', borderRadius: 10, fontSize: '0.9rem', fontWeight: 700,
-                                cursor: 'pointer', boxShadow: '0 4px 12px rgba(15,23,42,0.25)',
+                                cursor: 'pointer', boxShadow: '0 4px 12px rgba(30,26,22,0.25)',
                                 transition: 'all 0.2s',
                             }}
-                            onMouseEnter={e => e.currentTarget.style.background = '#0F172A'}
-                            onMouseLeave={e => e.currentTarget.style.background = 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)'}
+                            onMouseEnter={e => e.currentTarget.style.background = '#1E1A16'}
+                            onMouseLeave={e => e.currentTarget.style.background = 'linear-gradient(135deg, #1E1A16 0%, #1E1A16 100%)'}
                         >
                             Go to Shop
                         </button>
@@ -289,43 +283,43 @@ const UserOrders = () => {
     const renderOrder = (order) => (
             <div key={order.id} style={{
                 background: '#ffffff', borderRadius: 16,
-                boxShadow: '0 4px 12px rgba(15,23,42, 0.03)',
-                border: '1.5px solid #E2E8F0',
+                boxShadow: '0 4px 12px rgba(30,26,22, 0.03)',
+                border: '1.5px solid #E3D9C6',
                 padding: isPhone ? '16px' : '24px',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
             onMouseEnter={e => {
                 e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.borderColor = '#6EE7B7';
-                e.currentTarget.style.boxShadow = '0 8px 24px rgba(15,23,42, 0.08)';
+                e.currentTarget.style.borderColor = '#A8B5A0';
+                e.currentTarget.style.boxShadow = '0 8px 24px rgba(30,26,22, 0.08)';
             }}
             onMouseLeave={e => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = '#E2E8F0';
-                e.currentTarget.style.boxShadow = '0 4px 12px rgba(15,23,42, 0.03)';
+                e.currentTarget.style.borderColor = '#E3D9C6';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(30,26,22, 0.03)';
             }}
             >
                 {/* Card Header Info */}
                 <div style={{
                     display: 'flex', flexWrap: 'wrap', gap: isPhone ? '14px 20px' : '24px', alignItems: 'flex-start',
-                    borderBottom: '1.5px solid #E2E8F0', marginBottom: isPhone ? '14px' : '20px', paddingBottom: isPhone ? '12px' : '16px'
+                    borderBottom: '1.5px solid #E3D9C6', marginBottom: isPhone ? '14px' : '20px', paddingBottom: isPhone ? '12px' : '16px'
                 }}>
                     <div>
                         <p style={label}>Order Number</p>
-                        <p style={{ fontSize: '14px', fontWeight: 800, color: '#0F172A', margin: 0 }}>
+                        <p style={{ fontSize: '14px', fontWeight: 700, color: '#1E1A16', margin: 0 }}>
                             #{String(order.id).padStart(5, '0')}
                         </p>
                     </div>
                     <div>
                         <p style={label}>Date Placed</p>
-                        <p style={{ fontSize: '14px', fontWeight: 600, color: '#1E293B', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <Calendar size={14} color="#94A3B8" />
+                        <p style={{ fontSize: '14px', fontWeight: 600, color: '#1E1A16', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <Calendar size={14} color="#6B6155" />
                             {new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </p>
                     </div>
                     <div>
                         <p style={label}>Total Amount</p>
-                        <p style={{ fontSize: '1.1rem', fontWeight: 800, color: '#059669', margin: 0 }}>
+                        <p style={{ fontSize: '1.1rem', fontWeight: 700, color: '#1F3D2C', margin: 0 }}>
                             ₱{Number(order.total_price).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </p>
                     </div>
@@ -335,7 +329,7 @@ const UserOrders = () => {
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: isPhone ? '12px' : '24px', marginBottom: isPhone ? '14px' : '20px' }}>
                     <div style={{ flex: 1, minWidth: 'min(200px, 100%)' }}>
                         <p style={label}>Delivery Address</p>
-                        <p style={{ fontSize: '13px', color: '#4B5563', lineHeight: 1.6, margin: 0 }}>
+                        <p style={{ fontSize: '13px', color: '#5E554A', lineHeight: 1.6, margin: 0 }}>
                             {order.customer_address}
                         </p>
                     </div>
@@ -347,7 +341,7 @@ const UserOrders = () => {
                                     disabled={payingId === order.id}
                                     style={{
                                         fontSize: '0.75rem', fontWeight: 700, color: '#fff',
-                                        background: '#059669', border: 'none', borderRadius: 999,
+                                        background: '#1F3D2C', border: 'none', borderRadius: 999,
                                         padding: '5px 14px', cursor: 'pointer', opacity: payingId === order.id ? 0.6 : 1,
                                     }}
                                 >
@@ -358,7 +352,7 @@ const UserOrders = () => {
                                 <button 
                                     onClick={() => handleCancelOrder(order.id)}
                                     style={{
-                                        fontSize: '0.75rem', fontWeight: 700, color: '#EF4444',
+                                        fontSize: '0.75rem', fontWeight: 700, color: '#9C3424',
                                         cursor: 'pointer', background: 'none', border: 'none', padding: 0,
                                         transition: 'all 0.2s', textDecoration: 'none'
                                     }}
@@ -370,19 +364,19 @@ const UserOrders = () => {
                             )}
                             <span style={getStatusBadge(order.status)}>{order.status}</span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '12px', fontWeight: 600, color: '#059669' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '12px', fontWeight: 600, color: '#1F3D2C' }}>
                             {order.payment_method === 'cod' ? (
-                                <><Truck size={14} color="#D97706" /> Cash on Delivery</>
+                                <><Truck size={14} color="#7A4E00" /> Cash on Delivery</>
                             ) : (
-                                <><CreditCard size={14} color="#059669" /> QR Ph / GCash / Maya / Card</>
+                                <><CreditCard size={14} color="#1F3D2C" /> QR Ph / GCash / Maya / Card</>
                             )}
                             <span style={{
                                 marginLeft: 4, padding: '1px 8px', borderRadius: 999, fontSize: '11px', fontWeight: 700,
                                 ...(order.payment_status === 'Paid'
-                                    ? { background: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0' }
+                                    ? { background: '#ECEEE4', color: '#1F3D2C', border: '1px solid #C9D0BE' }
                                     : order.payment_status === 'Pending'
-                                        ? { background: '#FFFBEB', color: '#B45309', border: '1px solid #FDE68A' }
-                                        : { background: '#F1F5F9', color: '#64748B', border: '1px solid #E2E8F0' }),
+                                        ? { background: '#F7ECD2', color: '#7A4E00', border: '1px solid #EBD3A0' }
+                                        : { background: '#EFE8DA', color: '#5E554A', border: '1px solid #E3D9C6' }),
                             }}>
                                 {order.payment_status === 'Pending' ? 'Unpaid' : order.payment_status}
                             </span>
@@ -391,26 +385,26 @@ const UserOrders = () => {
                 </div>
 
                 {/* Items List */}
-                <div style={{ borderTop: '1.5px solid #E2E8F0', paddingTop: '16px' }}>
+                <div style={{ borderTop: '1.5px solid #E3D9C6', paddingTop: '16px' }}>
                     <p style={{ ...label, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <Box size={13} color="#94A3B8" /> Order Items
+                        <Box size={13} color="#6B6155" /> Order Items
                     </p>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                         {order.items && order.items.length > 0 ? (
                             order.items.map((item, idx) => (
                                 <div key={idx} style={{
                                     display: 'flex', alignItems: 'center', gap: 8,
-                                    background: '#F1F5F9', padding: '6px 14px', borderRadius: 8,
-                                    border: '1.5px solid #E2E8F0',
+                                    background: '#EFE8DA', padding: '6px 14px', borderRadius: 8,
+                                    border: '1.5px solid #E3D9C6',
                                 }}>
                                     <span style={{
-                                        fontSize: '11px', fontWeight: 800, color: '#059669',
+                                        fontSize: '11px', fontWeight: 700, color: '#1F3D2C',
                                         background: '#fff', padding: '2px 7px', borderRadius: 5,
-                                        border: '1.5px solid #E2E8F0',
+                                        border: '1.5px solid #E3D9C6',
                                     }}>
                                         {item.quantity}x
                                     </span>
-                                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#0F172A' }}>
+                                    <span style={{ fontSize: '13px', fontWeight: 600, color: '#1E1A16' }}>
                                         {item.item_name}
                                     </span>
                                     {order.status === 'Delivered' && (item.review ? (
@@ -418,12 +412,12 @@ const UserOrders = () => {
                                             title={item.review.comment || 'Your rating'}
                                             style={{
                                                 display: 'inline-flex', alignItems: 'center', gap: 3,
-                                                fontSize: '11px', fontWeight: 800, color: '#059669',
-                                                background: '#ECFDF5', padding: '2px 8px', borderRadius: 999,
-                                                border: '1px solid #A7F3D0',
+                                                fontSize: '11px', fontWeight: 700, color: '#1F3D2C',
+                                                background: '#ECEEE4', padding: '2px 8px', borderRadius: 999,
+                                                border: '1px solid #C9D0BE',
                                             }}
                                         >
-                                            <Star size={10} fill="#059669" color="#059669" /> {item.review.rating}
+                                            <Star size={10} fill="#1F3D2C" color="#1F3D2C" /> {item.review.rating}
                                         </span>
                                     ) : item.item && (
                                         <button
@@ -431,11 +425,11 @@ const UserOrders = () => {
                                             style={{
                                                 display: 'inline-flex', alignItems: 'center', gap: 4,
                                                 fontSize: '11px', fontWeight: 700, color: '#fff',
-                                                background: '#059669', border: 'none', padding: '3px 10px',
+                                                background: '#1F3D2C', border: 'none', padding: '3px 10px',
                                                 borderRadius: 999, cursor: 'pointer', transition: 'background .15s',
                                             }}
-                                            onMouseEnter={e => e.currentTarget.style.background = '#1E293B'}
-                                            onMouseLeave={e => e.currentTarget.style.background = '#059669'}
+                                            onMouseEnter={e => e.currentTarget.style.background = '#1E1A16'}
+                                            onMouseLeave={e => e.currentTarget.style.background = '#1F3D2C'}
                                         >
                                             <Star size={10} fill="white" color="white" /> Rate
                                         </button>
@@ -443,7 +437,7 @@ const UserOrders = () => {
                                 </div>
                             ))
                         ) : (
-                            <span style={{ fontSize: '13px', color: '#94A3B8', fontStyle: 'italic' }}>No items listed.</span>
+                            <span style={{ fontSize: '13px', color: '#6B6155', fontStyle: 'italic' }}>No items listed.</span>
                         )}
                     </div>
                 </div>
@@ -455,33 +449,26 @@ const UserOrders = () => {
     const activeOrders = filteredOrders.filter(o => ACTIVE_ORDER_STATUSES.includes(o.status));
     const pastOrders = filteredOrders.filter(o => !ACTIVE_ORDER_STATUSES.includes(o.status));
     const sectionTitle = (text, n) => (
-        <h3 style={{ margin: '0 0 12px', fontSize: '0.8rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {text} <span style={{ color: '#94A3B8' }}>({n})</span>
+        <h3 style={{ margin: '0 0 12px', fontSize: '0.8rem', fontWeight: 700, color: '#3A332C', letterSpacing: '0.05em' }}>
+            {text} <span style={{ color: '#6B6155' }}>({n})</span>
         </h3>
     );
 
     return (
         <div style={s.page}>
-            <style>{`
-                @keyframes slideIn {
-                    from { transform: translateY(20px); opacity: 0; }
-                    to { transform: translateY(0); opacity: 1; }
-                }
-            `}</style>
             
             <div style={s.card}>
                 
                 {/* Page Header */}
                 <div style={{ ...s.header, marginBottom: '1.5rem' }}>
-                    <Package size={28} style={{ color: '#059669' }} />
-                    <h2 style={s.title}>Order History</h2>
+                    <h1 className="ui-page-title">Order history</h1>
                 </div>
 
                 {/* Status Navigation Tabs */}
                 <div style={{ 
                     display: 'flex', 
                     gap: '8px', 
-                    borderBottom: '1.5px solid #E2E8F0', 
+                    borderBottom: '1.5px solid #E3D9C6', 
                     marginBottom: '24px', 
                     paddingBottom: '8px',
                     flexWrap: isPhone ? 'nowrap' : 'wrap',
@@ -494,8 +481,8 @@ const UserOrders = () => {
                             onClick={() => setActiveTab(tab)}
                             style={{
                                 padding: '8px 16px',
-                                background: activeTab === tab ? '#059669' : 'transparent',
-                                color: activeTab === tab ? '#FFFFFF' : '#64748B',
+                                background: activeTab === tab ? '#1F3D2C' : 'transparent',
+                                color: activeTab === tab ? '#FFFFFF' : '#5E554A',
                                 border: 'none',
                                 borderRadius: '10px',
                                 fontSize: '0.8rem',
@@ -506,7 +493,7 @@ const UserOrders = () => {
                                 whiteSpace: 'nowrap',
                             }}
                             onMouseEnter={e => {
-                                if (activeTab !== tab) e.currentTarget.style.background = '#E2E8F0';
+                                if (activeTab !== tab) e.currentTarget.style.background = '#E3D9C6';
                             }}
                             onMouseLeave={e => {
                                 if (activeTab !== tab) e.currentTarget.style.background = 'transparent';
@@ -520,10 +507,10 @@ const UserOrders = () => {
                 {/* Orders List */}
                 {filteredOrders.length === 0 ? (
                     <div style={{
-                        textAlign: 'center', padding: '3.5rem 1rem', color: '#94A3B8',
-                        background: '#ffffff', border: '1.5px solid #E2E8F0', borderRadius: '16px'
+                        textAlign: 'center', padding: '3.5rem 1rem', color: '#6B6155',
+                        background: '#ffffff', border: '1.5px solid #E3D9C6', borderRadius: '16px'
                     }}>
-                        <Package size={36} color="#94A3B8" style={{ marginBottom: '12px', display: 'inline-block' }} />
+                        <Package size={36} color="#6B6155" style={{ marginBottom: '12px', display: 'inline-block' }} />
                         <p style={{ margin: 0, fontSize: '0.92rem', fontWeight: 650 }}>No orders currently in this status.</p>
                     </div>
                 ) : isPhone && activeTab === 'All' ? (
@@ -551,59 +538,6 @@ const UserOrders = () => {
                     </div>
                 )}
 
-            </div>
-
-            {/* In-app Toast stack */}
-            <div style={{
-                position: 'fixed',
-                bottom: isPhone ? '12px' : '24px',
-                right: isPhone ? '12px' : '24px',
-                left: isPhone ? '12px' : 'auto',
-                zIndex: 9999,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '10px',
-                maxWidth: '380px',
-                width: isPhone ? 'auto' : '100%',
-            }}>
-                {toasts.map(t => (
-                    <div 
-                        key={t.id} 
-                        style={{
-                            background: '#0F172A',
-                            color: '#FFFFFF',
-                            padding: '16px 20px',
-                            borderRadius: '12px',
-                            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'start',
-                            gap: '12px',
-                            fontSize: '0.82rem',
-                            fontWeight: 500,
-                            lineHeight: 1.4,
-                            border: '1.5px solid #059669',
-                            animation: 'slideIn 0.3s ease-out',
-                        }}
-                    >
-                        <span>{t.message}</span>
-                        <button 
-                            onClick={() => setToasts(prev => prev.filter(x => x.id !== t.id))}
-                            style={{
-                                background: 'none',
-                                border: 'none',
-                                color: '#9CA3AF',
-                                cursor: 'pointer',
-                                padding: 0,
-                                display: 'flex',
-                                alignItems: 'center',
-                                outline: 'none'
-                            }}
-                        >
-                            <X size={14} className="hover:text-white" />
-                        </button>
-                    </div>
-                ))}
             </div>
 
             {ratingTarget && (

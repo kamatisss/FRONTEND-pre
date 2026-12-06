@@ -66,10 +66,10 @@ const noop = () => null;
 export const useToast = () => useContext(ToastContext) ?? noop;
 
 const TONES = {
-    success: { icon: CheckCircle2, iconClass: 'text-emerald-600', ring: 'border-slate-200' },
-    error: { icon: AlertTriangle, iconClass: 'text-red-500', ring: 'border-red-200' },
-    warning: { icon: AlertTriangle, iconClass: 'text-amber-500', ring: 'border-amber-200' },
-    info: { icon: Info, iconClass: 'text-slate-500', ring: 'border-slate-200' },
+    success: { icon: CheckCircle2, iconClass: 'text-success', ring: 'border-line' },
+    error: { icon: AlertTriangle, iconClass: 'text-danger', ring: 'border-danger-border' },
+    warning: { icon: AlertTriangle, iconClass: 'text-warning', ring: 'border-warning-border' },
+    info: { icon: Info, iconClass: 'text-info', ring: 'border-line' },
 };
 
 function ToastStack({ toasts, dismiss, pause, resume }) {
@@ -79,7 +79,7 @@ function ToastStack({ toasts, dismiss, pause, resume }) {
             role="region"
             aria-label="Alerts"
             className="fixed top-[72px] left-4 right-4 sm:top-auto sm:right-auto sm:bottom-6 sm:left-6 sm:w-[360px] z-[10050] flex flex-col gap-2 pointer-events-none"
-            style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
+            style={{ fontFamily: 'var(--font-ui)' }}
         >
             {/* Always mounted, so screen readers announce toasts as they arrive */}
             <div aria-live="polite" aria-atomic="false" className="flex flex-col gap-2">
@@ -100,31 +100,31 @@ function ToastCard({ toast, reduce, onClose, onPause, onResume }) {
     return (
         <motion.div
             layout={!reduce}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.96 }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, transition: { duration: 0.15 } }}
-            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            exit={{ opacity: 0, transition: { duration: 0.15, ease: 'easeOut' } }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             role={toast.type === 'error' ? 'alert' : 'status'}
             onMouseEnter={onPause}
             onMouseLeave={onResume}
             onFocus={onPause}
             onBlur={onResume}
-            className={`pointer-events-auto flex items-center gap-3 p-3 pr-2 bg-white rounded-2xl border ${tone.ring} shadow-[0_10px_30px_-8px_rgba(15,23,42,0.25)]`}
+            className={`pointer-events-auto flex items-center gap-3 p-3 pr-2 bg-surface rounded-card border ${tone.ring} shadow-float`}
         >
             {toast.image ? (
-                <img src={toast.image} alt="" className="w-11 h-11 rounded-xl object-cover bg-slate-100 shrink-0" />
+                <img src={toast.image} alt="" className="w-11 h-11 rounded-control object-cover bg-sunken shrink-0" />
             ) : (
                 <Icon size={20} className={`shrink-0 ml-1 ${tone.iconClass}`} />
             )}
             <div className="flex-1 min-w-0">
                 {toast.title && (
-                    <p className="m-0 text-[13px] font-extrabold text-slate-900 leading-snug flex items-center gap-1.5">
+                    <p className="m-0 text-ui font-semibold text-ink leading-snug flex items-center gap-1.5">
                         {toast.image && <Icon size={14} className={`shrink-0 ${tone.iconClass}`} />}
                         <span className="truncate">{toast.title}</span>
                     </p>
                 )}
                 {toast.message && (
-                    <p className={`m-0 text-xs leading-snug ${toast.title ? 'text-slate-500 font-medium line-clamp-2' : 'text-slate-800 font-semibold'}`}>
+                    <p className={`m-0 text-ui-sm leading-snug ${toast.title ? 'text-ink-muted line-clamp-2' : 'text-ink font-medium'}`}>
                         {toast.message}
                     </p>
                 )}
@@ -133,7 +133,7 @@ function ToastCard({ toast, reduce, onClose, onPause, onResume }) {
                 <button
                     type="button"
                     onClick={() => { toast.action.onClick?.(); onClose(); }}
-                    className="shrink-0 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border-none cursor-pointer whitespace-nowrap"
+                    className="ui-btn ui-btn-secondary ui-btn-sm shrink-0"
                 >
                     {toast.action.label}
                 </button>
@@ -142,7 +142,7 @@ function ToastCard({ toast, reduce, onClose, onPause, onResume }) {
                 type="button"
                 onClick={onClose}
                 aria-label="Dismiss"
-                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 bg-transparent border-none cursor-pointer"
+                className="ui-close shrink-0 !w-9 !h-9"
             >
                 <X size={15} />
             </button>

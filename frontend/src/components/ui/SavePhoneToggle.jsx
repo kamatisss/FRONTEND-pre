@@ -7,12 +7,12 @@ export default function SavePhoneToggle({ me, phone, checked, onChange, id = 'sa
   if (!phoneDiffers(me, phone)) return null;
   const number = normalizePhMobile(phone);
   return (
-    <label htmlFor={id} className="mt-1.5 flex items-start gap-2 text-xs text-slate-600 cursor-pointer min-h-[32px]">
-      <input id={id} type="checkbox" className="w-4 h-4 mt-px accent-emerald-600 shrink-0" checked={checked}
+    <label htmlFor={id} className="mt-1.5 flex items-start gap-2 text-ui-sm text-ink-muted cursor-pointer min-h-[32px]">
+      <input id={id} type="checkbox" className="ui-check mt-px" checked={checked}
         onChange={e => onChange(e.target.checked)} />
       <span>{me.phone
-        ? <>Use <b className="text-slate-800">{number}</b> as my mobile number from now on (instead of {me.phone})</>
-        : <>Save <b className="text-slate-800">{number}</b> as my mobile number for next time</>}</span>
+        ? <>Use <b className="text-ink">{number}</b> as my mobile number from now on (instead of {me.phone})</>
+        : <>Save <b className="text-ink">{number}</b> as my mobile number for next time</>}</span>
     </label>
   );
 }

@@ -109,18 +109,18 @@ export function evaluatePlantCompatibility(selectedPlants = []) {
 
 export function formatSunlightBadge(sunlight) {
   switch (sunlight) {
-    case 'full_sun': return { label: 'Full Sun', icon: '☀️', color: '#D97706', bg: '#FEF3C7' };
-    case 'partial_shade': return { label: 'Partial Shade', icon: '⛅', color: '#059669', bg: '#D1FAE5' };
-    case 'full_shade': return { label: 'Full Shade', icon: '☁️', color: '#4B5563', bg: '#F3F4F6' };
-    default: return { label: 'Full Sun', icon: '☀️', color: '#D97706', bg: '#FEF3C7' };
+    case 'full_sun': return { label: 'Full Sun', icon: '☀️', color: '#7A4E00', bg: '#F7ECD2' };
+    case 'partial_shade': return { label: 'Partial Shade', icon: '⛅', color: '#1F3D2C', bg: '#E4E8DA' };
+    case 'full_shade': return { label: 'Full Shade', icon: '☁️', color: '#5E554A', bg: '#EFE8DA' };
+    default: return { label: 'Full Sun', icon: '☀️', color: '#7A4E00', bg: '#F7ECD2' };
   }
 }
 
 export function formatWaterBadge(water) {
   switch (water) {
-    case 'low': return { label: 'Low Water', icon: '💧', color: '#B45309', bg: '#FEF3C7' };
-    case 'moderate': return { label: 'Moderate Water', icon: '💧💧', color: '#0284C7', bg: '#E0F2FE' };
-    case 'high': return { label: 'High Moisture', icon: '💧💧💧', color: '#2563EB', bg: '#DBEAFE' };
-    default: return { label: 'Moderate Water', icon: '💧💧', color: '#0284C7', bg: '#E0F2FE' };
+    case 'low': return { label: 'Low Water', icon: '💧', color: '#7A4E00', bg: '#F7ECD2' };
+    case 'moderate': return { label: 'Moderate Water', icon: '💧💧', color: '#2C5470', bg: '#E2EBF0' };
+    case 'high': return { label: 'High Moisture', icon: '💧💧💧', color: '#2C5470', bg: '#E2EBF0' };
+    default: return { label: 'Moderate Water', icon: '💧💧', color: '#2C5470', bg: '#E2EBF0' };
   }
 }

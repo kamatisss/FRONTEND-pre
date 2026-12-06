@@ -51,15 +51,15 @@ const DashboardLayout = ({ children }) => {
             : isStudioRoute ? 'flex flex-col h-dvh overflow-hidden'
             : 'flex flex-col min-h-dvh md:h-dvh md:overflow-hidden'}>
             <TopNavbar />
-            <div className={isAIDesignerRoute ? 'flex flex-1 bg-slate-50'
-                : isStudioRoute ? 'flex flex-1 min-h-0 overflow-hidden bg-slate-50'
-                : 'flex flex-1 bg-slate-50 md:min-h-0 md:overflow-hidden'}>
+            <div className={isAIDesignerRoute ? 'flex flex-1 bg-canvas'
+                : isStudioRoute ? 'flex flex-1 min-h-0 overflow-hidden bg-canvas'
+                : 'flex flex-1 bg-canvas md:min-h-0 md:overflow-hidden'}>
                 {isOperational && isOperationalRoute && (
                     // Navigation only: the account (name, My account, Log out) lives in the top bar's profile
                     // menu, the one place every user, on every screen size, finds it.
-                    <aside className="hidden md:flex md:w-20 lg:w-64 flex-shrink-0 bg-white border-r border-slate-100 flex-col overflow-y-auto">
+                    <aside className="hidden md:flex md:w-20 lg:w-64 flex-shrink-0 bg-canvas border-r border-line-2 flex-col overflow-y-auto">
                         <div className="px-3 lg:px-4 pt-5 pb-6">
-                            <p className="m-0 mb-3 px-3 hidden lg:block text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">
+                            <p className="m-0 mb-3 px-3 hidden lg:block text-caption font-semibold text-ink-muted">
                                 {isAdmin ? 'Admin workspace' : 'Staff workspace'}
                             </p>
                             {/* Desktop: grouped, folding sections. Tablet: every icon, groups split by lines */}
@@ -70,9 +70,9 @@ const DashboardLayout = ({ children }) => {
                 )}
 
                 <main className={isAIDesignerRoute
-                    ? 'flex-1 min-w-0 bg-slate-50'
-                    : isStudioRoute ? 'flex-1 min-w-0 overflow-y-auto p-0 md:p-6 bg-slate-50'
-                    : 'flex-1 min-w-0 md:overflow-y-auto p-4 md:p-6 bg-slate-50'
+                    ? 'flex-1 min-w-0 bg-canvas'
+                    : isStudioRoute ? 'flex-1 min-w-0 overflow-y-auto p-0 md:p-6 bg-canvas'
+                    : 'flex-1 min-w-0 md:overflow-y-auto p-4 md:p-6 bg-canvas'
                 }>
                     {children}
                 </main>

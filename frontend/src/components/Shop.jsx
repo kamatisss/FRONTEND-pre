@@ -148,6 +148,9 @@ const PRODUCT_METADATA = {
 // Uploaded photo (or one rendered from the 3D model in Inventory), else the image link
 const getProductImage = productImage;
 
+// "plant" -> "Plants", "furniture" -> "Furniture" (no plural)
+const tabLabel = (t) => { const c = t.charAt(0).toUpperCase() + t.slice(1); return /furniture|hardscape/i.test(t) ? c : c + 's'; };
+
 export default function Shop() {
     const { authTokens, user, applyTokens } = useAuth();
     const me = useMe();   // My account: the saved mobile number fills the phone field
@@ -502,10 +505,10 @@ export default function Shop() {
             <div
                 key={product.id}
                 onClick={() => setSelectedProduct(product)}
-                className={`group bg-white rounded-2xl sm:rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col ${className}`}
+                className={`group bg-surface rounded-card sm:rounded-panel border border-line overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col ${className}`}
             >
                 {/* Lifestyle Image with zoom effect */}
-                <div className="relative aspect-square overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                <div className="relative aspect-square overflow-hidden bg-sunken shrink-0 flex items-center justify-center">
                     {getProductImage(product) ? (
                         <img
                             src={getProductImage(product)}
@@ -514,23 +517,23 @@ export default function Shop() {
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                     ) : (
-                        <div className="w-full h-full bg-[#F1F5F9] flex flex-col items-center justify-center gap-2 p-4 text-center border-b border-slate-200">
-                            <Leaf className="text-slate-400" size={28} />
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Image Coming Soon</span>
+                        <div className="w-full h-full bg-[#EFE8DA] flex flex-col items-center justify-center gap-2 p-4 text-center border-b border-line">
+                            <Leaf className="text-ink-subtle" size={28} />
+                            <span className="text-caption font-bold text-ink-subtle ">Image Coming Soon</span>
                         </div>
                     )}
                     {/* Tag category badge */}
-                    {showCategory && <span className="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-2.5 py-1 bg-white/90 backdrop-blur-[4px] text-slate-800 text-[10px] font-black rounded-lg uppercase tracking-wider border border-slate-100 shadow-sm">
+                    {showCategory && <span className="absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-2.5 py-1 bg-surface/90 backdrop-blur-[4px] text-ink text-caption font-bold rounded-control border border-line shadow-sm">
                         {product.category}
                     </span>}
                     
                     {/* Stock badge */}
                     {isOutOfStock ? (
-                        <span className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 bg-red-100 text-red-800 text-[9px] font-black rounded uppercase">
+                        <span className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 bg-danger-bg text-danger text-caption font-bold rounded ">
                             Out of Stock
                         </span>
                     ) : product.stock_quantity < 10 ? (
-                        <span className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 bg-amber-100 text-amber-800 text-[9px] font-black rounded uppercase">
+                        <span className="absolute top-2 right-2 sm:top-3 sm:right-3 px-2 py-0.5 bg-warning-bg text-warning text-caption font-bold rounded ">
                             Only {product.stock_quantity} left
                         </span>
                     ) : null}
@@ -539,25 +542,25 @@ export default function Shop() {
                 {/* Content info block */}
                 <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
                     <div>
-                        <h3 className="font-bold text-slate-900 text-sm group-hover:text-emerald-700 transition-colors mb-1 truncate">
+                        <h3 className="font-bold text-ink text-sm group-hover:text-accent transition-colors mb-1 truncate">
                             {product.name}
                         </h3>
                         {product.review_count > 0 && (
-                            <div className="flex items-center gap-1 mb-1 text-[11px] font-bold text-slate-600">
-                                <Star size={11} className="text-amber-400" fill="currentColor" />
+                            <div className="flex items-center gap-1 mb-1 text-[11px] font-bold text-ink-muted">
+                                <Star size={11} className="text-warning" fill="currentColor" />
                                 {product.avg_rating.toFixed(1)}
-                                <span className="text-slate-400 font-semibold">({product.review_count})</span>
+                                <span className="text-ink-subtle font-semibold">({product.review_count})</span>
                             </div>
                         )}
-                        <p className="text-slate-500 text-xs line-clamp-2 leading-relaxed mb-3">
+                        <p className="text-ink-muted text-xs line-clamp-2 leading-relaxed mb-3">
                             {product.description || "No description provided."}
                         </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 mt-2">
+                    <div className="flex items-center justify-between pt-2 border-t border-line mt-2">
                         <div className="flex flex-col">
-                            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Unit Price</span>
-                            <span className="text-[#059669] font-black text-sm">
+                            <span className="text-caption text-ink-subtle font-bold ">Unit Price</span>
+                            <span className="text-[#1F3D2C] font-bold text-sm">
                                 ₱{parseFloat(product.unit_price).toLocaleString()}
                             </span>
                         </div>
@@ -571,16 +574,16 @@ export default function Shop() {
                             }}
                             disabled={isOutOfStock}
                             aria-label={inCart ? `Add one more ${product.name} (${inCart} in cart)` : `Add ${product.name} to cart`}
-                            className={`h-9 min-w-9 px-2 rounded-xl flex items-center justify-center gap-0.5 border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
+                            className={`h-9 min-w-9 px-2 rounded-card flex items-center justify-center gap-0.5 border-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors ${
                                 inCart
-                                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                                    : 'bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 disabled:hover:bg-emerald-50 disabled:hover:text-emerald-700'
+                                    ? 'bg-accent hover:bg-accent-hover text-white'
+                                    : 'bg-sage-wash hover:bg-accent hover:text-white text-accent disabled:hover:bg-sage-wash disabled:hover:text-accent'
                             }`}
                         >
                             {inCart ? (
                                 <motion.span key={inCart} initial={{ scale: 1.5 }} animate={{ scale: 1 }}
                                     transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                                    className="flex items-center gap-0.5 text-xs font-black">
+                                    className="flex items-center gap-0.5 text-xs font-bold">
                                     <Check size={13} strokeWidth={3} />{inCart}
                                 </motion.span>
                             ) : <Plus size={16} />}
@@ -610,14 +613,14 @@ export default function Shop() {
     };
 
     return (
-        <div className="min-h-screen bg-[#FFFFFF]" style={{ fontFamily: "'Inter', sans-serif" }}>
+        <div className="min-h-screen bg-[#FFFFFF]" style={{ fontFamily: 'var(--font-ui)' }}>
 
             {/* Shop Category Navigation Tabs. No banner above: the cart lives in the top bar
                 (CartButton → /shop?cart=open), so the products start right under it. */}
-            <div className="border-b border-slate-200 bg-white sticky top-[60px] md:top-0 z-40 shadow-sm">
+            <div className="border-b border-line bg-surface sticky top-[60px] md:top-0 z-40 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between overflow-x-auto gap-8">
                     <div className="flex items-center gap-2 py-3.5 shrink-0">
-                        <h1 className="m-0 mr-2 text-lg font-extrabold text-slate-900 tracking-tight">Shop</h1>
+                        <h1 className="m-0 mr-2 text-lg font-bold text-ink tracking-tight">Shop</h1>
                         {['All', 'plant', 'furniture', 'hardscape'].map((tab) => (
                             <button
                                 key={tab}
@@ -628,18 +631,18 @@ export default function Shop() {
                                     setSelectedCares(new Set());
                                     setSelectedMaterials(new Set());
                                 }}
-                                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-all border-none cursor-pointer whitespace-nowrap ${
-                                    activeTab === tab
-                                        ? 'bg-[#059669] text-white shadow-sm'
-                                        : 'text-slate-500 bg-transparent hover:bg-slate-100 hover:text-slate-800'
-                                }`}
+                                className={`px-4 py-2 text-xs font-bold rounded-card transition-all border-none cursor-pointer whitespace-nowrap ${
+ activeTab === tab
+ ? 'bg-[#1F3D2C] text-white shadow-sm'
+ : 'text-ink-muted bg-transparent hover:bg-sunken hover:text-ink'
+ }`}
                             >
-                                {tab === 'All' ? 'All Products' : tab + 's'}
+                                {tab === 'All' ? 'All products' : tabLabel(tab)}
                             </button>
                         ))}
                     </div>
                     {/* Tiny Cart Counter indicator */}
-                    <div className="hidden sm:flex items-center gap-2 text-slate-500 font-semibold text-xs">
+                    <div className="hidden sm:flex items-center gap-2 text-ink-muted font-semibold text-xs">
                         <ShoppingBag size={14} />
                         <span>{filteredProducts.length} items found</span>
                     </div>
@@ -650,21 +653,21 @@ export default function Shop() {
             <div className="max-w-7xl mx-auto px-0 sm:px-6 py-6 sm:py-10 flex flex-col lg:flex-row gap-5 lg:gap-8">
                 
                 {/* 1. FILTER SIDEBAR */}
-                <div className="w-full lg:w-[280px] shrink-0 bg-white p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-sm h-fit">
-                    <div className={`flex items-center justify-between ${filtersOpen ? 'pb-4 border-b border-slate-100 mb-6' : 'lg:pb-4 lg:border-b lg:border-slate-100 lg:mb-6'}`}>
+                <div className="w-full lg:w-[280px] shrink-0 bg-surface p-4 sm:p-6 rounded-panel border border-line shadow-sm h-fit">
+                    <div className={`flex items-center justify-between ${filtersOpen ? 'pb-4 border-b border-line mb-6' : 'lg:pb-4 lg:border-b lg:border-line lg:mb-6'}`}>
                         {/* Phones/tablets: the heading opens and closes the panel */}
                         <button
                             type="button"
                             onClick={() => setFiltersOpen(o => !o)}
                             aria-expanded={filtersOpen}
-                            className="lg:hidden text-base font-extrabold text-slate-800 flex items-center gap-2 bg-transparent border-none p-0 cursor-pointer"
+                            className="lg:hidden text-base font-bold text-ink flex items-center gap-2 bg-transparent border-none p-0 cursor-pointer"
                         >
-                            <Filter size={16} className="text-emerald-700" />
+                            <Filter size={16} className="text-accent" />
                             Filters
-                            <ChevronDown size={16} className={`text-slate-400 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
+                            <ChevronDown size={16} className={`text-ink-subtle transition-transform ${filtersOpen ? 'rotate-180' : ''}`} />
                         </button>
-                        <h2 className="hidden lg:flex text-base font-extrabold text-slate-800 items-center gap-2">
-                            <Filter size={16} className="text-emerald-700" />
+                        <h2 className="hidden lg:flex text-base font-bold text-ink items-center gap-2">
+                            <Filter size={16} className="text-accent" />
                             Filters
                         </h2>
                         {(searchQuery || maxPrice < 6000 || selectedLights.size > 0 || selectedCares.size > 0 || selectedMaterials.size > 0) && (
@@ -676,7 +679,7 @@ export default function Shop() {
                                     setSelectedCares(new Set());
                                     setSelectedMaterials(new Set());
                                 }}
-                                className="text-[10px] font-black text-emerald-600 bg-transparent border-none cursor-pointer hover:underline"
+                                className="text-[10px] font-bold text-accent bg-transparent border-none cursor-pointer hover:underline"
                             >
                                 Reset All
                             </button>
@@ -686,35 +689,36 @@ export default function Shop() {
                     <div className={filtersOpen ? '' : 'hidden lg:block'}>
                     {/* Search Field */}
                     <div className="flex flex-col gap-2 mb-6">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Search Product</label>
+                        <label className="text-caption font-bold text-ink-muted ">Search Product</label>
                         <div className="relative">
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search by name, tags..."
-                                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 outline-none"
+                                className="w-full pl-9 pr-3 py-2.5 bg-canvas border border-line rounded-card text-xs text-ink focus:border-accent focus:ring-1 focus:ring-focus/20 outline-none"
                             />
-                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
                         </div>
                     </div>
 
                     {/* Price Slider */}
                     <div className="flex flex-col gap-2 mb-6">
-                        <div className="flex justify-between items-center text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                            <span>Max Budget</span>
-                            <span className="text-emerald-700 font-extrabold text-xs">₱{maxPrice.toLocaleString()}</span>
+                        <div className="flex justify-between items-center text-caption font-bold text-ink-muted ">
+                            <span>Maximum price</span>
+                            <span className="text-accent font-bold text-xs">₱{maxPrice.toLocaleString()}</span>
                         </div>
                         <input
                             type="range"
+                            aria-label="Maximum price"
                             min="100"
                             max="6000"
                             step="100"
                             value={maxPrice}
                             onChange={(e) => setMaxPrice(Number(e.target.value))}
-                            className="w-full accent-emerald-600 cursor-pointer"
+                            className="w-full accent-accent cursor-pointer"
                         />
-                        <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
+                        <div className="flex justify-between text-[10px] text-ink-subtle font-semibold">
                             <span>₱100</span>
                             <span>₱6,000+</span>
                         </div>
@@ -724,18 +728,18 @@ export default function Shop() {
                     
                     {/* Plants Category Filters */}
                     {(activeTab === 'All' || activeTab === 'plant') && (
-                        <div className="border-t border-slate-100 pt-5 space-y-5">
+                        <div className="border-t border-line pt-5 space-y-5">
                             {/* Light Requirement */}
                             <div>
-                                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-3">Light Requirement</h3>
+                                <h3 className="text-xs font-bold text-ink mb-3">Light Requirement</h3>
                                 <div className="flex flex-col gap-2">
                                     {['Full Sun', 'Partial Shade'].map(light => (
-                                        <label key={light} className="flex items-center gap-2.5 text-xs text-slate-600 font-medium cursor-pointer">
+                                        <label key={light} className="flex items-center gap-2.5 text-xs text-ink-muted font-medium cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedLights.has(light)}
                                                 onChange={() => toggleFilter(selectedLights, setSelectedLights, light)}
-                                                className="rounded text-emerald-600 focus:ring-emerald-500/30 accent-emerald-600 w-4 h-4 cursor-pointer"
+                                                className="rounded text-accent focus:ring-focus/30 accent-accent w-4 h-4 cursor-pointer"
                                             />
                                             <span>{light}</span>
                                         </label>
@@ -745,15 +749,15 @@ export default function Shop() {
                             
                             {/* Care Level */}
                             <div>
-                                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-3">Care Level</h3>
+                                <h3 className="text-xs font-bold text-ink mb-3">Care Level</h3>
                                 <div className="flex flex-col gap-2">
                                     {['Low Maintenance', 'Moderate Care'].map(care => (
-                                        <label key={care} className="flex items-center gap-2.5 text-xs text-slate-600 font-medium cursor-pointer">
+                                        <label key={care} className="flex items-center gap-2.5 text-xs text-ink-muted font-medium cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedCares.has(care)}
                                                 onChange={() => toggleFilter(selectedCares, setSelectedCares, care)}
-                                                className="rounded text-emerald-600 focus:ring-emerald-500/30 accent-emerald-600 w-4 h-4 cursor-pointer"
+                                                className="rounded text-accent focus:ring-focus/30 accent-accent w-4 h-4 cursor-pointer"
                                             />
                                             <span>{care}</span>
                                         </label>
@@ -765,16 +769,16 @@ export default function Shop() {
 
                     {/* Furniture Category Filters */}
                     {(activeTab === 'All' || activeTab === 'furniture') && (
-                        <div className="border-t border-slate-100 pt-5">
-                            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-3">Furniture Material</h3>
+                        <div className="border-t border-line pt-5">
+                            <h3 className="text-xs font-bold text-ink mb-3">Furniture Material</h3>
                             <div className="flex flex-col gap-2">
                                 {['Teak Wood', 'Metal'].map(material => (
-                                    <label key={material} className="flex items-center gap-2.5 text-xs text-slate-600 font-medium cursor-pointer">
+                                    <label key={material} className="flex items-center gap-2.5 text-xs text-ink-muted font-medium cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={selectedMaterials.has(material)}
                                             onChange={() => toggleFilter(selectedMaterials, setSelectedMaterials, material)}
-                                            className="rounded text-emerald-600 focus:ring-emerald-500/30 accent-emerald-600 w-4 h-4 cursor-pointer"
+                                            className="rounded text-accent focus:ring-focus/30 accent-accent w-4 h-4 cursor-pointer"
                                         />
                                         <span>{material}</span>
                                     </label>
@@ -785,16 +789,16 @@ export default function Shop() {
 
                     {/* Hardscape Category Filters */}
                     {(activeTab === 'All' || activeTab === 'hardscape') && (
-                        <div className="border-t border-slate-100 pt-5">
-                            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-3">Hardscape Material</h3>
+                        <div className="border-t border-line pt-5">
+                            <h3 className="text-xs font-bold text-ink mb-3">Hardscape Material</h3>
                             <div className="flex flex-col gap-2">
                                 {['Natural Stone', 'Galvanized Steel'].map(material => (
-                                    <label key={material} className="flex items-center gap-2.5 text-xs text-slate-600 font-medium cursor-pointer">
+                                    <label key={material} className="flex items-center gap-2.5 text-xs text-ink-muted font-medium cursor-pointer">
                                         <input
                                             type="checkbox"
                                             checked={selectedMaterials.has(material)}
                                             onChange={() => toggleFilter(selectedMaterials, setSelectedMaterials, material)}
-                                            className="rounded text-emerald-600 focus:ring-emerald-500/30 accent-emerald-600 w-4 h-4 cursor-pointer"
+                                            className="rounded text-accent focus:ring-focus/30 accent-accent w-4 h-4 cursor-pointer"
                                         />
                                         <span>{material}</span>
                                     </label>
@@ -809,15 +813,15 @@ export default function Shop() {
                 <div ref={productsRef} className="flex-1 min-w-0 scroll-mt-20">
                     
                     {loading ? (
-                        <div className="py-20 text-center text-slate-400 font-medium">
+                        <div className="py-20 text-center text-ink-subtle font-medium">
                             Loading garden products...
                         </div>
                     ) : error ? (
-                        <div className="py-20 text-center text-red-500 font-medium bg-red-50 border border-red-100 rounded-3xl p-6">
+                        <div className="py-20 text-center text-danger font-medium bg-danger-bg border border-danger-border/40 rounded-panel p-6">
                             {error}
                         </div>
                     ) : filteredProducts.length === 0 ? (
-                        <div className="py-20 text-center text-slate-400 font-medium bg-slate-50 border border-dashed border-slate-200 rounded-3xl p-6">
+                        <div className="py-20 text-center text-ink-subtle font-medium bg-canvas border border-dashed border-line rounded-panel p-6">
                             No products match your search or filter settings. Try adjusting filters.
                         </div>
                     ) : showCategoryRows ? (
@@ -828,15 +832,15 @@ export default function Shop() {
                                 return (
                                     <section key={key} aria-label={label}>
                                         <div className="flex items-center justify-between mb-3">
-                                            <h2 className="text-base font-extrabold text-slate-900 m-0">
-                                                {label} <span className="text-slate-400 font-semibold text-sm">({items.length})</span>
+                                            <h2 className="text-base font-bold text-ink m-0">
+                                                {label} <span className="text-ink-subtle font-semibold text-sm">({items.length})</span>
                                             </h2>
                                             <button
                                                 type="button"
                                                 onClick={() => openCategory(key)}
-                                                className="flex items-center gap-1 text-[13px] font-bold text-emerald-700 bg-transparent border-none cursor-pointer p-1"
+                                                className="flex items-center gap-1 text-[13px] font-bold text-accent bg-transparent border-none cursor-pointer p-1"
                                             >
-                                                See all <ArrowRight size={14} />
+                                                See all
                                             </button>
                                         </div>
                                         {/* Bleeds to the screen edges; ~2.3 cards visible so the next one peeks in */}
@@ -867,23 +871,23 @@ export default function Shop() {
                 return (
                     <div 
                         className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-                        style={{ background: 'rgba(2,6,23,0.72)', backdropFilter: 'blur(8px)' }}
+                        style={{ background: 'rgba(30,26,22,0.72)', backdropFilter: 'blur(8px)' }}
                         onClick={() => setSelectedProduct(null)}
                     >
                         <div 
-                            className="bg-white rounded-[24px] border border-slate-200 overflow-hidden w-full max-w-[800px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
+                            className="bg-surface rounded-[24px] border border-line overflow-hidden w-full max-w-[800px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
                             onClick={e => e.stopPropagation()}
                         >
                             {/* Close Button */}
                             <button 
                                 onClick={() => setSelectedProduct(null)}
-                                className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer bg-transparent border-none z-10"
+                                className="absolute top-4 right-4 p-1.5 text-ink-subtle hover:text-ink-2 hover:bg-sunken rounded-control transition-colors cursor-pointer bg-transparent border-none z-10"
                             >
                                 <X size={20} />
                             </button>
 
                             {/* Left Col: Lifestyle Image */}
-                            <div className="w-full md:w-[45%] bg-[#F1F5F9] relative min-h-[250px] md:min-h-0 flex items-center justify-center">
+                            <div className="w-full md:w-[45%] bg-[#EFE8DA] relative min-h-[250px] md:min-h-0 flex items-center justify-center">
                                 {getProductImage(selectedProduct) ? (
                                     <img
                                         src={getProductImage(selectedProduct)}
@@ -893,11 +897,11 @@ export default function Shop() {
                                     />
                                 ) : (
                                     <div className="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center min-h-[250px]">
-                                        <Leaf className="text-slate-400" size={32} />
-                                        <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Image Coming Soon</span>
+                                        <Leaf className="text-ink-subtle" size={32} />
+                                        <span className="text-caption font-bold text-ink-subtle ">Image Coming Soon</span>
                                     </div>
                                 )}
-                                <span className="absolute top-4 left-4 px-2.5 py-1 bg-white/90 backdrop-blur-[4px] text-slate-800 text-[10px] font-black rounded-lg uppercase tracking-wider border border-slate-100 shadow-sm">
+                                <span className="absolute top-4 left-4 px-2.5 py-1 bg-surface/90 backdrop-blur-[4px] text-ink text-caption font-bold rounded-control border border-line shadow-sm">
                                     {selectedProduct.category}
                                 </span>
                             </div>
@@ -906,21 +910,21 @@ export default function Shop() {
                             <div className="w-full md:w-[55%] p-6 md:p-8 overflow-y-auto max-h-[60vh] md:max-h-[90vh] flex flex-col justify-between">
                                 <div className="space-y-4">
                                     <div>
-                                        <h3 className="text-xl md:text-2xl font-extrabold text-slate-900 mb-1 leading-tight">
+                                        <h3 className="text-xl md:text-2xl font-bold text-ink mb-1 leading-tight">
                                             {selectedProduct.name}
                                         </h3>
-                                        <span className="text-[#059669] font-black text-lg">
+                                        <span className="text-[#1F3D2C] font-bold text-lg">
                                             ₱{parseFloat(selectedProduct.unit_price).toLocaleString()}
                                         </span>
                                         {selectedProduct.review_count > 0 && (
-                                            <div className="flex items-center gap-1 mt-1 text-xs font-bold text-slate-600">
+                                            <div className="flex items-center gap-1 mt-1 text-xs font-bold text-ink-muted">
                                                 {[1, 2, 3, 4, 5].map(n => (
                                                     <Star key={n} size={13}
-                                                        className={n <= Math.round(selectedProduct.avg_rating) ? 'text-amber-400' : 'text-slate-200'}
+                                                        className={n <= Math.round(selectedProduct.avg_rating) ? 'text-warning' : 'text-line'}
                                                         fill="currentColor" />
                                                 ))}
                                                 <span className="ml-1">{selectedProduct.avg_rating.toFixed(1)}</span>
-                                                <span className="text-slate-400 font-semibold">
+                                                <span className="text-ink-subtle font-semibold">
                                                     · {selectedProduct.review_count} review{selectedProduct.review_count > 1 ? 's' : ''}
                                                 </span>
                                             </div>
@@ -928,52 +932,52 @@ export default function Shop() {
                                     </div>
 
                                     <div>
-                                        <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Description</h4>
-                                        <p className="text-slate-600 text-xs leading-relaxed font-medium">
+                                        <h4 className="text-caption font-bold text-ink-muted mb-1">Description</h4>
+                                        <p className="text-ink-muted text-xs leading-relaxed font-medium">
                                             {selectedProduct.description || "No description provided."}
                                         </p>
                                     </div>
 
                                     {/* Specifications Section */}
-                                    <div className="bg-slate-50 rounded-2xl p-4 border border-slate-150 space-y-3">
-                                        <h4 className="text-[10px] font-extrabold text-slate-700 uppercase tracking-widest flex items-center gap-1.5 border-b border-slate-200/60 pb-2">
-                                            <Info size={12} className="text-emerald-700" />
+                                    <div className="bg-canvas rounded-card p-4 border border-slate-150 space-y-3">
+                                        <h4 className="text-caption font-bold text-ink-2 flex items-center gap-1.5 border-b border-line/60 pb-2">
+                                            <Info size={12} className="text-accent" />
                                             Specifications
                                         </h4>
                                         
                                         <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
                                             <div>
-                                                <span className="text-slate-400 font-bold block text-[10px] uppercase">Dimensions</span>
-                                                <span className="text-slate-800 font-semibold">{meta.dimensions || "Standard size"}</span>
+                                                <span className="text-ink-subtle font-bold block text-caption ">Dimensions</span>
+                                                <span className="text-ink font-semibold">{meta.dimensions || "Standard size"}</span>
                                             </div>
                                             <div>
-                                                <span className="text-slate-400 font-bold block text-[10px] uppercase">Material</span>
-                                                <span className="text-slate-800 font-semibold">{meta.material || "Natural"}</span>
+                                                <span className="text-ink-subtle font-bold block text-caption ">Material</span>
+                                                <span className="text-ink font-semibold">{meta.material || "Natural"}</span>
                                             </div>
                                             {selectedProduct.category === 'plant' && (
                                                 <>
                                                     <div>
-                                                        <span className="text-slate-400 font-bold block text-[10px] uppercase">Light Needs</span>
-                                                        <span className="text-slate-800 font-semibold">{meta.light || "Full Sun"}</span>
+                                                        <span className="text-ink-subtle font-bold block text-caption ">Light Needs</span>
+                                                        <span className="text-ink font-semibold">{meta.light || "Full Sun"}</span>
                                                     </div>
                                                     <div>
-                                                        <span className="text-slate-400 font-bold block text-[10px] uppercase">Care Level</span>
-                                                        <span className="text-slate-800 font-semibold">{meta.care || "Low Maintenance"}</span>
+                                                        <span className="text-ink-subtle font-bold block text-caption ">Care Level</span>
+                                                        <span className="text-ink font-semibold">{meta.care || "Low Maintenance"}</span>
                                                     </div>
                                                 </>
                                             )}
                                             {selectedProduct.spacing_cm && (
                                                 <div>
-                                                    <span className="text-slate-400 font-bold block text-[10px] uppercase">Plant Spacing</span>
-                                                    <span className="text-slate-800 font-semibold">{selectedProduct.spacing_cm} cm OC</span>
+                                                    <span className="text-ink-subtle font-bold block text-caption ">Plant Spacing</span>
+                                                    <span className="text-ink font-semibold">{selectedProduct.spacing_cm} cm OC</span>
                                                 </div>
                                             )}
                                         </div>
 
                                         {meta.careInstructions && (
-                                            <div className="pt-2 border-t border-slate-200/60">
-                                                <span className="text-slate-400 font-bold block text-[10px] uppercase mb-1">Care & Setup instructions</span>
-                                                <p className="text-[11px] text-slate-600 leading-relaxed font-medium">
+                                            <div className="pt-2 border-t border-line/60">
+                                                <span className="text-ink-subtle font-bold block text-caption mb-1">Care & Setup instructions</span>
+                                                <p className="text-[11px] text-ink-muted leading-relaxed font-medium">
                                                     {meta.careInstructions}
                                                 </p>
                                             </div>
@@ -982,35 +986,35 @@ export default function Shop() {
 
                                     {/* Customer Reviews */}
                                     <div>
-                                        <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Customer Reviews</h4>
+                                        <h4 className="text-caption font-bold text-ink-muted mb-2">Customer Reviews</h4>
                                         {productReviews === null ? (
-                                            <p className="text-[11px] text-slate-400 font-medium">Loading reviews…</p>
+                                            <p className="text-[11px] text-ink-subtle font-medium">Loading reviews…</p>
                                         ) : productReviews.length === 0 ? (
-                                            <p className="text-[11px] text-slate-400 font-medium">No reviews yet. Customers can rate this item once their order is delivered.</p>
+                                            <p className="text-[11px] text-ink-subtle font-medium">No reviews yet. Customers can rate this item once their order is delivered.</p>
                                         ) : (
                                             <div className="space-y-2.5">
                                                 {productReviews.map(r => (
-                                                    <div key={r.id} className="bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                                    <div key={r.id} className="bg-canvas rounded-card p-3 border border-line">
                                                         <div className="flex items-center justify-between mb-1">
-                                                            <span className="text-[11px] font-bold text-slate-800">{r.reviewer_name}</span>
+                                                            <span className="text-[11px] font-bold text-ink">{r.reviewer_name}</span>
                                                             <span className="flex gap-0.5">
                                                                 {[1, 2, 3, 4, 5].map(n => (
                                                                     <Star key={n} size={10}
-                                                                        className={n <= r.rating ? 'text-amber-400' : 'text-slate-200'}
+                                                                        className={n <= r.rating ? 'text-warning' : 'text-line'}
                                                                         fill="currentColor" />
                                                                 ))}
                                                             </span>
                                                         </div>
                                                         {r.comment && (
-                                                            <p className="text-[11px] text-slate-600 leading-relaxed font-medium m-0">{r.comment}</p>
+                                                            <p className="text-[11px] text-ink-muted leading-relaxed font-medium m-0">{r.comment}</p>
                                                         )}
-                                                        <span className="text-[10px] text-slate-400 font-semibold">
+                                                        <span className="text-[10px] text-ink-subtle font-semibold">
                                                             Verified purchase · {new Date(r.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                                         </span>
                                                         {r.reply && (
-                                                            <div className="mt-2 pl-2.5 border-l-2 border-emerald-400">
-                                                                <p className="text-[10px] font-bold text-emerald-700 m-0">Response from Garden Studio</p>
-                                                                <p className="text-[11px] text-slate-600 leading-relaxed m-0">{r.reply}</p>
+                                                            <div className="mt-2 pl-2.5 border-l-2 border-sage">
+                                                                <p className="text-[10px] font-bold text-accent m-0">Response from Garden Studio</p>
+                                                                <p className="text-[11px] text-ink-muted leading-relaxed m-0">{r.reply}</p>
                                                             </div>
                                                         )}
                                                     </div>
@@ -1021,27 +1025,27 @@ export default function Shop() {
                                 </div>
 
                                 {/* Actions: pick how many (up to what's left after the cart), then add */}
-                                <div className="mt-6 pt-4 border-t border-slate-100 space-y-2.5">
+                                <div className="mt-6 pt-4 border-t border-line space-y-2.5">
                                     {!isOutOfStock && Number.isFinite(stock) && (
                                         <div className="flex items-center justify-between text-[11px] font-semibold">
-                                            <span className={stock < 10 ? 'text-amber-700' : 'text-slate-500'}>
+                                            <span className={stock < 10 ? 'text-warning' : 'text-ink-muted'}>
                                                 {stock < 10 ? `Only ${stock} left` : `${stock} in stock`}
-                                                {inCartHere > 0 && <span className="text-emerald-700"> · {inCartHere} in your cart</span>}
+                                                {inCartHere > 0 && <span className="text-accent"> · {inCartHere} in your cart</span>}
                                             </span>
                                         </div>
                                     )}
                                     <div className="flex gap-3">
                                         {canAddMore > 0 && (
-                                            <div className="flex items-center rounded-xl border border-slate-200 bg-white shrink-0" role="group" aria-label="Quantity">
+                                            <div className="flex items-center rounded-card border border-line bg-surface shrink-0" role="group" aria-label="Quantity">
                                                 <button type="button" onClick={() => setModalQty(q => Math.max(1, q - 1))} disabled={qty <= 1}
                                                     aria-label="One fewer"
-                                                    className="w-10 h-full flex items-center justify-center text-slate-600 bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                                                    className="w-10 h-full flex items-center justify-center text-ink-muted bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
                                                     <Minus size={14} />
                                                 </button>
-                                                <span className="w-7 text-center text-sm font-extrabold text-slate-800" aria-live="polite">{qty}</span>
+                                                <span className="w-7 text-center text-sm font-bold text-ink" aria-live="polite">{qty}</span>
                                                 <button type="button" onClick={() => setModalQty(q => Math.min(canAddMore, q + 1))} disabled={qty >= canAddMore}
                                                     aria-label="One more"
-                                                    className="w-10 h-full flex items-center justify-center text-slate-600 bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
+                                                    className="w-10 h-full flex items-center justify-center text-ink-muted bg-transparent border-none cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed">
                                                     <Plus size={14} />
                                                 </button>
                                             </div>
@@ -1052,7 +1056,7 @@ export default function Shop() {
                                                 if (canAddMore > 0 && handleAdd(selectedProduct, qty)) setSelectedProduct(null);
                                             }}
                                             disabled={canAddMore <= 0}
-                                            className="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl border-none cursor-pointer transition-colors shadow-sm flex items-center justify-center gap-2"
+                                            className="flex-1 py-3.5 bg-accent hover:bg-accent-hover disabled:bg-sage disabled:cursor-not-allowed text-white text-xs font-bold rounded-card border-none cursor-pointer transition-colors shadow-sm flex items-center justify-center gap-2"
                                         >
                                             <ShoppingCart size={14} />
                                             {isOutOfStock ? 'Out of Stock'
@@ -1070,26 +1074,26 @@ export default function Shop() {
             {/* 4. SHOPPING CART DRAWER */}
             {isCartOpen && (
                 <div 
-                    className="fixed inset-0 z-[9999] bg-slate-900/40 backdrop-blur-sm flex justify-end"
+                    className="fixed inset-0 z-[9999] bg-ink/40 backdrop-blur-sm flex justify-end"
                     onClick={() => setIsCartOpen(false)}
                 >
                     <div 
-                        className="bg-white w-full max-w-[450px] h-full shadow-2xl flex flex-col justify-between"
+                        className="bg-surface w-full max-w-[450px] h-full shadow-2xl flex flex-col justify-between"
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Drawer Header */}
-                        <div className="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                        <div className="p-6 border-b border-line flex items-center justify-between bg-canvas">
                             <div className="flex items-center gap-2.5">
-                                <ShoppingCart size={20} className="text-emerald-700" />
-                                <h3 className="font-extrabold text-slate-800 text-base">Shopping Cart</h3>
-                                <span className="bg-emerald-100 text-emerald-800 text-xs font-black px-2 py-0.5 rounded-full">
+                                <ShoppingCart size={20} className="text-accent" />
+                                <h3 className="font-bold text-ink text-base">Shopping Cart</h3>
+                                <span className="bg-sage-tint text-accent text-xs font-bold px-2 py-0.5 rounded-full">
                                     {cartCount}
                                 </span>
                             </div>
                             <button
                                 onClick={() => setIsCartOpen(false)}
                                 aria-label="Close cart"
-                                className="p-1 hover:bg-slate-200 rounded-lg text-slate-400 hover:text-slate-700 transition-colors bg-transparent border-none cursor-pointer"
+                                className="p-1 hover:bg-sand-deep rounded-control text-ink-subtle hover:text-ink-2 transition-colors bg-transparent border-none cursor-pointer"
                             >
                                 <X size={20} />
                             </button>
@@ -1099,38 +1103,38 @@ export default function Shop() {
                         <div className="flex-1 overflow-y-auto p-6 space-y-4">
                             {/* What changed since things were added (prices, stock, items no longer sold) */}
                             {cartNotices.length > 0 && (
-                                <div role="status" className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                                <div role="status" className="p-3.5 rounded-card bg-warning-bg border border-warning-border/50">
                                     <div className="flex items-start gap-2.5">
-                                        <AlertTriangle size={16} className="text-amber-600 shrink-0 mt-0.5" />
+                                        <AlertTriangle size={16} className="text-warning shrink-0 mt-0.5" />
                                         <div className="flex-1 min-w-0">
-                                            <p className="m-0 text-xs font-extrabold text-amber-900">Your cart was updated</p>
-                                            <ul className="m-0 mt-1 pl-4 space-y-0.5 text-[11px] font-medium text-amber-900/90 leading-relaxed">
+                                            <p className="m-0 text-xs font-bold text-warning">Your cart was updated</p>
+                                            <ul className="m-0 mt-1 pl-4 space-y-0.5 text-[11px] font-medium text-warning/90 leading-relaxed">
                                                 {cartNotices.map((c, i) => <li key={i}>{describeCartChange(c)}</li>)}
                                             </ul>
                                         </div>
                                     </div>
                                     <div className="flex justify-end mt-2">
                                         <button type="button" onClick={dismissCartNotices}
-                                            className="px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 cursor-pointer hover:bg-amber-100">
+                                            className="px-3 py-1.5 rounded-control bg-surface border border-warning-border/50 text-[11px] font-bold text-warning cursor-pointer hover:bg-warning-bg">
                                             Got it
                                         </button>
                                     </div>
                                 </div>
                             )}
                             {cart.length === 0 ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center text-slate-400 py-10">
-                                    <ShoppingBag size={48} className="text-slate-300 mb-3" />
+                                <div className="h-full flex flex-col items-center justify-center text-center text-ink-subtle py-10">
+                                    <ShoppingBag size={48} className="text-line-2 mb-3" />
                                     <p className="font-bold text-sm">Your cart is empty</p>
-                                    <p className="text-xs max-w-[200px] mt-1 text-slate-400">Add plants or hardscapes to start organizing your garden layout.</p>
+                                    <p className="text-xs max-w-[200px] mt-1 text-ink-subtle">Add plants or hardscapes to start organizing your garden layout.</p>
                                 </div>
                             ) : (
                                 cart.map(c => {
                                     const limit = stockLimit(c.product);
                                     const atLimit = c.quantity >= limit;
                                     return (
-                                        <div key={c.product.id} className="flex gap-4 p-3 bg-slate-50 border border-slate-200 rounded-2xl relative group">
+                                        <div key={c.product.id} className="flex gap-4 p-3 bg-canvas border border-line rounded-card relative group">
                                             {/* Thumbnail */}
-                                            <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center">
+                                            <div className="w-16 h-16 rounded-card overflow-hidden bg-sunken shrink-0 flex items-center justify-center">
                                                 {getProductImage(c.product) ? (
                                                     <img 
                                                         src={getProductImage(c.product)} 
@@ -1139,7 +1143,7 @@ export default function Shop() {
                                                         className="w-full h-full object-cover" 
                                                     />
                                                 ) : (
-                                                    <div className="w-full h-full bg-[#F1F5F9] flex items-center justify-center text-slate-400">
+                                                    <div className="w-full h-full bg-[#EFE8DA] flex items-center justify-center text-ink-subtle">
                                                         <Leaf size={16} />
                                                     </div>
                                                 )}
@@ -1147,8 +1151,8 @@ export default function Shop() {
                                             {/* Details */}
                                             <div className="flex-1 flex flex-col justify-between">
                                                 <div>
-                                                    <h4 className="font-bold text-slate-800 text-xs line-clamp-1">{c.product.name}</h4>
-                                                    <span className="text-[#059669] font-black text-xs block mt-0.5">
+                                                    <h4 className="font-bold text-ink text-xs line-clamp-1">{c.product.name}</h4>
+                                                    <span className="text-[#1F3D2C] font-bold text-xs block mt-0.5">
                                                         ₱{parseFloat(c.product.unit_price).toLocaleString()}
                                                     </span>
                                                 </div>
@@ -1158,22 +1162,22 @@ export default function Shop() {
                                                         type="button"
                                                         onClick={() => handleQuantity(c, c.quantity - 1)}
                                                         aria-label={c.quantity <= 1 ? `Remove ${c.product.name}` : `One fewer ${c.product.name}`}
-                                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer"
+                                                        className="w-7 h-7 rounded-control bg-surface border border-line hover:bg-canvas flex items-center justify-center text-ink-muted cursor-pointer"
                                                     >
                                                         <Minus size={11} />
                                                     </button>
-                                                    <span className="text-xs font-bold text-slate-800 min-w-4 text-center">{c.quantity}</span>
+                                                    <span className="text-xs font-bold text-ink min-w-4 text-center">{c.quantity}</span>
                                                     <button
                                                         type="button"
                                                         onClick={() => handleQuantity(c, c.quantity + 1)}
                                                         disabled={atLimit}
                                                         aria-label={`One more ${c.product.name}`}
-                                                        className="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                                        className="w-7 h-7 rounded-control bg-surface border border-line hover:bg-canvas flex items-center justify-center text-ink-muted cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                                                     >
                                                         <Plus size={11} />
                                                     </button>
                                                     {atLimit && Number.isFinite(limit) && (
-                                                        <span className="text-[10px] font-bold text-amber-700">Only {limit} left</span>
+                                                        <span className="text-[10px] font-bold text-warning">Only {limit} left</span>
                                                     )}
                                                 </div>
                                             </div>
@@ -1182,7 +1186,7 @@ export default function Shop() {
                                                 type="button"
                                                 onClick={() => handleRemove(c)}
                                                 aria-label={`Remove ${c.product.name}`}
-                                                className="absolute top-3 right-3 p-1 hover:bg-red-50 text-slate-300 hover:text-red-500 rounded-lg transition-colors bg-transparent border-none cursor-pointer"
+                                                className="absolute top-3 right-3 p-1 hover:bg-danger-bg text-line-2 hover:text-danger rounded-control transition-colors bg-transparent border-none cursor-pointer"
                                             >
                                                 <Trash2 size={13} />
                                             </button>
@@ -1194,27 +1198,27 @@ export default function Shop() {
                             {/* Goes well with: in-stock items that suit the plants in the cart (data/cartSuggestions.js) */}
                             {suggestions.length > 0 && (
                                 <section aria-labelledby="cart-suggestions" className="pt-2">
-                                    <h4 id="cart-suggestions" className="m-0 mb-2.5 text-[11px] font-extrabold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                                        <Sparkles size={12} className="text-emerald-600" /> Goes well with your plants
+                                    <h4 id="cart-suggestions" className="m-0 mb-2.5 text-caption font-bold text-ink-muted flex items-center gap-1.5">
+                                        <Sparkles size={12} className="text-accent" /> Goes well with your plants
                                     </h4>
                                     <div className="space-y-2">
                                         {suggestions.map(({ product, reason }) => (
-                                            <div key={product.id} className="flex items-center gap-3 p-2.5 rounded-2xl border border-slate-200 bg-white">
+                                            <div key={product.id} className="flex items-center gap-3 p-2.5 rounded-card border border-line bg-surface">
                                                 <button type="button" onClick={() => { setIsCartOpen(false); setSelectedProduct(product); }}
                                                     aria-label={`About ${product.name}`}
-                                                    className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center border-none p-0 cursor-pointer">
+                                                    className="w-12 h-12 rounded-card overflow-hidden bg-sunken shrink-0 flex items-center justify-center border-none p-0 cursor-pointer">
                                                     {getProductImage(product)
                                                         ? <img src={getProductImage(product)} alt="" loading="lazy" className="w-full h-full object-cover" />
-                                                        : <Leaf size={16} className="text-slate-400" />}
+                                                        : <Leaf size={16} className="text-ink-subtle" />}
                                                 </button>
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="m-0 text-xs font-bold text-slate-800 truncate">{product.name}</p>
-                                                    <p className="m-0 text-[11px] text-slate-500 font-medium leading-snug line-clamp-2">{reason}</p>
-                                                    <p className="m-0 text-[11px] font-black text-[#059669]">₱{parseFloat(product.unit_price).toLocaleString()}</p>
+                                                    <p className="m-0 text-xs font-bold text-ink truncate">{product.name}</p>
+                                                    <p className="m-0 text-[11px] text-ink-muted font-medium leading-snug line-clamp-2">{reason}</p>
+                                                    <p className="m-0 text-[11px] font-bold text-[#1F3D2C]">₱{parseFloat(product.unit_price).toLocaleString()}</p>
                                                 </div>
                                                 <button type="button" onClick={() => handleAdd(product, 1)}
                                                     aria-label={`Add ${product.name} to cart`}
-                                                    className="shrink-0 h-8 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 text-[11px] font-bold border-none cursor-pointer flex items-center gap-1 transition-colors">
+                                                    className="shrink-0 h-8 px-3 rounded-card bg-sage-wash hover:bg-accent hover:text-white text-accent text-[11px] font-bold border-none cursor-pointer flex items-center gap-1 transition-colors">
                                                     <Plus size={12} /> Add
                                                 </button>
                                             </div>
@@ -1226,19 +1230,19 @@ export default function Shop() {
 
                         {/* Drawer Footer (Pricing summaries) */}
                         {cart.length > 0 && (
-                            <div className="p-6 border-t border-slate-200 bg-slate-50 space-y-4">
-                                <div className="space-y-1.5 text-xs text-slate-500">
+                            <div className="p-6 border-t border-line bg-canvas space-y-4">
+                                <div className="space-y-1.5 text-xs text-ink-muted">
                                     <div className="flex justify-between font-medium">
                                         <span>Subtotal</span>
-                                        <span className="font-bold text-slate-800">₱{cartSubtotal.toLocaleString()}</span>
+                                        <span className="font-bold text-ink">₱{cartSubtotal.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between font-medium">
                                         <span>Shipping Fee (Bulky Flat Rate)</span>
-                                        <span className="font-bold text-slate-800">₱{shippingFee.toLocaleString()}</span>
+                                        <span className="font-bold text-ink">₱{shippingFee.toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm font-extrabold pt-2 border-t border-slate-200 text-slate-800">
+                                    <div className="flex justify-between text-sm font-bold pt-2 border-t border-line text-ink">
                                         <span>Grand Total</span>
-                                        <span className="text-emerald-700 text-base font-black">₱{grandTotal.toLocaleString()}</span>
+                                        <span className="text-accent text-base font-bold">₱{grandTotal.toLocaleString()}</span>
                                     </div>
                                 </div>
                                 <button
@@ -1246,7 +1250,7 @@ export default function Shop() {
                                         setIsCartOpen(false);
                                         setIsCheckoutOpen(true);
                                     }}
-                                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl border-none cursor-pointer transition-colors shadow-md flex items-center justify-center gap-2"
+                                    className="w-full py-3.5 bg-accent hover:bg-accent-hover text-white font-bold rounded-card border-none cursor-pointer transition-colors shadow-md flex items-center justify-center gap-2"
                                 >
                                     Proceed to Checkout
                                     <ArrowRight size={14} />
@@ -1260,33 +1264,33 @@ export default function Shop() {
             {/* 5. CHECKOUT FLOW WIZARD OVERLAY */}
             {isCheckoutOpen && (
                 <div 
-                    className="fixed inset-0 z-[9999] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[9999] bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4"
                     onClick={() => setIsCheckoutOpen(false)}
                 >
                     <div 
-                        className="bg-white rounded-[24px] border border-slate-200 overflow-hidden w-full max-w-[850px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
+                        className="bg-surface rounded-[24px] border border-line overflow-hidden w-full max-w-[850px] shadow-2xl relative flex flex-col md:flex-row max-h-[90vh]"
                         onClick={e => e.stopPropagation()}
                     >
                         {/* Close Button */}
                         <button 
                             onClick={() => setIsCheckoutOpen(false)}
-                            className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer bg-transparent border-none z-10"
+                            className="absolute top-4 right-4 p-1.5 text-ink-subtle hover:text-ink-2 hover:bg-sunken rounded-control transition-colors cursor-pointer bg-transparent border-none z-10"
                         >
                             <X size={20} />
                         </button>
 
                         {/* Left Col: Customer Shipping Form */}
                         <div className="w-full md:w-[55%] p-6 md:p-8 overflow-y-auto max-h-[50vh] md:max-h-[90vh]">
-                            <h3 className="text-lg md:text-xl font-extrabold text-slate-900 flex items-center gap-2 mb-2">
-                                <CreditCard style={{ color: '#059669' }} size={22} />
+                            <h3 className="text-lg md:text-xl font-bold text-ink flex items-center gap-2 mb-2">
+                                <CreditCard style={{ color: '#1F3D2C' }} size={22} />
                                 Checkout Details
                             </h3>
-                            <p className="text-slate-500 text-xs font-semibold mb-6">
+                            <p className="text-ink-muted text-xs font-semibold mb-6">
                                 Enter your delivery details and choose your preferred payment method.
                             </p>
 
                             {checkoutError && (
-                                <div className="p-3 mb-4 rounded-xl text-xs font-bold bg-red-50 border border-red-100 text-red-700 flex items-center gap-2">
+                                <div className="p-3 mb-4 rounded-card text-xs font-bold bg-danger-bg border border-danger-border/40 text-danger flex items-center gap-2">
                                     <X size={14} />
                                     <span>{checkoutError}</span>
                                 </div>
@@ -1295,60 +1299,60 @@ export default function Shop() {
                             <form onSubmit={handleCheckoutSubmit} className="space-y-4">
                                 {/* Name */}
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Customer Name</label>
+                                    <label className="text-caption font-bold text-ink-muted ">Customer Name</label>
                                     <input
                                         type="text"
                                         value={checkoutForm.name}
                                         onChange={(e) => setCheckoutForm({...checkoutForm, name: e.target.value})}
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:border-emerald-500 outline-none"
+                                        className="w-full p-2.5 bg-canvas border border-line rounded-card text-xs font-medium focus:border-accent outline-none"
                                         required
                                     />
                                 </div>
 
                                 {/* Email */}
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Customer Email</label>
+                                    <label className="text-caption font-bold text-ink-muted ">Customer Email</label>
                                     <input
                                         type="email"
                                         value={checkoutForm.email}
                                         onChange={(e) => setCheckoutForm({...checkoutForm, email: e.target.value})}
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:border-emerald-500 outline-none"
+                                        className="w-full p-2.5 bg-canvas border border-line rounded-card text-xs font-medium focus:border-accent outline-none"
                                         required
                                     />
                                 </div>
 
                                 {/* Phone */}
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Contact Number</label>
+                                    <label className="text-caption font-bold text-ink-muted ">Contact Number</label>
                                     <input
                                         type="tel"
                                         value={phoneValue}
                                         onChange={(e) => setCheckoutForm({...checkoutForm, phone: e.target.value})}
                                         placeholder="e.g. 09171234567"
                                         inputMode="tel"
-                                        className={`w-full p-2.5 bg-slate-50 border rounded-xl text-xs font-medium outline-none ${
-                                            phoneInvalid ? 'border-red-400 focus:border-red-500' : 'border-slate-200 focus:border-emerald-500'
+                                        className={`w-full p-2.5 bg-canvas border rounded-card text-xs font-medium outline-none ${
+                                            phoneInvalid ? 'border-danger-border focus:border-danger' : 'border-line focus:border-accent'
                                         }`}
                                         required
                                     />
                                     {phoneInvalid && (
-                                        <span className="text-[10px] font-medium text-red-600">{PHONE_HINT}</span>
+                                        <span className="text-[10px] font-medium text-danger">{PHONE_HINT}</span>
                                     )}
                                     <SavePhoneToggle me={me} phone={phoneValue} checked={savePhoneOn} onChange={setSavePhone} id="shop-save-phone" />
                                 </div>
 
                                 {/* Address: town & barangay in Quezon, street, landmark, and a pin for the rider */}
                                 <div className="flex flex-col gap-1.5">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Delivery Address</label>
+                                    <label className="text-caption font-bold text-ink-muted ">Delivery Address</label>
                                     <AddressPicker value={deliveryAddress} onChange={setDeliveryAddress} signedIn={!!user} mapHeight={220} />
                                 </div>
 
                                 {/* Payment Method Options */}
                                 <div className="pt-2">
-                                    <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-2">Payment Method</label>
+                                    <label className="text-caption font-bold text-ink-muted block mb-2">Payment Method</label>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <label className={`border rounded-2xl p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
-                                            paymentMethod === 'online' ? 'border-emerald-600 bg-emerald-50/40 text-emerald-800' : 'border-slate-200 hover:bg-slate-50'
+                                        <label className={`border rounded-card p-4 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
+                                            paymentMethod === 'online' ? 'border-accent bg-sage-wash/40 text-accent' : 'border-line hover:bg-canvas'
                                         }`}>
                                             <input
                                                 type="radio"
@@ -1358,14 +1362,14 @@ export default function Shop() {
                                                 onChange={() => setPaymentMethod('online')}
                                                 className="sr-only"
                                             />
-                                            <CreditCard size={20} className={paymentMethod === 'online' ? 'text-emerald-700' : 'text-slate-400'} />
+                                            <CreditCard size={20} className={paymentMethod === 'online' ? 'text-accent' : 'text-ink-subtle'} />
                                             <span className="text-xs font-bold text-center">Online Payment</span>
-                                            <span className="text-[9px] text-slate-400 text-center font-medium">QR Ph / GCash / Maya / Card</span>
+                                            <span className="text-[9px] text-ink-subtle text-center font-medium">QR Ph / GCash / Maya / Card</span>
                                         </label>
 
-                                        <label className={`border rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition-all ${
-                                            codBlocked ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'
-                                            : paymentMethod === 'cod' ? 'border-emerald-600 bg-emerald-50/40 text-emerald-800 cursor-pointer' : 'border-slate-200 hover:bg-slate-50 cursor-pointer'
+                                        <label className={`border rounded-card p-4 flex flex-col items-center justify-center gap-2 transition-all ${
+                                            codBlocked ? 'border-line bg-canvas opacity-60 cursor-not-allowed'
+                                            : paymentMethod === 'cod' ? 'border-accent bg-sage-wash/40 text-accent cursor-pointer' : 'border-line hover:bg-canvas cursor-pointer'
                                         }`}>
                                             <input
                                                 type="radio"
@@ -1376,9 +1380,9 @@ export default function Shop() {
                                                 disabled={!!codBlocked}
                                                 className="sr-only"
                                             />
-                                            <DollarSign size={20} className={paymentMethod === 'cod' ? 'text-emerald-700' : 'text-slate-400'} />
+                                            <DollarSign size={20} className={paymentMethod === 'cod' ? 'text-accent' : 'text-ink-subtle'} />
                                             <span className="text-xs font-bold text-center">Cash on Delivery</span>
-                                            <span className={`text-[9px] text-center font-medium ${codBlocked ? 'text-amber-700' : 'text-slate-400'}`}>
+                                            <span className={`text-[9px] text-center font-medium ${codBlocked ? 'text-warning' : 'text-ink-subtle'}`}>
                                                 {codBlocked || 'Pay upon delivery'}
                                             </span>
                                         </label>
@@ -1388,7 +1392,7 @@ export default function Shop() {
                                 <button
                                     type="submit"
                                     disabled={isSubmittingOrder}
-                                    className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-300 text-white text-xs font-bold rounded-xl border-none cursor-pointer shadow-md transition-all mt-4"
+                                    className="w-full py-3.5 bg-accent hover:bg-accent-hover disabled:bg-sage text-white text-xs font-bold rounded-card border-none cursor-pointer shadow-md transition-all mt-4"
                                 >
                                     {isSubmittingOrder ? 'Processing Order...' : paymentMethod === 'online' ? 'Pay Now & Complete Order' : 'Confirm Order (COD)'}
                                 </button>
@@ -1396,18 +1400,18 @@ export default function Shop() {
                         </div>
 
                         {/* Right Col: Order Summary Breakdown */}
-                        <div className="w-full md:w-[45%] bg-[#F9FAFB] p-6 md:p-8 border-t md:border-t-0 md:border-l border-slate-200 flex flex-col justify-between overflow-y-auto max-h-[40vh] md:max-h-[90vh]">
+                        <div className="w-full md:w-[45%] bg-[#F5EFE3] p-6 md:p-8 border-t md:border-t-0 md:border-l border-line flex flex-col justify-between overflow-y-auto max-h-[40vh] md:max-h-[90vh]">
                             <div>
-                                <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest mb-4">Order Summary</h4>
+                                <h4 className="text-xs font-bold text-ink mb-4">Order Summary</h4>
                                 
                                 {/* Items list mini */}
-                                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-2 border-b border-slate-200 pb-4 mb-4">
+                                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-2 border-b border-line pb-4 mb-4">
                                     {cart.map(c => (
                                         <div key={c.product.id} className="flex justify-between items-center text-xs">
-                                            <span className="text-slate-500 font-medium line-clamp-1 flex-1 pr-4">
-                                                {c.product.name} <span className="text-slate-400 font-bold">x{c.quantity}</span>
+                                            <span className="text-ink-muted font-medium line-clamp-1 flex-1 pr-4">
+                                                {c.product.name} <span className="text-ink-subtle font-bold">x{c.quantity}</span>
                                             </span>
-                                            <span className="font-semibold text-slate-800 shrink-0">
+                                            <span className="font-semibold text-ink shrink-0">
                                                 ₱{(parseFloat(c.product.unit_price) * c.quantity).toLocaleString()}
                                             </span>
                                         </div>
@@ -1416,35 +1420,35 @@ export default function Shop() {
 
                                 {/* Costs Breakdown */}
                                 <div className="space-y-2 text-xs">
-                                    <div className="flex justify-between text-slate-500">
+                                    <div className="flex justify-between text-ink-muted">
                                         <span>Subtotal</span>
-                                        <span className="font-semibold text-slate-800">₱{cartSubtotal.toLocaleString()}</span>
+                                        <span className="font-semibold text-ink">₱{cartSubtotal.toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between text-slate-500">
+                                    <div className="flex justify-between text-ink-muted">
                                         <span>Shipping Fee (Bulky items)</span>
-                                        <span className="font-semibold text-slate-800">₱{shippingFee.toLocaleString()}</span>
+                                        <span className="font-semibold text-ink">₱{shippingFee.toLocaleString()}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm font-extrabold pt-2 border-t border-slate-200 text-slate-800">
+                                    <div className="flex justify-between text-sm font-bold pt-2 border-t border-line text-ink">
                                         <span>Grand Total</span>
-                                        <span className="text-emerald-700 text-base font-black">₱{grandTotal.toLocaleString()}</span>
+                                        <span className="text-accent text-base font-bold">₱{grandTotal.toLocaleString()}</span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Trust badges */}
-                            <div className="mt-8 pt-4 border-t border-slate-200 space-y-3">
+                            <div className="mt-8 pt-4 border-t border-line space-y-3">
                                 <div className="flex gap-2.5 items-start">
-                                    <Shield size={16} className="text-emerald-700 shrink-0" />
+                                    <Shield size={16} className="text-accent shrink-0" />
                                     <div>
-                                        <div className="font-bold text-[10px] uppercase text-slate-700">Safe & Secure checkout</div>
-                                        <div className="text-[10px] text-slate-400 leading-normal font-medium">You pay on PayMongo's secure page. We never see your card or e-wallet details.</div>
+                                        <div className="font-bold text-caption text-ink-2">Safe & Secure checkout</div>
+                                        <div className="text-[10px] text-ink-subtle leading-normal font-medium">You pay on PayMongo's secure page. We never see your card or e-wallet details.</div>
                                     </div>
                                 </div>
                                 <div className="flex gap-2.5 items-start">
-                                    <MapPin size={16} className="text-emerald-700 shrink-0" />
+                                    <MapPin size={16} className="text-accent shrink-0" />
                                     <div>
-                                        <div className="font-bold text-[10px] uppercase text-slate-700">Reliable local courier</div>
-                                        <div className="text-[10px] text-slate-400 leading-normal font-medium">Delivered directly by Garden Studio crew to ensure item handling quality.</div>
+                                        <div className="font-bold text-caption text-ink-2">Reliable local courier</div>
+                                        <div className="text-[10px] text-ink-subtle leading-normal font-medium">Delivered directly by Garden Studio crew to ensure item handling quality.</div>
                                     </div>
                                 </div>
                             </div>

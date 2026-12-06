@@ -20,14 +20,14 @@ export function SectionHeader({ section, continued = false, onToggle }) {
   const hint = !section.open && HINTS[section.key];
   return (
     <button type="button" onClick={onToggle} aria-expanded={section.open}
-      className={`w-full flex items-center gap-2 px-4 py-2 text-left border-none cursor-pointer ${red ? 'bg-red-50 hover:bg-red-100 text-red-800' : 'bg-slate-50 hover:bg-slate-100 text-slate-700'}`}>
+      className={`w-full flex items-center gap-2 px-4 py-2 min-h-[40px] text-left border-none cursor-pointer focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 ${red ? 'bg-danger-bg text-danger' : 'bg-sunken hover:bg-sand-deep text-ink-2'}`}>
       {section.open ? <ChevronDown size={15} aria-hidden="true" className="shrink-0" /> : <ChevronRight size={15} aria-hidden="true" className="shrink-0" />}
-      <span className="text-[12px] font-extrabold uppercase tracking-wider">{section.label}{continued ? ' (continued)' : ''}</span>
-      <span className={`min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-bold inline-flex items-center justify-center ${red ? 'bg-red-600 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>
+      <span className="text-ui-sm font-semibold">{section.label}{continued ? ' (continued)' : ''}</span>
+      <span className={`min-w-[22px] h-5 px-1.5 rounded-chip text-caption font-semibold inline-flex items-center justify-center ${red ? 'bg-danger text-paper' : 'bg-surface text-ink-2 border border-line-2'}`}>
         {section.count.toLocaleString('en-PH')}
       </span>
       {hint && <span className="hidden sm:inline text-xs font-medium truncate">{hint}</span>}
-      <span className={`ml-auto shrink-0 text-xs font-bold ${red ? 'text-red-700' : 'text-emerald-700'}`}>{section.open ? 'Hide' : 'Show'}</span>
+      <span className={`ml-auto shrink-0 text-ui-sm font-semibold underline underline-offset-4 ${red ? 'text-danger decoration-danger-border' : 'text-ink decoration-line-2'}`}>{section.open ? 'Hide' : 'Show'}</span>
     </button>
   );
 }

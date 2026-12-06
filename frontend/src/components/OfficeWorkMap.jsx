@@ -65,9 +65,9 @@ export default function OfficeWorkMap({ api, headers }) {
   ];
   if (!all.length) return null;
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+    <div className="bg-surface border border-line rounded-card p-5 shadow-sm">
       <StopsMap title="Today's field work" stops={all} height={340} fit="once" />
-      <p className="m-0 mt-2 text-xs text-slate-500">
+      <p className="m-0 mt-2 text-xs text-ink-muted">
         Crew positions show while they are on shift with the crew app open, updated about every minute.
       </p>
     </div>

@@ -7,10 +7,10 @@ export const roleOf = (u) => {
 };
 
 export const ROLE_STYLE = {
-    SUPER_ADMIN:  { bg: '#F3E8FF', color: '#6B21A8' },
-    OFFICE_ADMIN: { bg: '#DBEAFE', color: '#1E40AF' },
-    FIELD_CREW:   { bg: '#FFEDD5', color: '#9A3412' },
-    CUSTOMER:     { bg: '#FEF3C7', color: '#92400E' },
+    SUPER_ADMIN:  { bg: '#E2EBF0', color: '#1F3F55' },
+    OFFICE_ADMIN: { bg: '#E2EBF0', color: '#1F3F55' },
+    FIELD_CREW:   { bg: '#F7ECD2', color: '#5E3C00' },
+    CUSTOMER:     { bg: '#F7ECD2', color: '#5E3C00' },
 };
 
 // What each role can do, said plainly (the server enforces it: UserViewSet is owner-only)
